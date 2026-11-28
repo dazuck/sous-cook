@@ -35,6 +35,18 @@ When `SOUS_SIGN_IN` is unset, empty, or `on`, all six variables below are requir
 | `GOOGLE_CLIENT_ID` | Google OAuth client id from an OAuth client of the "Web application" type, for sign-in (`openid`, `email`, and `profile` scopes only; `app/src/lib/auth/auth.ts`). |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret (`app/src/lib/auth/auth.ts`). |
 
+Optional in sign-in mode:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `SOUS_OPEN_SIGNUP_LIMIT` | `0` | Non-negative integer (`0` to `10000`) bounding how many uninvited Google sign-ups can auto-create a kitchen (`app/src/lib/kitchens/mode.ts`, `app/src/lib/kitchens/invites.ts`). Leave unset or `0` for invite-only deployments. Whitelisted operator invites and existing members are never blocked by this cap. Removed users (`kitchens remove-member` or `kitchens delete-kitchen`) are tombstoned and cannot reclaim an open slot unless re-invited explicitly. |
+
+Operator commands for managing kitchens and sign-ups (run with `DATABASE_URL` set):
+
+- `pnpm --dir app kitchens list` — lists all kitchens, members (marking open sign-ups with `open-signup`), pending invites, and active/removed open sign-up counts.
+- `pnpm --dir app kitchens delete-kitchen --kitchen <slug> --confirm <slug>` — permanently deletes a non-`home` kitchen and all of its data, revokes sessions and invites, and prevents removed members from reclaiming an open sign-up slot.
+- `pnpm --dir app kitchens remove-member --email <email> (--revoke-tokens | --keep-tokens)` — removes a single member while keeping a shared kitchen intact, revokes sessions/invites, and tombstones the email against reclaiming open sign-up slots.
+
 ## Model provider
 
 Recipe import, Ask, serving estimates, intake cuts, cook plans for new recipes, grocery parsing, pantry reconciliation and the household-book Refresh call a language model through `app/src/lib/ai/`. With no key the app still boots and cooks from the bundled pack. Import and Ask fail with a message when used, a recipe with no stored cook plan cooks as written, and grocery parsing finds nothing. One import needs no key: a URL whose page carries its recipe as structured data (JSON-LD) and states a serving count.

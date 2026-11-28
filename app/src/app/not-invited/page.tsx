@@ -20,11 +20,15 @@ export default async function NotInvitedPage({
   const rawError = params.error;
   const error = Array.isArray(rawError) ? rawError[0] : rawError;
   const isNotInvited = error === undefined || error === "" || error === "not_invited";
+  const isLimitReached = error === "signup_limit_reached";
 
-  const message = isNotInvited
-    ? "This Google account isn't on this Sous's invite list. Ask the person who runs it to invite you."
-    : "Sign-in didn't finish. Try again.";
-  const buttonLabel = isNotInvited ? "Use another Google account" : "Try again";
+  const message = isLimitReached
+    ? "Open sign-ups are full. Ask the person who runs this Sous to invite you."
+    : isNotInvited
+      ? "This Google account isn't on this Sous's invite list. Ask the person who runs it to invite you."
+      : "Sign-in didn't finish. Try again.";
+  const buttonLabel =
+    isNotInvited || isLimitReached ? "Use another Google account" : "Try again";
 
   return (
     <main className="cook-edge min-h-screen bg-ground flex flex-col justify-center">

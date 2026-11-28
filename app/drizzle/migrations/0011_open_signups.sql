@@ -1,0 +1,2 @@
+ALTER TABLE "invites" ADD COLUMN "source" text DEFAULT 'invite' NOT NULL;--> statement-breakpoint
+ALTER TABLE "invites" ADD CONSTRAINT "invites_source_known" CHECK ("invites"."source" in ('invite', 'open'));

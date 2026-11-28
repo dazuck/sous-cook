@@ -6,6 +6,7 @@
  *   pnpm --dir app kitchens invite --email <email> --kitchen <slug> --role owner|cook
  *   pnpm --dir app kitchens uninvite --email <email>
  *   pnpm --dir app kitchens remove-member --email <email> (--revoke-tokens | --keep-tokens)
+ *   pnpm --dir app kitchens delete-kitchen --kitchen <slug> --confirm <slug>
  *   pnpm --dir app kitchens list
  *   pnpm --dir app kitchens rename --kitchen <slug> --name <name>
  *   pnpm --dir app kitchens token create --kitchen <slug> --label <text>
@@ -41,7 +42,9 @@ import {
   clearKitchenCap,
   createInvite,
   createWebhookToken,
+  deleteKitchen,
   formatClearKitchenCapSummary,
+  formatDeleteKitchenSummary,
   formatKitchenCap,
   formatRemoveMemberSummary,
   formatSpendReport,
@@ -83,6 +86,7 @@ const USAGE = [
   "  pnpm --dir app kitchens invite --email <email> --kitchen <slug> --role owner|cook",
   "  pnpm --dir app kitchens uninvite --email <email>",
   "  pnpm --dir app kitchens remove-member --email <email> (--revoke-tokens | --keep-tokens)",
+  "  pnpm --dir app kitchens delete-kitchen --kitchen <slug> --confirm <slug>",
   "  pnpm --dir app kitchens list",
   "  pnpm --dir app kitchens rename --kitchen <slug> --name <name>",
   "  pnpm --dir app kitchens token create --kitchen <slug> --label <text>",
@@ -171,6 +175,7 @@ type ParsedCommand =
       kind: "remove-member";
       input: { email: string; tokenAction?: "revoke" | "keep" };
     }
+  | { kind: "delete-kitchen"; input: { kitchenSlug: string; confirmSlug?: string } }
   | { kind: "list" }
   | { kind: "rename"; input: { kitchenSlug: string; name: string } }
   | { kind: "token-create"; input: { kitchenSlug: string; label: string } }
@@ -288,6 +293,17 @@ export function parseCommand(args: readonly string[]): ParsedCommand {
       input: {
         email,
         tokenAction: revoke ? "revoke" : keep ? "keep" : undefined,
+      },
+    };
+  }
+
+  if (command === "delete-kitchen") {
+    const flags = parseFlags(rest, new Set(["kitchen", "confirm"]));
+    return {
+      kind: "delete-kitchen",
+      input: {
+        kitchenSlug: requireFlag(flags, "kitchen"),
+        confirmSlug: flags.values.get("confirm"),
       },
     };
   }
@@ -511,7 +527,8 @@ async function main(): Promise<void> {
   if (
     parsed.kind === "invite" ||
     parsed.kind === "uninvite" ||
-    parsed.kind === "remove-member"
+    parsed.kind === "remove-member" ||
+    parsed.kind === "delete-kitchen"
   ) {
     assertSignInModeForAdmin(parsed.kind);
   }
@@ -578,6 +595,12 @@ async function main(): Promise<void> {
         return;
       }
 
+      case "delete-kitchen": {
+        const result = await deleteKitchen(parsed.input, db);
+        console.log(formatDeleteKitchenSummary(result));
+        return;
+      }
+
       case "list": {
         const listed = await listKitchens(db);
         if (listed.kitchens.length === 0) {
@@ -588,11 +611,15 @@ async function main(): Promise<void> {
               `${k.slug}\t${k.name}\tcap=${formatKitchenCap(k.aiMonthlyCapMicros)}`,
             );
             for (const m of k.members) {
-              console.log(`  member\t${m.email}\t${m.role}`);
+              const sourceNote =
+                m.source === "open" ? "\topen-signup" : "";
+              console.log(`  member\t${m.email}\t${m.role}${sourceNote}`);
             }
             for (const inv of k.pendingInvites) {
+              const sourceNote =
+                inv.source === "open" ? "\topen-signup" : "";
               console.log(
-                `  invite\t${inv.email}\t${inv.role}\t${inv.invitedAt.toISOString()}`,
+                `  invite\t${inv.email}\t${inv.role}\t${inv.invitedAt.toISOString()}${sourceNote}`,
               );
             }
           }
@@ -600,10 +627,17 @@ async function main(): Promise<void> {
         if (listed.pendingNewKitchenInvites.length > 0) {
           console.log("Pending new-kitchen invites:");
           for (const inv of listed.pendingNewKitchenInvites) {
+            const sourceNote =
+              inv.source === "open" ? "\topen-signup" : "";
             console.log(
-              `  ${inv.newKitchenSlug}\t${inv.newKitchenName}\t${inv.email}\t${inv.role}\t${inv.invitedAt.toISOString()}`,
+              `  ${inv.newKitchenSlug}\t${inv.newKitchenName}\t${inv.email}\t${inv.role}\t${inv.invitedAt.toISOString()}${sourceNote}`,
             );
           }
+        }
+        if (listed.openSignups.active > 0 || listed.openSignups.revoked > 0) {
+          console.log(
+            `Open sign-ups: ${listed.openSignups.active} active, ${listed.openSignups.revoked} removed`,
+          );
         }
         return;
       }

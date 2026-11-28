@@ -1,14 +1,29 @@
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "../../../drizzle/schema";
 import {
+  aiUsage,
   authSession,
   authUser,
+  circleMembers,
+  conversationLogs,
+  cookReports,
   db,
+  docRecipes,
   invites,
-  kitchens,
+  kitchenCookLog,
+  kitchenIdeas,
+  kitchenPackShares,
+  kitchenPacks,
+  kitchenPantryItems,
+  kitchenPantrySections,
+  kitchenQueue,
+  kitchenShoppingList,
   kitchenWebhookTokens,
+  kitchens,
   members,
+  recipeIdeasCache,
+  type InviteSource,
   type MemberRole,
 } from "../db";
 import { getDeploymentMode } from "./deployment";
@@ -111,16 +126,31 @@ export interface RemoveMemberResult {
   wasLastMember: boolean;
 }
 
+export interface DeleteKitchenResult {
+  id: string;
+  slug: string;
+  name: string;
+  membersRemoved: Array<{ email: string; role: MemberRole }>;
+  sessionsDeleted: number;
+  invitesRevoked: number;
+}
+
 export interface ListedKitchen {
   id: string;
   slug: string;
   name: string;
   aiMonthlyCapMicros: number | null;
-  members: Array<{ id: string; email: string; role: MemberRole }>;
+  members: Array<{
+    id: string;
+    email: string;
+    role: MemberRole;
+    source: InviteSource | null;
+  }>;
   pendingInvites: Array<{
     id: string;
     email: string;
     role: MemberRole;
+    source: InviteSource;
     invitedAt: Date;
   }>;
 }
@@ -131,12 +161,17 @@ export interface ListedPendingNewKitchenInvite {
   newKitchenSlug: string;
   newKitchenName: string;
   role: MemberRole;
+  source: InviteSource;
   invitedAt: Date;
 }
 
 export interface ListKitchensResult {
   kitchens: ListedKitchen[];
   pendingNewKitchenInvites: ListedPendingNewKitchenInvite[];
+  openSignups: {
+    active: number;
+    revoked: number;
+  };
 }
 
 export interface RenameKitchenResult {
@@ -207,7 +242,7 @@ function roleWithArticle(role: MemberRole): string {
  * single-kitchen mode (`SOUS_SIGN_IN=off`).
  */
 export function assertSignInModeForAdmin(
-  command: "invite" | "uninvite" | "remove-member",
+  command: "invite" | "uninvite" | "remove-member" | "delete-kitchen",
   env: Record<string, string | undefined> = process.env,
 ): void {
   if (getDeploymentMode(env) === "single-kitchen") {
@@ -215,6 +250,17 @@ export function assertSignInModeForAdmin(
       `Cannot run "${command}" in single-kitchen mode (SOUS_SIGN_IN=off): single-kitchen mode has no members or invites.`,
     );
   }
+}
+
+/**
+ * Formats the operator CLI summary line for `delete-kitchen`.
+ */
+export function formatDeleteKitchenSummary(result: DeleteKitchenResult): string {
+  const memberSummary =
+    result.membersRemoved.length === 0
+      ? "0 members"
+      : `${result.membersRemoved.length} member(s) (${result.membersRemoved.map((m) => m.email).join(", ")})`;
+  return `Deleted kitchen "${result.slug}" ("${result.name}"); removed ${memberSummary}, deleted ${result.sessionsDeleted} session(s), revoked ${result.invitesRevoked} invite(s).`;
 }
 
 /**
@@ -614,6 +660,25 @@ export async function removeMember(
       )
       .returning({ id: invites.id });
 
+    // Leave a revoked tombstone when no invite row exists for this email so
+    // the removed person cannot immediately re-claim an open sign-up slot.
+    const [anyInvite] = await tx
+      .select({ id: invites.id })
+      .from(invites)
+      .where(eq(invites.email, email))
+      .limit(1);
+    if (!anyInvite) {
+      await tx.insert(invites).values({
+        email,
+        kitchenId: null,
+        newKitchenName: member.kitchenName,
+        newKitchenSlug: member.kitchenSlug,
+        role: "owner",
+        source: "invite",
+        revokedAt: sql`now()`,
+      });
+    }
+
     const deletedSessions = await tx
       .delete(authSession)
       .where(eq(authSession.userId, member.userId))
@@ -659,8 +724,181 @@ export async function removeMember(
 }
 
 /**
+ * Permanently deletes a non-home kitchen, all of its child rows, its
+ * members' sessions, and revokes any live invites while leaving revoked email
+ * tombstones so removed users cannot reclaim open sign-up slots.
+ */
+export async function deleteKitchen(
+  input: { kitchenSlug: string; confirmSlug?: string },
+  database: AdminDb = db,
+  env: Record<string, string | undefined> = process.env,
+): Promise<DeleteKitchenResult> {
+  assertSignInModeForAdmin("delete-kitchen", env);
+  const kitchen = await requireKitchenBySlug(input.kitchenSlug, database);
+  if (kitchen.slug === "home") {
+    throw new KitchenAdminError(
+      'Kitchen "home" is the default kitchen and cannot be deleted.',
+    );
+  }
+  const confirmSlug = (input.confirmSlug ?? "").trim();
+  if (confirmSlug !== kitchen.slug) {
+    throw new KitchenAdminError(
+      `Pass --confirm ${kitchen.slug} to permanently delete kitchen "${kitchen.slug}" ("${kitchen.name}") and all of its data.`,
+    );
+  }
+
+  return database.transaction(async (tx) => {
+    const memberRows = await tx
+      .select({
+        memberId: members.id,
+        userId: members.userId,
+        email: authUser.email,
+        role: members.role,
+      })
+      .from(members)
+      .innerJoin(authUser, eq(members.userId, authUser.id))
+      .where(eq(members.kitchenId, kitchen.id))
+      .orderBy(asc(authUser.email));
+
+    const userIds = memberRows.map((m) => m.userId);
+    const normalizedEmails = Array.from(
+      new Set(memberRows.map((m) => normalizeEmail(m.email))),
+    );
+
+    let invitesRevoked = 0;
+    if (userIds.length > 0 || normalizedEmails.length > 0) {
+      const matchClauses = [];
+      if (normalizedEmails.length > 0) {
+        matchClauses.push(inArray(invites.email, normalizedEmails));
+      }
+      if (userIds.length > 0) {
+        matchClauses.push(inArray(invites.acceptedUserId, userIds));
+      }
+      const revokedForMembers = await tx
+        .update(invites)
+        .set({ revokedAt: sql`now()` })
+        .where(
+          and(
+            isNull(invites.revokedAt),
+            matchClauses.length === 1 ? matchClauses[0]! : or(...matchClauses),
+          ),
+        )
+        .returning({ id: invites.id });
+      invitesRevoked += revokedForMembers.length;
+    }
+
+    // Detach all invites pointing at `kitchen.id` (to satisfy ON DELETE RESTRICT)
+    // while keeping revoked tombstones in place.
+    const revokedKitchenInvites = await tx
+      .update(invites)
+      .set({
+        kitchenId: null,
+        newKitchenName: kitchen.name,
+        newKitchenSlug: kitchen.slug,
+        role: "owner",
+        revokedAt: sql`now()`,
+      })
+      .where(and(eq(invites.kitchenId, kitchen.id), isNull(invites.revokedAt)))
+      .returning({ id: invites.id });
+    invitesRevoked += revokedKitchenInvites.length;
+
+    await tx
+      .update(invites)
+      .set({
+        kitchenId: null,
+        newKitchenName: kitchen.name,
+        newKitchenSlug: kitchen.slug,
+        role: "owner",
+      })
+      .where(
+        and(eq(invites.kitchenId, kitchen.id), isNotNull(invites.revokedAt)),
+      );
+
+    for (const email of normalizedEmails) {
+      const [anyInvite] = await tx
+        .select({ id: invites.id })
+        .from(invites)
+        .where(eq(invites.email, email))
+        .limit(1);
+      if (!anyInvite) {
+        await tx.insert(invites).values({
+          email,
+          kitchenId: null,
+          newKitchenName: kitchen.name,
+          newKitchenSlug: kitchen.slug,
+          role: "owner",
+          source: "invite",
+          revokedAt: sql`now()`,
+        });
+      }
+    }
+
+    let sessionsDeleted = 0;
+    if (userIds.length > 0) {
+      const deletedSessions = await tx
+        .delete(authSession)
+        .where(inArray(authSession.userId, userIds))
+        .returning({ id: authSession.id });
+      sessionsDeleted = deletedSessions.length;
+    }
+
+    await tx
+      .delete(circleMembers)
+      .where(eq(circleMembers.kitchenId, kitchen.id));
+    await tx
+      .delete(kitchenPackShares)
+      .where(eq(kitchenPackShares.sharedWithKitchenId, kitchen.id));
+    await tx
+      .delete(kitchenPacks)
+      .where(eq(kitchenPacks.kitchenId, kitchen.id));
+    await tx
+      .delete(kitchenPantryItems)
+      .where(eq(kitchenPantryItems.kitchenId, kitchen.id));
+    await tx
+      .delete(kitchenPantrySections)
+      .where(eq(kitchenPantrySections.kitchenId, kitchen.id));
+    await tx
+      .delete(kitchenShoppingList)
+      .where(eq(kitchenShoppingList.kitchenId, kitchen.id));
+    await tx
+      .delete(kitchenIdeas)
+      .where(eq(kitchenIdeas.kitchenId, kitchen.id));
+    await tx
+      .delete(kitchenCookLog)
+      .where(eq(kitchenCookLog.kitchenId, kitchen.id));
+    await tx.delete(docRecipes).where(eq(docRecipes.kitchenId, kitchen.id));
+    await tx
+      .delete(recipeIdeasCache)
+      .where(eq(recipeIdeasCache.kitchenId, kitchen.id));
+    await tx
+      .delete(kitchenQueue)
+      .where(eq(kitchenQueue.kitchenId, kitchen.id));
+    await tx
+      .delete(conversationLogs)
+      .where(eq(conversationLogs.kitchenId, kitchen.id));
+    await tx.delete(cookReports).where(eq(cookReports.kitchenId, kitchen.id));
+    await tx.delete(aiUsage).where(eq(aiUsage.kitchenId, kitchen.id));
+    await tx
+      .delete(kitchenWebhookTokens)
+      .where(eq(kitchenWebhookTokens.kitchenId, kitchen.id));
+    await tx.delete(members).where(eq(members.kitchenId, kitchen.id));
+    await tx.delete(kitchens).where(eq(kitchens.id, kitchen.id));
+
+    return {
+      id: kitchen.id,
+      slug: kitchen.slug,
+      name: kitchen.name,
+      membersRemoved: memberRows.map((m) => ({ email: m.email, role: m.role })),
+      sessionsDeleted,
+      invitesRevoked,
+    };
+  });
+}
+
+/**
  * Lists all kitchens with their slug, name, optional cap, members, and pending
- * invites, plus pending invites that will create new kitchens.
+ * invites, plus pending invites that will create new kitchens and open sign-up
+ * counts.
  */
 export async function listKitchens(
   database: AdminDb = db,
@@ -679,12 +917,31 @@ export async function listKitchens(
     .select({
       id: members.id,
       kitchenId: members.kitchenId,
+      userId: members.userId,
       email: authUser.email,
       role: members.role,
     })
     .from(members)
     .innerJoin(authUser, eq(members.userId, authUser.id))
     .orderBy(asc(authUser.email));
+
+  const acceptedInviteRows = await database
+    .select({
+      acceptedUserId: invites.acceptedUserId,
+      email: invites.email,
+      source: invites.source,
+    })
+    .from(invites)
+    .where(and(isNotNull(invites.acceptedAt), isNull(invites.revokedAt)));
+
+  const sourceByUserId = new Map<string, InviteSource>();
+  const sourceByEmail = new Map<string, InviteSource>();
+  for (const row of acceptedInviteRows) {
+    if (row.acceptedUserId) {
+      sourceByUserId.set(row.acceptedUserId, row.source);
+    }
+    sourceByEmail.set(row.email, row.source);
+  }
 
   const pendingInviteRows = await database
     .select({
@@ -694,25 +951,49 @@ export async function listKitchens(
       newKitchenName: invites.newKitchenName,
       newKitchenSlug: invites.newKitchenSlug,
       role: invites.role,
+      source: invites.source,
       invitedAt: invites.invitedAt,
     })
     .from(invites)
     .where(and(isNull(invites.revokedAt), isNull(invites.acceptedAt)))
     .orderBy(asc(invites.invitedAt), asc(invites.email));
 
+  const [openCountRow] = await database
+    .select({
+      active: sql<number>`coalesce(sum(case when ${invites.revokedAt} is null then 1 else 0 end), 0)::int`,
+      revoked: sql<number>`coalesce(sum(case when ${invites.revokedAt} is not null then 1 else 0 end), 0)::int`,
+    })
+    .from(invites)
+    .where(eq(invites.source, "open"));
+
   const membersByKitchen = new Map<
     string,
-    Array<{ id: string; email: string; role: MemberRole }>
+    Array<{
+      id: string;
+      email: string;
+      role: MemberRole;
+      source: InviteSource | null;
+    }>
   >();
   for (const m of memberRows) {
     const list = membersByKitchen.get(m.kitchenId) ?? [];
-    list.push({ id: m.id, email: m.email, role: m.role });
+    const source =
+      sourceByUserId.get(m.userId) ??
+      sourceByEmail.get(normalizeEmail(m.email)) ??
+      null;
+    list.push({ id: m.id, email: m.email, role: m.role, source });
     membersByKitchen.set(m.kitchenId, list);
   }
 
   const invitesByKitchen = new Map<
     string,
-    Array<{ id: string; email: string; role: MemberRole; invitedAt: Date }>
+    Array<{
+      id: string;
+      email: string;
+      role: MemberRole;
+      source: InviteSource;
+      invitedAt: Date;
+    }>
   >();
   const pendingNewKitchenInvites: ListedPendingNewKitchenInvite[] = [];
 
@@ -723,6 +1004,7 @@ export async function listKitchens(
         id: inv.id,
         email: inv.email,
         role: inv.role,
+        source: inv.source,
         invitedAt: inv.invitedAt,
       });
       invitesByKitchen.set(inv.kitchenId, list);
@@ -733,6 +1015,7 @@ export async function listKitchens(
         newKitchenSlug: inv.newKitchenSlug,
         newKitchenName: inv.newKitchenName,
         role: inv.role,
+        source: inv.source,
         invitedAt: inv.invitedAt,
       });
     }
@@ -748,6 +1031,10 @@ export async function listKitchens(
       pendingInvites: invitesByKitchen.get(k.id) ?? [],
     })),
     pendingNewKitchenInvites,
+    openSignups: {
+      active: openCountRow?.active ?? 0,
+      revoked: openCountRow?.revoked ?? 0,
+    },
   };
 }
 
