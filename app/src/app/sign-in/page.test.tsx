@@ -175,6 +175,16 @@ describe("PAGE-1: /sign-in and /sign-in/done respect deployment mode", () => {
     ).toBeTruthy();
   });
 
+  it("renders open sign-in copy when SOUS_OPEN_SIGNUP_LIMIT is positive", async () => {
+    stubSignInEnv();
+    vi.stubEnv("SOUS_OPEN_SIGNUP_LIMIT", "10");
+
+    const element = await SignInPage();
+    render(element);
+
+    expect(screen.getByText("Sign in with Google.")).toBeTruthy();
+  });
+
   it("redirects /sign-in/done to /sign-in without emptying storage when no cookie header is present", async () => {
     stubSignInEnv();
     seedStorage();

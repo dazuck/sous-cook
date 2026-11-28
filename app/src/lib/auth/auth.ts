@@ -192,6 +192,7 @@ function authEnvKey(): string {
     process.env.BETTER_AUTH_URL ?? "",
     process.env.GOOGLE_CLIENT_ID ?? "",
     process.env.GOOGLE_CLIENT_SECRET ?? "",
+    process.env.SOUS_OPEN_SIGNUP_LIMIT ?? "",
   ].join("\0");
 }
 

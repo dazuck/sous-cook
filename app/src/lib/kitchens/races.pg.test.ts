@@ -44,7 +44,11 @@ import { monthBounds, reserveAiCall } from "../ai/spend";
 import { AllowanceUsedError, type AllowanceScope } from "../ai/types";
 import { resolveAccess } from "./access";
 import { KitchenAdminError, createInvite, uninviteEmail } from "./admin";
-import { NotInvitedError, createBeforeCreateSession } from "./invites";
+import {
+  NotInvitedError,
+  createBeforeCreateSession,
+  createBeforeCreateUser,
+} from "./invites";
 
 const pgUrl = process.env.SOUS_TEST_POSTGRES_URL;
 const INVITE_PARALLEL_CALLS = 10;
@@ -442,6 +446,43 @@ describe.skipIf(!pgUrl)("PostgreSQL concurrency", () => {
         await holder`rollback`.catch(() => {});
         holder.release();
       }
+    });
+
+    it("15 parallel open sign-up attempts with limit 10 admit exactly 10 and refuse 5 with signup_limit_reached", async () => {
+      const checkUser = createBeforeCreateUser(db, {
+        SOUS_OPEN_SIGNUP_LIMIT: "10",
+      });
+
+      const results = await Promise.allSettled(
+        Array.from({ length: 15 }, (_, idx) =>
+          checkUser({
+            email: `open-racer-${idx}@example.com`,
+            emailVerified: true,
+            name: "Same Name",
+          }),
+        ),
+      );
+
+      const fulfilled = results.filter((r) => r.status === "fulfilled");
+      const rejected = results.filter(
+        (r): r is PromiseRejectedResult => r.status === "rejected",
+      );
+
+      expect(fulfilled).toHaveLength(10);
+      expect(rejected).toHaveLength(5);
+      for (const r of rejected) {
+        expect(r.reason).toMatchObject({
+          status: "FORBIDDEN",
+          body: { code: "signup_limit_reached" },
+        });
+      }
+
+      const openRows = await db
+        .select({ slug: invites.newKitchenSlug })
+        .from(invites)
+        .where(eq(invites.source, "open"));
+      expect(openRows).toHaveLength(10);
+      expect(new Set(openRows.map((r) => r.slug)).size).toBe(10);
     });
   });
 

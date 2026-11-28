@@ -14,11 +14,19 @@ import { implementations } from "@/lib/hooks/registry";
 import { HOOK_NAMES } from "@/lib/hooks/types";
 import {
   DeploymentConfigError,
+  MAX_OPEN_SIGNUP_LIMIT,
   getDeploymentMode,
+  getOpenSignupLimit,
   type DeploymentMode,
 } from "./mode";
 
-export { DeploymentConfigError, getDeploymentMode, type DeploymentMode };
+export {
+  DeploymentConfigError,
+  MAX_OPEN_SIGNUP_LIMIT,
+  getDeploymentMode,
+  getOpenSignupLimit,
+  type DeploymentMode,
+};
 
 export type DeploymentDb = PgDatabase<PgQueryResultHKT, typeof schema>;
 
@@ -152,6 +160,9 @@ export function checkDeploymentEnv(
 ): DeploymentMode {
   const mode = getDeploymentMode(env);
 
+  // Validate SOUS_OPEN_SIGNUP_LIMIT in both modes so malformed values fail fast.
+  getOpenSignupLimit(env);
+
   if (mode === "sign-in") {
     const missing = REQUIRED_SIGN_IN_ENV_VARS.filter((name) => {
       const value = env[name];
@@ -265,6 +276,7 @@ function encodeEnvValue(value: string | undefined): string {
 function deploymentEnvKey(env: Record<string, string | undefined>): string {
   const envParts = [
     encodeEnvValue(env.SOUS_SIGN_IN),
+    encodeEnvValue(env.SOUS_OPEN_SIGNUP_LIMIT),
     ...REQUIRED_SIGN_IN_ENV_VARS.map((k) => encodeEnvValue(env[k])),
     ...CAP_ENV_VARS.map((k) => encodeEnvValue(env[k])),
     encodeEnvValue(env.AI_TEXT_PROVIDER),

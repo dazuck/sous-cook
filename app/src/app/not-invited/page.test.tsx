@@ -108,6 +108,25 @@ describe("PAGE-3: /not-invited renders copy and link based on the error paramete
     expect(link.getAttribute("href")).toBe("/sign-in");
   });
 
+  it("shows the open sign-ups full message when error is signup_limit_reached", async () => {
+    stubSignInEnv();
+
+    const element = await NotInvitedPage({
+      searchParams: Promise.resolve({ error: "signup_limit_reached" }),
+    });
+    render(element);
+
+    expect(
+      screen.getByText(
+        "Open sign-ups are full. Ask the person who runs this Sous to invite you.",
+      ),
+    ).toBeTruthy();
+    const link = screen.getByRole("link", {
+      name: "Use another Google account",
+    });
+    expect(link.getAttribute("href")).toBe("/sign-in");
+  });
+
   it("uses the first value when error is an array", async () => {
     stubSignInEnv();
 

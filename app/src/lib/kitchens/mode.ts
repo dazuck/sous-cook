@@ -35,6 +35,33 @@ export function getDeploymentMode(
   );
 }
 
+/** Maximum configurable open-signup cap to guard against typos or overflow. */
+export const MAX_OPEN_SIGNUP_LIMIT = 10_000;
+
+/**
+ * Reads `SOUS_OPEN_SIGNUP_LIMIT`, returning `0` when unset so self-hosted
+ * deployments remain invite-only by default.
+ */
+export function getOpenSignupLimit(
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const raw = env.SOUS_OPEN_SIGNUP_LIMIT;
+  if (raw === undefined) {
+    return 0;
+  }
+  const trimmed = raw.trim();
+  if (/^\d+$/.test(trimmed)) {
+    const parsed = Number(trimmed);
+    if (Number.isSafeInteger(parsed) && parsed <= MAX_OPEN_SIGNUP_LIMIT) {
+      return parsed;
+    }
+  }
+  throw new DeploymentConfigError(
+    "Invalid SOUS_OPEN_SIGNUP_LIMIT: expected a non-negative integer between 0 and 10000 (for example, 0 or 10).",
+    `Invalid SOUS_OPEN_SIGNUP_LIMIT value "${raw}": expected a non-negative integer between 0 and 10000.`,
+  );
+}
+
 export const SIGN_IN_MODE_COOKIE = "sous-sign-in";
 
 const SIGN_IN_MODE_COOKIE_PAIR = `${SIGN_IN_MODE_COOKIE}=1`;

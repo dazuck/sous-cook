@@ -26,6 +26,7 @@ import {
   KitchenAdminError,
   createInvite,
   createWebhookToken,
+  deleteKitchen,
   removeMember,
   uninviteEmail,
 } from "./admin";
@@ -37,6 +38,8 @@ import {
   beforeCreateSession,
   beforeCreateUser,
   createBeforeCreateSession,
+  createBeforeCreateUser,
+  deriveOpenKitchenName,
 } from "./invites";
 import { slugFromName } from "./slug";
 import { authenticateWebhookRequest } from "./webhook-tokens";
@@ -790,5 +793,228 @@ describe("Invites, gates, slugs, and membership", () => {
     await expect(
       uninviteEmail({ email: "active@example.com" }, db),
     ).rejects.toThrow(/remove-member/);
+  });
+
+  it("OPEN-1: admits up to SOUS_OPEN_SIGNUP_LIMIT verified sign-ups with unique kitchens/slugs, refuses N+1, and still admits whitelisted invites and returning members", async () => {
+    vi.stubEnv("SOUS_OPEN_SIGNUP_LIMIT", "2");
+    const testAuth = createTestAuth(db);
+    const ctx = await testAuth.$context;
+
+    // Derive names safely even when profile name collides, says Home, or is missing/non-Latin.
+    expect(deriveOpenKitchenName("Alex", "alex@example.com")).toBe(
+      "Alex's Kitchen",
+    );
+    expect(deriveOpenKitchenName("Home Kitchen", "home@example.com")).toBe(
+      "Home Kitchen",
+    );
+    expect(deriveOpenKitchenName(undefined, "alex.chen@example.com")).toBe(
+      "alex chen's Kitchen",
+    );
+
+    // Unverified email is refused even with open slots.
+    await expectApiForbidden(
+      beforeCreateUser({
+        email: "unverified-open@example.com",
+        emailVerified: false,
+        name: "Unverified",
+      }),
+      /not verified/i,
+    );
+
+    // Slot 1: profile name "Home" -> kitchen name "Home's Kitchen", slug "home-s-kitchen".
+    // Better Auth createUser runs beforeCreateUser, creating the source="open" invite row.
+    const user1 = await ctx.internalAdapter.createUser(
+      {
+        name: "Sam",
+        email: "sam1@example.com",
+        emailVerified: true,
+      },
+      { method: "test" },
+    );
+    const headers1 = await signedInHeaders(user1.id, db);
+    const res1 = await httpCall<{ result: { data: unknown[] } }>(
+      "getKitchenQueue",
+      { status: "pending" },
+      { method: "GET", headers: headers1 },
+    );
+    expect(res1.status).toBe(200);
+
+    // Slot 2: same profile name "Sam" derives a collision-free slug "sam-s-kitchen-2".
+    const user2 = await ctx.internalAdapter.createUser(
+      {
+        name: "Sam",
+        email: "sam2@example.com",
+        emailVerified: true,
+      },
+      { method: "test" },
+    );
+    const access2 = await resolveAccess(
+      { mode: "sign-in", user: { id: user2.id, email: user2.email } },
+      db,
+    );
+    expect(access2.kitchen.slug).toBe("sam-s-kitchen-2");
+    expect(access2.member?.role).toBe("owner");
+
+    // Slot 3 exceeds limit=2 -> FORBIDDEN signup_limit_reached, writes no user/kitchen.
+    let limitErr: unknown;
+    try {
+      await beforeCreateUser({
+        email: "third@example.com",
+        emailVerified: true,
+        name: "Third",
+      });
+    } catch (err) {
+      limitErr = err;
+    }
+    expect(limitErr).toMatchObject({
+      status: "FORBIDDEN",
+      body: { code: "signup_limit_reached", message: "Open sign-ups are full" },
+    });
+    expect(await db.select().from(authUser)).toHaveLength(2);
+
+    // Explicit whitelisted invite still works even while open slots are full.
+    await createInvite(
+      { email: "vip@example.com", newKitchenName: "VIP Kitchen" },
+      db,
+    );
+    const vipUser = await ctx.internalAdapter.createUser(
+      {
+        name: "VIP",
+        email: "vip@example.com",
+        emailVerified: true,
+      },
+      { method: "test" },
+    );
+    const vipAccess = await resolveAccess(
+      { mode: "sign-in", user: { id: vipUser.id, email: vipUser.email } },
+      db,
+    );
+    expect(vipAccess.kitchen.slug).toBe("vip-kitchen");
+
+    // Returning open-signup members can still create new sessions and resolve access even if limit drops to 0.
+    vi.stubEnv("SOUS_OPEN_SIGNUP_LIMIT", "0");
+    await expect(
+      beforeCreateSession({ userId: user1.id }),
+    ).resolves.toBeUndefined();
+    const repeatAccess = await resolveAccess(
+      { mode: "sign-in", user: { id: user2.id, email: user2.email } },
+      db,
+    );
+    expect(repeatAccess.kitchen.slug).toBe("sam-s-kitchen-2");
+  });
+
+  it("OPEN-2: removing an open sign-up via removeMember or deleteKitchen blocks re-entry without an explicit invite and frees the slot", async () => {
+    vi.stubEnv("SOUS_OPEN_SIGNUP_LIMIT", "1");
+    const checkUser = createBeforeCreateUser(db, { SOUS_OPEN_SIGNUP_LIMIT: "1" });
+    const testAuth = createTestAuth(db);
+    const ctx = await testAuth.$context;
+
+    // Person A takes the sole open slot.
+    await checkUser({
+      email: "persona@example.com",
+      emailVerified: true,
+      name: "Person A",
+    });
+    const userA = await ctx.test.saveUser(
+      ctx.test.createUser({
+        email: "persona@example.com",
+        name: "Person A",
+        emailVerified: true,
+      }),
+    );
+    const headersA = await signedInHeaders(userA.id, db);
+    const accessA = await resolveAccess(
+      { mode: "sign-in", user: { id: userA.id, email: userA.email } },
+      db,
+    );
+    expect(accessA.kitchen.slug).toBe("person-a-s-kitchen");
+
+    // Person B is blocked because the 1 slot is in use.
+    await expectApiForbidden(
+      checkUser({
+        email: "personb@example.com",
+        emailVerified: true,
+        name: "Person B",
+      }),
+      /Open sign-ups are full/,
+    );
+
+    // Operator deletes Person A's kitchen -> sessions deleted, slot freed, Person A tombstoned.
+    const deleted = await deleteKitchen(
+      { kitchenSlug: accessA.kitchen.slug, confirmSlug: accessA.kitchen.slug },
+      db,
+    );
+    expect(deleted.membersRemoved).toEqual([
+      { email: "persona@example.com", role: "owner" },
+    ]);
+    expect(deleted.sessionsDeleted).toBe(1);
+    expect(deleted.invitesRevoked).toBe(1);
+
+    const afterDeleteHttp = await httpCall<{ error: { data: { code: string } } }>(
+      "getKitchenQueue",
+      { status: "pending" },
+      { method: "GET", headers: headersA },
+    );
+    expect(afterDeleteHttp.status).toBe(401);
+
+    await expectApiForbidden(
+      beforeCreateSession({ userId: userA.id }),
+      /Not invited/,
+    );
+    await db.delete(authUser).where(eq(authUser.id, userA.id));
+    await expectApiForbidden(
+      checkUser({
+        email: "persona@example.com",
+        emailVerified: true,
+        name: "Person A",
+      }),
+      /Not invited/,
+    );
+
+    // Another person (Person B) can now use the freed open slot.
+    await expect(
+      checkUser({
+        email: "personb@example.com",
+        emailVerified: true,
+        name: "Person B",
+      }),
+    ).resolves.toBeUndefined();
+
+    // Person B finishes joining, then is removed with removeMember -> also tombstoned against open re-entry.
+    const userB = await ctx.test.saveUser(
+      ctx.test.createUser({
+        email: "personb@example.com",
+        name: "Person B",
+        emailVerified: true,
+      }),
+    );
+    await signedInHeaders(userB.id, db);
+    await resolveAccess(
+      { mode: "sign-in", user: { id: userB.id, email: userB.email } },
+      db,
+    );
+    await removeMember({ email: "personb@example.com", tokenAction: "revoke" }, db);
+    await db.delete(authUser).where(eq(authUser.id, userB.id));
+    await expectApiForbidden(
+      checkUser({
+        email: "personb@example.com",
+        emailVerified: true,
+        name: "Person B",
+      }),
+      /Not invited/,
+    );
+
+    // Explicit invite re-admits Person A.
+    await createInvite(
+      { email: "persona@example.com", newKitchenName: "Invited Back" },
+      db,
+    );
+    await expect(
+      checkUser({
+        email: "persona@example.com",
+        emailVerified: true,
+        name: "Person A",
+      }),
+    ).resolves.toBeUndefined();
   });
 });

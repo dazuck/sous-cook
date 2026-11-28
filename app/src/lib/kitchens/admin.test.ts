@@ -18,11 +18,25 @@ import {
   aiUsage,
   authSession,
   authUser,
+  circleMembers,
+  circles,
+  conversationLogs,
+  cookReports,
   db,
+  docRecipes,
   invites,
-  kitchens,
+  kitchenCookLog,
+  kitchenIdeas,
+  kitchenPackShares,
+  kitchenPacks,
+  kitchenPantryItems,
+  kitchenPantrySections,
+  kitchenQueue,
+  kitchenShoppingList,
   kitchenWebhookTokens,
+  kitchens,
   members,
+  recipeIdeasCache,
 } from "@/lib/db";
 import { homeKitchen, seedKitchen } from "@/lib/__tests__/kitchens";
 import {
@@ -37,7 +51,9 @@ import {
   clearKitchenCap,
   createInvite,
   createWebhookToken,
+  deleteKitchen,
   formatClearKitchenCapSummary,
+  formatDeleteKitchenSummary,
   formatKitchenCap,
   formatRemoveMemberSummary,
   formatSpendReport,
@@ -724,5 +740,239 @@ describe("Kitchen, invite, and member admin commands", () => {
     expect(y2000.month).toBe("2000-01");
     const y2999 = await getKitchenSpend({ month: "2999-12", clock: now }, db, {});
     expect(y2999.month).toBe("2999-12");
+  });
+
+  it("deleteKitchen removes a populated non-home kitchen cleanly while leaving home intact and enforces guards", async () => {
+    const home = await homeKitchen(db);
+    const { kitchen: target, user: owner } = await seedKitchen(db, {
+      slug: "guest-kitchen",
+      name: "Guest Kitchen",
+      email: "guest@example.com",
+    });
+    await signedInHeaders(owner.id, db);
+    await createInvite(
+      { email: "guest-cook@example.com", kitchenSlug: "guest-kitchen", role: "cook" },
+      db,
+    );
+    await createWebhookToken({ kitchenSlug: "guest-kitchen", label: "agent" }, db);
+
+    const [circle] = await db
+      .insert(circles)
+      .values({ name: "Friends" })
+      .returning({ id: circles.id });
+    await db
+      .insert(circleMembers)
+      .values([
+        { circleId: circle!.id, kitchenId: home.id },
+        { circleId: circle!.id, kitchenId: target.id },
+      ]);
+
+    const packStub = {
+      schema_version: "0.7",
+      id: "stub-pack",
+      title: "Stub",
+      recipes: [],
+    } as unknown as (typeof kitchenPacks.$inferInsert)["packJson"];
+    const [homePack] = await db
+      .insert(kitchenPacks)
+      .values({
+        kitchenId: home.id,
+        packId: "home-pack",
+        packJson: packStub,
+        sizeBytes: 64,
+      })
+      .returning({ id: kitchenPacks.id });
+    const [targetPack] = await db
+      .insert(kitchenPacks)
+      .values({
+        kitchenId: target.id,
+        packId: "guest-pack",
+        packJson: packStub,
+        sizeBytes: 64,
+      })
+      .returning({ id: kitchenPacks.id });
+    await db.insert(kitchenPackShares).values([
+      { kitchenPackId: homePack!.id, sharedWithKitchenId: target.id },
+      { kitchenPackId: targetPack!.id, sharedWithKitchenId: home.id },
+    ]);
+
+    const [section] = await db
+      .insert(kitchenPantrySections)
+      .values({ kitchenId: target.id, rawHeading: "Fridge" })
+      .returning({ id: kitchenPantrySections.id });
+    await db.insert(kitchenPantryItems).values({
+      kitchenId: target.id,
+      sectionId: section!.id,
+      text: "Milk",
+    });
+    await db
+      .insert(kitchenShoppingList)
+      .values({ kitchenId: target.id, line: "Eggs" });
+    await db
+      .insert(kitchenIdeas)
+      .values({ kitchenId: target.id, line: "Pancakes" });
+
+    const [docRow] = await db
+      .insert(docRecipes)
+      .values({
+        kitchenId: target.id,
+        docSlug: "soup",
+        name: "Soup",
+        rawDocText: "Soup",
+      })
+      .returning({ id: docRecipes.id });
+    await db.insert(kitchenCookLog).values({
+      kitchenId: target.id,
+      docRecipeId: docRow!.id,
+      recipeTitle: "Soup",
+      timestampText: "2026-11-28 12:00",
+      cookedDay: "2026-11-28",
+    });
+    await db
+      .insert(recipeIdeasCache)
+      .values({ kitchenId: target.id, text: "Soup" });
+    await db
+      .insert(kitchenQueue)
+      .values({ kitchenId: target.id, recipeData: { name: "Soup" } });
+    await db.insert(conversationLogs).values({
+      kitchenId: target.id,
+      sessionId: "s1",
+      role: "user",
+      content: "hi",
+    });
+    await db.insert(cookReports).values({
+      id: "00000000-0000-4000-8000-000000000001",
+      kitchenId: target.id,
+      capturedAt: new Date(),
+      build: "b1",
+      path: "/kitchen",
+      screen: "home",
+      recipeName: "Soup",
+      state: {
+        mode: "cook",
+        pos: 0,
+        ticked: [],
+        passed: [],
+        kept: [],
+      },
+      context: {
+        viewport: { w: 1280, h: 800, dpr: 1 },
+        ua: "test",
+        online: true,
+        voice: { mode: null, status: "idle" },
+        ask: { sessionId: "", open: false },
+        layers: { pane: false, card: null, more: false },
+        part: null,
+      },
+      events: [],
+      dom: "<div/>",
+    });
+    await db.insert(aiUsage).values({
+      kitchenId: target.id,
+      feature: "ask",
+      provider: "google",
+      model: "gemini-3.5-flash",
+      status: "settled",
+      reservedMicros: 100,
+      costMicros: 50,
+      settledAt: new Date(),
+    });
+
+    // Guards: single-kitchen mode, home kitchen, and missing/wrong confirm slug.
+    await expectKitchenAdminError(
+      deleteKitchen(
+        { kitchenSlug: "guest-kitchen", confirmSlug: "guest-kitchen" },
+        db,
+        { SOUS_SIGN_IN: "off" },
+      ),
+      /single-kitchen mode/i,
+    );
+    await expectKitchenAdminError(
+      deleteKitchen({ kitchenSlug: "home", confirmSlug: "home" }, db),
+      /default kitchen.*cannot be deleted/i,
+    );
+    await expectKitchenAdminError(
+      deleteKitchen({ kitchenSlug: "guest-kitchen", confirmSlug: "wrong" }, db),
+      /--confirm guest-kitchen/,
+    );
+
+    const res = await deleteKitchen(
+      { kitchenSlug: "guest-kitchen", confirmSlug: "guest-kitchen" },
+      db,
+    );
+    expect(res.slug).toBe("guest-kitchen");
+    expect(res.membersRemoved).toEqual([
+      { email: "guest@example.com", role: "owner" },
+    ]);
+    expect(res.sessionsDeleted).toBe(1);
+    expect(res.invitesRevoked).toBe(1);
+    expect(formatDeleteKitchenSummary(res)).toContain(
+      'Deleted kitchen "guest-kitchen"',
+    );
+
+    // Kitchen and all child rows are gone; home kitchen and its pack remain.
+    expect(
+      await db
+        .select()
+        .from(kitchens)
+        .where(eq(kitchens.slug, "guest-kitchen")),
+    ).toEqual([]);
+    expect(
+      await db.select().from(kitchens).where(eq(kitchens.slug, "home")),
+    ).toHaveLength(1);
+    expect(
+      await db
+        .select()
+        .from(kitchenPacks)
+        .where(eq(kitchenPacks.kitchenId, home.id)),
+    ).toHaveLength(1);
+    expect(await db.select().from(kitchenPackShares)).toEqual([]);
+  });
+
+  it("listKitchens includes member/invite sources and openSignups counts", async () => {
+    await db.insert(invites).values([
+      {
+        email: "open-active@example.com",
+        kitchenId: null,
+        newKitchenName: "Open Active",
+        newKitchenSlug: "open-active",
+        role: "owner",
+        source: "open",
+      },
+      {
+        email: "open-removed@example.com",
+        kitchenId: null,
+        newKitchenName: "Open Removed",
+        newKitchenSlug: "open-removed",
+        role: "owner",
+        source: "open",
+        revokedAt: new Date(),
+      },
+    ]);
+
+    const testAuth = createTestAuth(db);
+    const ctx = await testAuth.$context;
+    const activeUser = await ctx.test.saveUser(
+      ctx.test.createUser({
+        email: "open-active@example.com",
+        name: "Open Active",
+        emailVerified: true,
+      }),
+    );
+    await resolveAccess(
+      { mode: "sign-in", user: { id: activeUser.id, email: activeUser.email } },
+      db,
+    );
+
+    const listed = await listKitchens(db);
+    const openKitchen = listed.kitchens.find((k) => k.slug === "open-active");
+    expect(openKitchen?.members).toEqual([
+      expect.objectContaining({
+        email: "open-active@example.com",
+        role: "owner",
+        source: "open",
+      }),
+    ]);
+    expect(listed.openSignups).toEqual({ active: 1, revoked: 1 });
   });
 });

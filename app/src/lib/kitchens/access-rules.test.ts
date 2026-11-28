@@ -219,6 +219,29 @@ describe("Sign-in and deployment access rules", () => {
     expect((signInCapErr as Error).message).toContain("SOUS_AI_TOTAL_CAP_USD");
   });
 
+  it("SOUS_OPEN_SIGNUP_LIMIT validates non-negative integers 0..10000 and cache invalidates when changed", async () => {
+    expect(
+      await ensureDeploymentReady(db, {
+        ...TEST_AUTH_ENV,
+        SOUS_OPEN_SIGNUP_LIMIT: "10",
+      }),
+    ).toBe("sign-in");
+
+    for (const badLimit of ["", "-1", "1.5", "abc", "10001"]) {
+      let err: unknown;
+      try {
+        await ensureDeploymentReady(db, {
+          ...TEST_AUTH_ENV,
+          SOUS_OPEN_SIGNUP_LIMIT: badLimit,
+        });
+      } catch (caught) {
+        err = caught;
+      }
+      expect(err, badLimit).toBeInstanceOf(DeploymentConfigError);
+      expect((err as Error).message).toContain("SOUS_OPEN_SIGNUP_LIMIT");
+    }
+  });
+
   it("a new-kitchen invite whose slug matches an existing non-home kitchen is refused at invite time and writes no row", async () => {
     await db.insert(kitchens).values({ slug: "taken", name: "Taken" });
 

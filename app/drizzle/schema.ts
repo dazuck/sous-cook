@@ -119,10 +119,14 @@ export const members = pgTable(
   ],
 ).enableRLS();
 
+/** How a row in `invites` entered: an explicit operator invite or an open sign-up slot. */
+export type InviteSource = "invite" | "open";
+
 /**
- * Invite list managed by the operator script. An invite is pending when both
- * `revoked_at` and `accepted_at` are null, accepted when `accepted_at` is set
- * and `revoked_at` is null, and revoked when `revoked_at` is set.
+ * Invite list managed by the operator script, plus open sign-up slots. An
+ * invite is pending when both `revoked_at` and `accepted_at` are null, accepted
+ * when `accepted_at` is set and `revoked_at` is null, and revoked when
+ * `revoked_at` is set.
  */
 export const invites = pgTable(
   "invites",
@@ -135,6 +139,7 @@ export const invites = pgTable(
     newKitchenName: text("new_kitchen_name"),
     newKitchenSlug: text("new_kitchen_slug"),
     role: text("role").$type<MemberRole>().notNull(),
+    source: text("source").$type<InviteSource>().default("invite").notNull(),
     invitedAt: timestamp("invited_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -158,6 +163,7 @@ export const invites = pgTable(
       sql`${t.newKitchenSlug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(${t.newKitchenSlug}) <= 40`,
     ),
     check("invites_role_known", sql`${t.role} in ('owner', 'cook')`),
+    check("invites_source_known", sql`${t.source} in ('invite', 'open')`),
     check(
       "invites_target_one",
       sql`(${t.kitchenId} is null) <> (${t.newKitchenName} is null)`,
