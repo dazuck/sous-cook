@@ -1,5 +1,60 @@
 [
   {
+    "id": "state:anchovies-dissolved",
+    "name": "Anchovies dissolved",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No distinct anchovy pieces remain visible; they melt completely into the warm fat.",
+      "sound": "Quiet bubbling.",
+      "smell": "Deep, savory, umami scent blending into the garlic aroma."
+    }
+  },
+  {
+    "id": "state:aromatics-golden-softened",
+    "name": "Aromatics golden brown and slightly softened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Carrot rounds, onion, and celery have golden-brown edges and look glossy and slightly slumped.",
+      "sound": "Steady gentle sizzle as moisture cooks off.",
+      "smell": "Sweet caramelized onion and carrot aroma layered with fragrant thyme."
+    }
+  },
+  {
+    "id": "state:aromatics-tortillas-softened",
+    "name": "Tortillas, garlic, and jalapeno softened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tortilla pieces slumped and coated in oil; garlic and jalapeno softened without browning.",
+      "smell": "Warm toasted corn, bright chile, and fragrant garlic."
+    }
+  },
+  {
+    "id": "state:artichoke-stem-fork-tender",
+    "name": "Artichoke stem fork-tender",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Artichoke leaves have darkened to an olive green color",
+      "sound": "Quiet bubbling of the steaming base",
+      "smell": "Rich, earthy, herbal artichoke aroma with citrus"
+    }
+  },
+  {
+    "id": "state:batter-just-combined",
+    "name": "Batter just combined",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No large streaks of dry flour remain and the butter is evenly incorporated into a thick, cohesive batter."
+    }
+  },
+  {
+    "id": "state:batter-nearly-smooth-date-specks",
+    "name": "Batter nearly smooth with date specks",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Batter is thick, uniform, and caramel-colored with small dark specks of chopped date still visible throughout."
+    }
+  },
+  {
     "id": "state:batter-smooth",
     "name": "Batter smooth",
     "visual_ref": null,
@@ -7,6 +62,225 @@
       "look": "Pourable and evenly coloured, with no dry flour caught at the bottom of the bowl and no lumps riding up on the spoon.",
       "sound": "The spoon moves freely with a soft slosh; none of the dry scrape of unwetted flour against the bowl.",
       "smell": "Plain and milky, faintly of raw flour."
+    }
+  },
+  {
+    "id": "state:batter-uniform-and-moist",
+    "name": "Batter uniform and moist",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No dry flour streaks remain and the batter looks evenly moist and slightly textured from the banana without appearing glossy or overworked.",
+      "smell": "Sweet ripe banana and warm vanilla aroma."
+    }
+  },
+  {
+    "id": "state:bean-paste-smooth",
+    "name": "Beans mashed to a paste",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thick, dark, mostly uniform paste with no separate watery liquid pooling around it."
+    }
+  },
+  {
+    "id": "state:bean-stock-thick-soup",
+    "name": "Bean stock reduced to thick soup consistency",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Dark, glossy, opaque liquid that coats a spoon thickly like heavy soup.",
+      "sound": "Slower, heavier bubbling than thin boiling water."
+    }
+  },
+  {
+    "id": "state:beans-al-dente",
+    "name": "Beans whole and slightly al dente",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Beans remain plump and intact with unbroken skins, showing a slight firm core when bitten.",
+      "smell": "Savory pork broth and earthy black bean aroma."
+    }
+  },
+  {
+    "id": "state:beans-creamy-and-intact",
+    "name": "Beans creamy and intact",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Bean skins stay whole and distinct, while the interior is creamy with no chalky center.",
+      "smell": "Warm cumin layered over rich pork and black beans."
+    }
+  },
+  {
+    "id": "state:beans-easily-mashable",
+    "name": "Beans whole yet easily mashable",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Whole beans suspended in a thick dark sauce that crush effortlessly when pressed against the pot with a spoon.",
+      "smell": "Deeply unified aroma of cumin, savory pork, sofrito, and black beans."
+    }
+  },
+  {
+    "id": "state:bechamel-bubbling-and-thick",
+    "name": "Milk sauce bubbling and thick",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Smooth, glossy white sauce bubbling steadily and heavily coating the whisk",
+      "sound": "Slow, heavy plopping bubbles at the surface",
+      "smell": "Warm, sweet dairy and lightly toasted butter aroma"
+    }
+  },
+  {
+    "id": "state:beef-no-longer-raw",
+    "name": "Beef no longer raw",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Finely crumbled beef has completely lost its raw red or pink color and turned uniformly pale brown-gray.",
+      "sound": "Gentle sizzling and light bubbling as meat juices release.",
+      "smell": "Mild, savory cooked beef aroma mingling with sweet sautéed vegetables."
+    }
+  },
+  {
+    "id": "state:beets-cool-enough-to-handle",
+    "name": "Beets cool enough to handle",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Steam has subsided and the beets can be held bare-handed without discomfort"
+    }
+  },
+  {
+    "id": "state:beets-knife-tender",
+    "name": "Beets tender when pierced with a knife",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Skins appear wrinkled and loosened, and a knife slides to the center with no resistance",
+      "smell": "Sweet, earthy roasted beet aroma escaping the foil"
+    }
+  },
+  {
+    "id": "state:bell-peppers-soft",
+    "name": "Bell peppers soft",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Diced red and green peppers are glossy, slightly collapsed, and yield easily to a wooden spoon.",
+      "smell": "Sweet, cooked pepper aroma."
+    }
+  },
+  {
+    "id": "state:bok-choy-tender-crisp",
+    "name": "Baby bok choy blanched tender-crisp",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Leaves are vibrant glossy green and wilted; chopped stems look slightly translucent at the edges.",
+      "sound": "Quiet simmer when lifted from the stock.",
+      "smell": "Fresh, lightly sweet steamed greens aroma."
+    }
+  },
+  {
+    "id": "state:bolognese-fat-separated",
+    "name": "Sauce dry with fat separated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No watery liquid remains; the deeply reduced meat sauce is thick and cohesive with golden-orange fat clearly pooled around the edges and surface.",
+      "sound": "Very quiet, heavy occasional plops in the fat rather than watery simmering.",
+      "smell": "Deeply savory, concentrated aroma of long-braised beef, tomato, and herbs."
+    }
+  },
+  {
+    "id": "state:braising-liquid-halfway-up-meat",
+    "name": "Braising liquid halfway up meat",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Liquid settles no higher than the midpoint of the lamb cubes, leaving the upper halves exposed above the surface."
+    }
+  },
+  {
+    "id": "state:braising-water-evaporated",
+    "name": "Braising water evaporated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Only clear, glistening rendered pork fat remains around the meat with no watery broth",
+      "sound": "Soft simmering shifts to a sharper frying sizzle",
+      "smell": "Rich roasted pork and warm cumin with minimal steam"
+    }
+  },
+  {
+    "id": "state:bread-completely-moist",
+    "name": "Bread completely moist",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Bread has softened into a uniformly damp paste with no pale dry spots when squeezed or mashed."
+    }
+  },
+  {
+    "id": "state:bread-golden-crisp",
+    "name": "Bread golden and crisp",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Evenly toasted medium-to-deep golden brown crust with no blackened spots",
+      "sound": "Dry, crisp scrape when a spatula slides underneath",
+      "smell": "Toasty sourdough and nutty browned butter"
+    }
+  },
+  {
+    "id": "state:bread-incorporated",
+    "name": "Bread incorporated into mixture",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No visible chunks of bread or crust remain; the tomato-pepper vinaigrette looks thickened and uniform."
+    }
+  },
+  {
+    "id": "state:bread-squeezed-dry",
+    "name": "Bread squeezed dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Soft, damp bread mass with no pooling water",
+      "sound": "No dripping water when pressed",
+      "smell": "Mild wet bread aroma"
+    }
+  },
+  {
+    "id": "state:breadcrumbs-soaked",
+    "name": "Breadcrumbs soaked and cohesive",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Liquid is fully absorbed and the breadcrumbs look moist and crumbly yet hang together when pressed.",
+      "smell": "Mildly bready and milky."
+    }
+  },
+  {
+    "id": "state:broth-slightly-reduced",
+    "name": "Broth slightly reduced",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Broth level sits noticeably below its starting mark on the pot and has a light golden clarity.",
+      "smell": "Concentrated, fragrant chicken broth aroma."
+    }
+  },
+  {
+    "id": "state:bulgur-drained-dry",
+    "name": "Bulgur drained and pressed dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Grains are plump, tender, and separate with no standing water pooling in the sieve or dripping from the bottom when pressed.",
+      "smell": "Mild, warm, nutty wheat aroma."
+    }
+  },
+  {
+    "id": "state:butter-beginning-to-brown",
+    "name": "Butter beginning to brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Butter is fully melted, foaming has started to subside, and milk solids are just turning pale golden-tan.",
+      "sound": "Steady, lively sizzle.",
+      "smell": "Warm, lightly toasted, and nutty without any sharp or burnt odor."
+    }
+  },
+  {
+    "id": "state:butter-melted",
+    "name": "Butter melted",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Butter is completely liquefied into a clear golden pool with a light layer of pale foam.",
+      "sound": "Quiet, gentle sizzle rather than loud sputtering."
     }
   },
   {
@@ -20,6 +294,323 @@
     }
   },
   {
+    "id": "state:butter-slightly-warmed",
+    "name": "Butter slightly warmed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Softened and slightly glossy on the surface while still holding most of its shape rather than fully melted.",
+      "smell": "Mild, sweet dairy aroma."
+    }
+  },
+  {
+    "id": "state:cabbage-mixture-cooled",
+    "name": "Cabbage mixture cooled",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No steam rising from the sautéed cabbage and aromatics."
+    }
+  },
+  {
+    "id": "state:cabbage-stems-soft",
+    "name": "Cabbage stems soft",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Diced white napa cabbage stems look translucent at the edges and yield easily when pressed with a spatula.",
+      "smell": "Sweet cooked cabbage aroma mingled with fragrant garlic and ginger."
+    }
+  },
+  {
+    "id": "state:carrot-soft",
+    "name": "Carrot quite soft",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Grated carrots are limp, darkened in color, and releasing orange hue into fat.",
+      "sound": "Low, gentle bubbling.",
+      "smell": "Sweet cooked carrot fragrance mingled with herbaceous thyme."
+    }
+  },
+  {
+    "id": "state:cheese-gooey-melted",
+    "name": "Cheese melted and gooey",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cheese visibly softened and oozing slightly at the edges around the onions, with both bread surfaces evenly browned",
+      "smell": "Warm melted cheese, sweet caramelized onions, and toasted buttered bread"
+    }
+  },
+  {
+    "id": "state:cheese-melted-and-lightly-browned",
+    "name": "Cheese melted and tops lightly browned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Fresh mozzarella is completely melted and draped softly over the stacks, sauce bubbles around the bases, and the tops show light golden-brown spots.",
+      "sound": "Gentle bubbling of tomato sauce and cheese in the baking pan.",
+      "smell": "Rich savory aroma of baked tomato sauce, sweet basil, and browned Parmigiano."
+    }
+  },
+  {
+    "id": "state:cheesecake-baked-set",
+    "name": "Cheesecake baked and set",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Outer 2 inches are set, matte, and slightly puffed while the center still has a gentle, cohesive wobble when the pan is nudged.",
+      "smell": "Warm, sweet dairy and toasted graham cracker aroma."
+    }
+  },
+  {
+    "id": "state:cheesecake-chilled-adequately",
+    "name": "Cheesecake thoroughly chilled",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Both the cheesecake filling and fruit glaze are cold, firm, and set cleanly for slicing."
+    }
+  },
+  {
+    "id": "state:cheesecake-cooled-room-temp",
+    "name": "Cheesecake cooled to room temperature",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pan feels neutral to the touch and no steam rises from the surface."
+    }
+  },
+  {
+    "id": "state:cheesecake-firmed-up",
+    "name": "Cheesecake chilled and firmed up",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Sour cream surface is cool, smooth, and firm enough that fresh berries rest cleanly without sinking."
+    }
+  },
+  {
+    "id": "state:cherry-tomatoes-broken-down",
+    "name": "Cherry tomatoes broken down",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tomatoes are burst and collapsed into a loose, juicy, chunky mixture with visible skins and seeds.",
+      "sound": "A soft, gentle simmer.",
+      "smell": "Fragrant, freshly cooked tomato and sweet allium aroma, bright rather than jammy."
+    }
+  },
+  {
+    "id": "state:cherry-tomatoes-softening",
+    "name": "Cherry tomatoes softening",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tomato skins are wrinkling and starting to split, with glossy juices pooling in the pan.",
+      "sound": "A gentle sizzle with occasional soft pops as skins split.",
+      "smell": "Bright, sweet tomato aroma blending with savory garlic and onion."
+    }
+  },
+  {
+    "id": "state:chicken-browned-both-sides",
+    "name": "Chicken browned on both sides",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown seared patches on both sides of the thighs with rich brown, unburnt fond on the pan bottom.",
+      "sound": "Steady, moderate sizzle rather than frantic popping or silent steaming.",
+      "smell": "Savory roasted chicken and toasted spices with no acrid burnt odor."
+    }
+  },
+  {
+    "id": "state:chicken-cooked-through",
+    "name": "Chicken cooked through",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Meat is completely opaque with no pink near the bone and juices run clear when the thickest part of the thigh is pierced.",
+      "smell": "Clean, savory poached chicken aroma."
+    }
+  },
+  {
+    "id": "state:chicken-cool-enough-to-handle",
+    "name": "Chicken cool enough to handle",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Steam has mostly subsided from the surface of the chicken.",
+      "smell": "Warm savory chicken scent."
+    }
+  },
+  {
+    "id": "state:chicken-fork-tender",
+    "name": "Chicken fork-tender",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Meat pulls easily away from the thigh bone when nudged with a fork and shows no pink near the bone.",
+      "smell": "Rich, aromatic coconut, spice, and savory chicken braise."
+    }
+  },
+  {
+    "id": "state:chicken-internal-165f",
+    "name": "Chicken center at 165°F (74°C) ",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thermometer reads 165°F (74°C) in the thickest meat, juices run clear, and the cheese inside is melted.",
+      "smell": "Savory roasted chicken, toasted breadcrumbs, and warm melted cheese."
+    }
+  },
+  {
+    "id": "state:chicken-juices-clear",
+    "name": "Chicken juices running clear",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Liquid escaping when pierced to the bone at the thickest part is clear or pale golden with no pink or cloudy tint.",
+      "smell": "Clean, savory aroma of fully cooked roasted poultry."
+    }
+  },
+  {
+    "id": "state:chicken-poached-150f",
+    "name": "Poached chicken cooked gently to 150°F",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Chicken breasts opaque white throughout with moist juices and no translucent pink center when cut."
+    }
+  },
+  {
+    "id": "state:chicken-side-golden-brown",
+    "name": "Chicken golden brown on first side",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Even golden-brown crust across the seared underside of each chicken roll.",
+      "sound": "Steady, gentle sizzle in the skillet without harsh popping or smoking.",
+      "smell": "Savory seared-chicken aroma with fragrant herbs."
+    }
+  },
+  {
+    "id": "state:chicken-skin-crispy",
+    "name": "Chicken skin nicely crispy",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown, taut, and blistered skin with no pale or flabby patches.",
+      "sound": "Audibly crisp when lightly tapped with tongs or a fork, with quiet sizzling from rendered fat.",
+      "smell": "Rich, savory roasted-chicken aroma without any burnt smell."
+    }
+  },
+  {
+    "id": "state:chicken-surface-dry",
+    "name": "Chicken surface dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Meat surface looks matte with no pooled marinade or glistening droplets of moisture."
+    }
+  },
+  {
+    "id": "state:chile-skins-loosened",
+    "name": "Chile skins loosened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Wrinkled, damp, darkened skins lifting away easily from the glossy green flesh beneath",
+      "smell": "Warm, sweet roasted chile steam when uncovered"
+    }
+  },
+  {
+    "id": "state:chocolate-base-homogeneous",
+    "name": "Chocolate and yolk base homogeneous",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thick, glossy, completely uniform chocolate mixture with no yolk streaks or curdled bits.",
+      "smell": "Rich warm chocolate aroma."
+    }
+  },
+  {
+    "id": "state:chocolate-melted-smooth",
+    "name": "Chocolate melted smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Glossy, uniform dark brown liquid with no unmelted chocolate lumps or scorched specks.",
+      "smell": "Warm, rich cocoa aroma with no acrid or burnt odor."
+    }
+  },
+  {
+    "id": "state:chorizo-fat-rendered",
+    "name": "Chorizo fat partially rendered",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Oil turns reddish-orange from rendered chorizo fat while thick slices remain tender and not cooked through",
+      "smell": "Warm smoky paprika and cured pork aroma"
+    }
+  },
+  {
+    "id": "state:chunky-mash",
+    "name": "Chunky mash",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Combined rough mixture with visible distinct chunks of avocado and flecks of feta, pepper, and herbs, rather than a smooth puree.",
+      "sound": "Wet, soft squelch when mashed.",
+      "smell": "Bright aroma of fresh lemon and cilantro with rich avocado."
+    }
+  },
+  {
+    "id": "state:clams-opened",
+    "name": "Clams opened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Bivalve shells have popped wide open, exposing plump, glistening meat inside.",
+      "sound": "Bubbling liquid and light shell clatter beneath the lid.",
+      "smell": "Briny, clean sea aroma combined with warm garlic and fresh herbal cilantro."
+    }
+  },
+  {
+    "id": "state:coals-medium-hot",
+    "name": "Coals ready at medium-hot heat",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Coals mostly covered in light gray ash with a steady orange glow beneath and no leaping flames",
+      "smell": "Clean wood-charcoal heat without acrid lighter-fluid fumes"
+    }
+  },
+  {
+    "id": "state:coarse-spice-paste",
+    "name": "Coarse garlic and spice paste",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Garlic cloves crushed into a damp, textured, uniform spice paste with no large intact chunks.",
+      "smell": "Sharp raw garlic mingled with earthy cumin and oregano."
+    }
+  },
+  {
+    "id": "state:coleslaw-evenly-coated",
+    "name": "Coleslaw evenly coated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cabbage shreds, onions, jalapenos, and herbs glisten lightly with vinaigrette throughout without heavy pooling at the bottom of the bowl.",
+      "smell": "Fresh, bright, and tangy with herbaceous coriander and mild jalapeno aroma."
+    }
+  },
+  {
+    "id": "state:corn-puree-smooth",
+    "name": "Corn puree smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniform pale golden liquid with finely pulverized corn and no large intact kernel pieces",
+      "sound": "Steady, even blender whir with no rattling kernels"
+    }
+  },
+  {
+    "id": "state:crab-base-combined",
+    "name": "Crab cake base thoroughly combined",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "First half of the crabmeat is evenly bound with mayonnaise, panko, egg, and seasonings into a moist, uniform mixture with no dry pockets of crumbs."
+    }
+  },
+  {
+    "id": "state:crab-cakes-browned-crispy",
+    "name": "Crab cakes browned and crispy on both sides",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown, crisp crust on both top and bottom surfaces.",
+      "sound": "Steady, gentle sizzle in the skillet without violent splattering.",
+      "smell": "Sweet cooked crab aroma with toasted panko and warm browned fat, free of burnt notes."
+    }
+  },
+  {
+    "id": "state:crab-mixture-just-combined",
+    "name": "Crab mixture just combined with intact lumps",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Large white lumps of crabmeat remain visible and mostly intact, lightly coated in the seasoned binder with no streaks of unmixed sauce."
+    }
+  },
+  {
     "id": "state:creamed-butter",
     "name": "Creamed butter",
     "visual_ref": null,
@@ -27,6 +618,112 @@
       "look": "Pale, smooth, and visibly lightened, spreading against the bowl with no firm lumps left and no shine of melted fat.",
       "sound": "A soft slapping against the side of the bowl rather than the hard scrape of cold butter.",
       "smell": "Faintly sweet and milky, no more than that."
+    }
+  },
+  {
+    "id": "state:creamy-not-scrambled",
+    "name": "Creamy, not scrambled",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Glossy sauce clinging to every strand; no white curds, no watery puddle collecting at the bottom of the pan.",
+      "sound": "A soft slip as you toss — nothing sticks or squeaks.",
+      "smell": "Cheese and pork fat, no sulfurous cooked-egg edge."
+    }
+  },
+  {
+    "id": "state:crisp-brown-and-bubbling",
+    "name": "Crisp brown and bubbling",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Golden-brown, crisp oat topping with thick ruby fruit juices actively bubbling around the edges and through cracks in the crust.",
+      "sound": "Gentle steady bubbling from the hot fruit juices.",
+      "smell": "Sweet caramelized strawberries, tart rhubarb, toasted oats, and warm nutmeg."
+    }
+  },
+  {
+    "id": "state:crisp-topping-crumbly",
+    "name": "Crisp topping crumbly",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Coarse, uneven crumbs with small flecks of butter distributed through the oats, flour, and brown sugar, not a smooth paste.",
+      "smell": "Sweet brown sugar and warm nutmeg."
+    }
+  },
+  {
+    "id": "state:crouton-breadcrumbs",
+    "name": "Breadcrumbs ground from dry croutons",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Even, coarse golden crumbs with no large chunks remaining",
+      "sound": "Dry, sandy rattle in the processor bowl",
+      "smell": "Toasted bread aroma"
+    }
+  },
+  {
+    "id": "state:croutons-dry",
+    "name": "Croutons completely dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Toasted bread cubes with dry, matte edges and no soft centers",
+      "sound": "Hollow, crisp clatter when tossed in a bowl",
+      "smell": "Toasted, nutty bread aroma"
+    }
+  },
+  {
+    "id": "state:crust-crisp-and-golden",
+    "name": "Crust crisp and golden brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Top pastry is puffed, flaky, and evenly golden brown with filling gently bubbling through the vents.",
+      "sound": "Faint bubbling from the filling visible through the steam slits.",
+      "smell": "Rich baked-pastry, roasted garlic, and savory poultry aroma."
+    }
+  },
+  {
+    "id": "state:crust-pulling-away",
+    "name": "Crust pulling away",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "The crust is an even brown and the edges have shrunk back from the sides of the pan, leaving a visible gap.",
+      "smell": "Deep banana and caramel — the sugars at the edge have browned."
+    }
+  },
+  {
+    "id": "state:cucumber-drained",
+    "name": "Cucumber drained of excess water",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Grated cucumber looks slightly wilted and compacted, with a clear pool of pale green juice drained beneath the colander."
+    }
+  },
+  {
+    "id": "state:curry-base-concentrated",
+    "name": "Tomato and onion curry base concentrated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tomatoes are broken down into a thick, jammy paste with no watery liquid separating at the edges.",
+      "sound": "Slow, thick sputtering rather than watery bubbling.",
+      "smell": "Rich, sweet, deeply savory concentrated tomato-aromatic scent."
+    }
+  },
+  {
+    "id": "state:curry-gravy-desired-consistency",
+    "name": "Curry gravy at desired consistency",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Creamy pale golden-white gravy that coats a spoon to your preferred thickness without separating.",
+      "sound": "Gentle, quiet simmer around the edges of the pan.",
+      "smell": "Warm, sweet coconut blended with cinnamon, turmeric, and toasted spices."
+    }
+  },
+  {
+    "id": "state:curry-leaves-crackled-fragrant",
+    "name": "Curry leaves crackled and fragrant",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Curry leaves look glossy, slightly darkened, and crisp at the edges alongside blistered green chiles.",
+      "sound": "Sharp initial popping subsides into a steady gentle sizzle.",
+      "smell": "Intensely citrusy, nutty curry-leaf aroma with sharp green chile heat."
     }
   },
   {
@@ -60,6 +757,40 @@
     }
   },
   {
+    "id": "state:cutlets-pounded-flat",
+    "name": "Cutlets pounded flat",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Chicken pieces are flattened to an even, uniform thickness with intact, untorn edges."
+    }
+  },
+  {
+    "id": "state:dates-softened",
+    "name": "Dates softened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Date pieces look plump and swollen, and the soaking water has turned dark tea-brown.",
+      "smell": "Warm, sweet caramel-like aroma of steeped dates."
+    }
+  },
+  {
+    "id": "state:dough-doubled-in-size",
+    "name": "Dough doubled in size",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Puffy, dome-topped mass twice its original volume with tiny air bubbles visible beneath the oiled surface",
+      "smell": "Mild, pleasant fermented yeast aroma"
+    }
+  },
+  {
+    "id": "state:dough-relaxed",
+    "name": "Dough balls relaxed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Slightly puffed, slackened dough rounds that yield easily to gentle finger pressure without snapping back immediately"
+    }
+  },
+  {
     "id": "state:dough-risen-light",
     "name": "Dough risen and light",
     "visual_ref": null,
@@ -67,6 +798,14 @@
       "look": "Doubled and domed, holding a dent for a moment when pressed with a fingertip rather than springing straight back.",
       "sound": "Deflates with a soft exhale when you press it down.",
       "smell": "Yeasty and slightly winey, stronger than after the first rise."
+    }
+  },
+  {
+    "id": "state:dough-shaped-10-inch-round",
+    "name": "10-inch pizza round",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Even 10-inch circular crust resting freely on cornmeal with no thin tears in the center"
     }
   },
   {
@@ -110,6 +849,24 @@
     }
   },
   {
+    "id": "state:dressing-emulsified",
+    "name": "Dressing emulsified",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thick, smooth, glossy, pale creamy dressing with no streaks or pools of separated oil.",
+      "sound": "Blender or processor pitch deepens slightly as the dressing thickens.",
+      "smell": "Bright lemon, sharp garlic, and savory anchovy blended smoothly with olive oil."
+    }
+  },
+  {
+    "id": "state:dumpling-filling-tacky-cohesive",
+    "name": "Dumpling filling tacky and cohesive",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Ground pork looks paler, uniform, and paste-like with fine sticky strands clinging to the bowl or paddle."
+    }
+  },
+  {
     "id": "state:egg-whites-beaten-stiff",
     "name": "Egg whites beaten stiff",
     "visual_ref": null,
@@ -117,6 +874,25 @@
       "look": "White, dense, and still glossy; a peak pulled up by the beater stands without folding over, and the mass stays where it is when the bowl is tipped.",
       "sound": "The beater works through a heavy foam with a dull whisper instead of splashing through liquid.",
       "smell": "Almost nothing — clean and neutral; a sulphurous note means the eggs are old."
+    }
+  },
+  {
+    "id": "state:eggplant-cool-enough-to-handle",
+    "name": "Eggplant cool enough to handle",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No visible steam rising from the roasted slices.",
+      "smell": "Mild roasted eggplant aroma rather than hot steam."
+    }
+  },
+  {
+    "id": "state:eggplant-lightly-browned",
+    "name": "Eggplant lightly browned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cut surfaces show light golden-brown patches and the flesh looks slightly softened rather than stark white.",
+      "sound": "Gentle quiet sizzle against the oiled baking sheet.",
+      "smell": "Warm, sweet aroma of roasted eggplant and olive oil."
     }
   },
   {
@@ -140,6 +916,15 @@
     }
   },
   {
+    "id": "state:eggs-frothy",
+    "name": "Eggs frothy",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniform pale yellow liquid topped with fine bubbles and light foam, with no streaks of unmixed egg white.",
+      "sound": "Light brisk splashing against the sides of the bowl."
+    }
+  },
+  {
     "id": "state:fat-at-frying-temperature",
     "name": "Fat at frying temperature",
     "visual_ref": null,
@@ -150,6 +935,23 @@
     }
   },
   {
+    "id": "state:filling-seasoned-and-moist",
+    "name": "Lobster filling seasoned and moist",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Chunky lobster lightly glossed with dressing and flecked with crisp celery and bright green herbs, with no pooling liquid",
+      "smell": "Sweet chilled shellfish balanced by bright lemon zest, fresh herbs, and subtle spice"
+    }
+  },
+  {
+    "id": "state:fresh-breadcrumbs",
+    "name": "Bread processed into fresh crumbs",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Fluffy, evenly sized soft white crumbs with no large torn chunks"
+    }
+  },
+  {
     "id": "state:fried-golden-brown",
     "name": "Fried golden brown",
     "visual_ref": null,
@@ -157,6 +959,534 @@
       "look": "An even brown across the submerged face, with a paler band left around the middle where the doughnut sat at the fat line.",
       "sound": "The bubbling slows and quiets as the moisture cooks out.",
       "smell": "Toasted and sweet with the spice, well short of anything scorched."
+    }
+  },
+  {
+    "id": "state:fruit-evenly-coated",
+    "name": "Fruit evenly coated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Sliced rhubarb and halved strawberries uniformly dusted with sugar and flour with no dry pockets left at the bottom of the bowl."
+    }
+  },
+  {
+    "id": "state:fruit-glaze-cooled",
+    "name": "Fruit glaze cooled",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No steam rising; still glossy and pourable rather than stiffly gelled."
+    }
+  },
+  {
+    "id": "state:fruit-glaze-thick-transparent",
+    "name": "Fruit glaze thick and transparent",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Clarity shifts from opaque, milky pink to glossy, deep jewel-toned and translucent, coating the back of a spoon thickly.",
+      "smell": "Bright, sweet cooked berry and lemon aroma."
+    }
+  },
+  {
+    "id": "state:garlic-chips-golden-brown",
+    "name": "Garlic chips golden brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Slices are evenly golden brown with crisp edges, neither pale nor dark brown.",
+      "sound": "Gentle bubbling slows down as moisture cooks out of the slices.",
+      "smell": "Sweet, nutty toasted garlic aroma with no bitter burnt smell."
+    }
+  },
+  {
+    "id": "state:garlic-fragrant-unbrowned",
+    "name": "Garlic fragrant and unbrowned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Finely chopped garlic glistening and slightly opaque with no tan or brown edges.",
+      "sound": "Gentle, steady sizzle in the oil.",
+      "smell": "Strong, sweet cooked garlic aroma with no bitter scorched note."
+    }
+  },
+  {
+    "id": "state:garlic-golden-soft",
+    "name": "Garlic soft and light golden brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Garlic slices are soft and pale golden around the edges without brown scorched spots.",
+      "sound": "Gentle sizzle in the hot oil-butter mixture.",
+      "smell": "Mellow, sweet, and fragrant toasted garlic aroma without acrid bitterness."
+    }
+  },
+  {
+    "id": "state:garlic-oil-golden",
+    "name": "Garlic oil golden",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Oil turns golden and minced garlic turns lightly golden at the edges without darkening brown.",
+      "sound": "Steady, gentle frying sizzle.",
+      "smell": "Rich, fragrant toasted garlic with no bitter or burnt notes."
+    }
+  },
+  {
+    "id": "state:garlic-opaque",
+    "name": "Garlic turns opaque",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Garlic slices lose their raw translucency and turn solid milky-white with no browning along edges.",
+      "sound": "Soft, steady sizzle in warm oil.",
+      "smell": "Sweet, fragrant cooked garlic aroma without acrid or roasted notes."
+    }
+  },
+  {
+    "id": "state:garlic-paste-smooth",
+    "name": "Garlic crushed to a smooth paste",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Garlic is broken down into a moist, uniform pale paste with no large raw chunks remaining.",
+      "smell": "Sharp, pungent raw garlic aroma."
+    }
+  },
+  {
+    "id": "state:garlic-sauce-smooth",
+    "name": "Garlic sauce puréed smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniformly creamy, pale ivory sauce with no visible garlic pieces or flour lumps.",
+      "sound": "Blender pitch steadies into a smooth hum as solids break down completely.",
+      "smell": "Sweet, mellow cooked garlic and butter with no raw flour aroma."
+    }
+  },
+  {
+    "id": "state:garlic-translucent",
+    "name": "Garlic translucent",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Garlic slices lose their chalky opacity and turn semi-transparent with little to no browning",
+      "sound": "Soft sizzle without loud crackling",
+      "smell": "Sweet, pungent, fragrant garlic with no acrid notes"
+    }
+  },
+  {
+    "id": "state:gazpacho-blended-smooth",
+    "name": "Gazpacho blended smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Entire 6-quart batch is uniformly blended into a rich, cohesive orange-red liquid with no floating bits of pulp or bread."
+    }
+  },
+  {
+    "id": "state:gazpacho-chilled-silky",
+    "name": "Gazpacho chilled and silky smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniformly blended with no liquid separation at the top or bottom and no gritty bread flecks; glossy, silky texture.",
+      "smell": "Bright, fresh tomato, sweet red pepper, cucumber, garlic, and sharp vinegar aroma."
+    }
+  },
+  {
+    "id": "state:gelatin-bloomed",
+    "name": "Gelatin bloomed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Gelatin forms a wrinkled, swollen, opaque layer across the stock surface with no dry white powder visible."
+    }
+  },
+  {
+    "id": "state:gelatin-dissolved",
+    "name": "Gelatin completely dissolved",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Stock is clear, smooth, and uniform with no undissolved granules or gelatin clumps."
+    }
+  },
+  {
+    "id": "state:gentle-simmer",
+    "name": "Gentle simmer",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Small, lazy bubbles breaking consistently across the surface",
+      "sound": "Low, gentle bubbling sound rather than a vigorous rolling boil",
+      "smell": "Warm, savory chicken broth and aromatic steam"
+    }
+  },
+  {
+    "id": "state:gnocchi-dough-rough-ball",
+    "name": "Gnocchi dough gathered in a rough ball",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Shaggy, loosely cohesive mound of dough with all ingredients incorporated and less dough clinging to hands."
+    }
+  },
+  {
+    "id": "state:gnocchi-dough-smooth-light",
+    "name": "Gnocchi dough smooth and light",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Fairly smooth, rounded dough ball resembling a large potato, soft and airy without dense compression, leaving hands fairly clean."
+    }
+  },
+  {
+    "id": "state:gnocchi-floating",
+    "name": "Gnocchi floating at the surface",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Plump, tender gnocchi risen and bobbing at the surface of the boiling water."
+    }
+  },
+  {
+    "id": "state:gnocchi-ropes-finger-thick",
+    "name": "Gnocchi ropes rolled finger-thick",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Even, roughly foot-long dough ropes about the thickness of a finger with lightly floured surfaces."
+    }
+  },
+  {
+    "id": "state:gnocchi-sauced-creamy",
+    "name": "Gnocchi coated in creamy sauce",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Gnocchi evenly glazed in sauce adjusted to desired thickness and creaminess without watery pooling at the bottom of the bowl."
+    }
+  },
+  {
+    "id": "state:gnocchi-shaped-grooved",
+    "name": "Gnocchi shaped and grooved",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "1-inch rolled pillows with distinct parallel ridges on one side and a slight curled hollow on the back."
+    }
+  },
+  {
+    "id": "state:goat-cheese-brown-and-soft",
+    "name": "Goat cheese browned and soft",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Panko crust is golden brown and the goat cheese rounds bulge slightly at the edges",
+      "smell": "Toasted breadcrumbs, warm dried herbs, and tangy roasted goat cheese"
+    }
+  },
+  {
+    "id": "state:goat-cheese-filling-smooth",
+    "name": "Goat cheese and milk mashed smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Creamy, uniform white paste with no dry crumbles or unblended streaks of milk."
+    }
+  },
+  {
+    "id": "state:gravy-thickened",
+    "name": "Gravy fully thickened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Smooth, glossy, lump-free gravy thick enough to coat the back of a spoon.",
+      "sound": "Gentle, thick bubbling at a low simmer.",
+      "smell": "Savory roasted stock and toasted flour aroma with no raw flour scent."
+    }
+  },
+  {
+    "id": "state:green-beans-barely-tender",
+    "name": "Green beans barely tender",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Bright, vibrant green with no dull olive tint.",
+      "sound": "Snaps cleanly rather than bending limply when bitten or broken."
+    }
+  },
+  {
+    "id": "state:green-beans-soft",
+    "name": "Green beans soft and ready",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Green bean pieces have softened from raw bright green to a deeper olive-green and yield easily with no crisp snap when pressed with a spoon or tasted.",
+      "smell": "Mellow, sweet cooked vegetable aroma with no raw grassy smell."
+    }
+  },
+  {
+    "id": "state:greens-spun-dry",
+    "name": "Greens washed and spun dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Leaves appear crisp, vibrant, and free of clinging water droplets"
+    }
+  },
+  {
+    "id": "state:grill-extremely-hot",
+    "name": "Grill extremely hot",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Charcoal embers are uniformly white with a bright orange glow underneath and minimal active flame; grates look dry and shimmer with heat.",
+      "sound": "Faint crackle from glowing coals or steady low roar from gas burners on high.",
+      "smell": "Clean, woody mesquite smoke (with charcoal) and hot metal."
+    }
+  },
+  {
+    "id": "state:grill-preheated-high",
+    "name": "Grill preheated to high",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Lid thermometer reads around 550°F (290°C) and any old residue on the grates has charred to light ash.",
+      "sound": "Steady low roar from burners on high.",
+      "smell": "Clean hot-metal heat with faint toasted residue."
+    }
+  },
+  {
+    "id": "state:guanciale-crispy-unctuous",
+    "name": "Guanciale crispy outside and unctuous inside",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cubes are browned with crisp edges, sitting in a pool of melted pork fat.",
+      "sound": "Steady, crisp sizzling as fat renders out.",
+      "smell": "Rich, savory cured pork aroma."
+    }
+  },
+  {
+    "id": "state:gyoza-bottoms-dark-brown",
+    "name": "Gyoza bottoms uniformly dark brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Undersides are deep, evenly dark mahogany brown without blackened charred spots.",
+      "sound": "Steady brisk sizzle from the hot oiled skillet.",
+      "smell": "Toasty browned dough and savory pork aroma, without acrid burnt notes."
+    }
+  },
+  {
+    "id": "state:gyoza-sealed-flat-base",
+    "name": "Gyoza sealed with flat base",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pleated seam is tightly closed with no exposed filling, and each gyoza sits upright on a flat base with a slightly bowed crescent shape."
+    }
+  },
+  {
+    "id": "state:gyoza-wrappers-soft-pasta",
+    "name": "Gyoza wrappers soft like cooked pasta",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Steamed upper wrappers appear glossy, slightly translucent, and tender like cooked pasta, while the pan water has mostly evaporated.",
+      "sound": "Sizzling returns as steaming water cooks off."
+    }
+  },
+  {
+    "id": "state:jalapenos-softened",
+    "name": "Jalapeños softened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pepper slices appear glossy, slightly wilted, and bend easily when nudged with a spoon",
+      "sound": "Gentle steady sizzle in the oil",
+      "smell": "Bright, grassy, mildly spicy chile aroma"
+    }
+  },
+  {
+    "id": "state:lamb-very-tender",
+    "name": "Lamb very tender",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Meat fibers look relaxed and pull apart cleanly when pressed with a fork; the braising liquid has reduced into a glossy, rich sauce.",
+      "smell": "Deep, savory braised lamb balanced with bright lemon and mellow garlic."
+    }
+  },
+  {
+    "id": "state:lamb-well-browned",
+    "name": "Lamb well browned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Lamb cubes show rich, deep brown seared crusts on multiple sides with browned fond forming on the bottom of the casserole.",
+      "sound": "Crisp, steady sizzle rather than wet bubbling.",
+      "smell": "Savory roasted lamb aroma."
+    }
+  },
+  {
+    "id": "state:lettuce-thoroughly-dry",
+    "name": "Lettuce thoroughly dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Matte, clean leaves with no beads of water clinging to the surfaces or pooling in the ribs."
+    }
+  },
+  {
+    "id": "state:liquid-boiling",
+    "name": "Liquid boiling",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Large, active bubbles breaking vigorously across the entire surface of the pot.",
+      "sound": "Audible bubbling and rolling murmur.",
+      "smell": "Steaming poultry and savory vapor."
+    }
+  },
+  {
+    "id": "state:loaf-crust-browned",
+    "name": "Loaf crust browned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "The domed top and edges of the loaf are an even golden to medium brown.",
+      "smell": "Fragrant toasted banana and caramelized sugar aroma."
+    }
+  },
+  {
+    "id": "state:mantecatura",
+    "name": "Mantecatura",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "After the rest, the risotto is a single glossy body — it spreads on a tilted plate in a slow wave rather than standing in a mound."
+    }
+  },
+  {
+    "id": "state:marinade-puree-smooth",
+    "name": "Marinade puréed smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniform, creamy pale-orange to terracotta purée with no visible chunks of garlic or fibrous ginger slices.",
+      "sound": "Food processor motor hums evenly without the rhythmic clatter of solid pieces.",
+      "smell": "Bright and pungent with fresh lime, raw garlic, ginger, and warm garam masala."
+    }
+  },
+  {
+    "id": "state:masa-playdough-texture",
+    "name": "Masa smooth and playdough-like",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Smooth, uniform ball with no dry pockets that releases cleanly from the bowl and hands without sticking.",
+      "smell": "Mild warm corn aroma with a faint note of lime."
+    }
+  },
+  {
+    "id": "state:mashed-potatoes-desired-consistency",
+    "name": "Mashed potatoes at desired consistency",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Smooth, glossy, and creamy potatoes that mound softly on a spoon without standing stiffly or running across the plate.",
+      "sound": "Light, creamy slap against the bowl or pan when beaten.",
+      "smell": "Savory chicken stock, rich butter, and mellow garlic."
+    }
+  },
+  {
+    "id": "state:mashed-potatoes-incorporated",
+    "name": "Butter and garlic sauce incorporated into potatoes",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Evenly blended pale-golden mash with no streaks of melted butter or unmixed pockets of sauce.",
+      "sound": "Soft, thick folding sound against the pan as the spoon moves through.",
+      "smell": "Rich butter, sweet garlic, and warm white pepper."
+    }
+  },
+  {
+    "id": "state:meat-mixture-smooth-aerated",
+    "name": "Meatball mixture smooth and aerated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniformly blended, smooth, lightened meat paste with no loose pockets of dry crumbs or separated fat.",
+      "smell": "Savory raw meat accented with sweet sautéed onion and pepper."
+    }
+  },
+  {
+    "id": "state:meat-paste-blended",
+    "name": "First third of meat blended into panade",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "The first portion of ground meat is thoroughly beaten into the seasoned bread paste into a sticky, uniform emulsion."
+    }
+  },
+  {
+    "id": "state:meatball-mixture-distributed",
+    "name": "Ground meat evenly distributed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Remaining ground beef and pork are evenly dispersed throughout the seasoned paste while still retaining loose meat strands."
+    }
+  },
+  {
+    "id": "state:meatball-mixture-evenly-combined",
+    "name": "Meatball mixture evenly combined",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniformly speckled with herbs, breadcrumbs, onion, and spices with no unmixed streaks of yolk or fat.",
+      "smell": "Warmly spiced with cinnamon, cumin, and sweet raw onion."
+    }
+  },
+  {
+    "id": "state:meatballs-baked-bubbling-130f",
+    "name": "Meatballs baked and bubbling at 130°F",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Sauce vigorously bubbling around the edges of the baking dish and meatballs reaching approximately 130°F (54°C) at the center.",
+      "sound": "Audible bubbling of hot tomato sauce when pulled from the oven.",
+      "smell": "Fragrant spiced tomato, citrus, herbs, and roasted lamb."
+    }
+  },
+  {
+    "id": "state:meatballs-browned-110f",
+    "name": "Meatballs evenly browned at 110°F",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep mahogany-brown sear across all sides while interiors remain underdone at roughly 110°F (43°C).",
+      "sound": "Lively, steady sizzle in hot oil.",
+      "smell": "Savory seared lamb fat and toasted warm spices."
+    }
+  },
+  {
+    "id": "state:meatballs-browned-all-sides",
+    "name": "Meatballs browned well on all sides",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown seared crust across all sides of each meatball",
+      "sound": "Steady, lively sizzle in the hot oil",
+      "smell": "Savory browned pork, veal, garlic, and seared flour aroma"
+    }
+  },
+  {
+    "id": "state:meatballs-browned-cooked-through",
+    "name": "Meatballs browned and cooked through",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown crust all over while holding a round shape, with no pink remaining inside.",
+      "sound": "Brisk, steady sizzle as the meatballs roll around in the hot fat.",
+      "smell": "Rich browned beef, pork, and veal aroma with toasted butter."
+    }
+  },
+  {
+    "id": "state:meatballs-browned-on-top",
+    "name": "Meatballs browned on top",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tops of the meatballs are deeply browned and lightly crusted while the undersides remain pale.",
+      "sound": "Rendered fat and juices sizzling audibly on the foil-lined pan.",
+      "smell": "Rich, savory aroma of seared beef, pork, garlic, and browned cheese."
+    }
+  },
+  {
+    "id": "state:meatballs-internal-140f",
+    "name": "Meatballs simmered to 140°F",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Firm meatballs nestled in simmering golden broth, cooked through when halved",
+      "sound": "Gentle covered simmer bubbling around the meatballs",
+      "smell": "Rich savory chicken broth, white wine, and sweet paprika aroma"
+    }
+  },
+  {
+    "id": "state:meatballs-internal-145f",
+    "name": "Meatballs cooked to 145°F",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Meatballs are plump and cooked just through, registering about 145°F in the center on an instant-read thermometer."
+    }
+  },
+  {
+    "id": "state:meatballs-rolled-uniform",
+    "name": "Meatballs rolled into uniform 1-inch spheres",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Smooth, crack-free 1-inch spheres roughly the size of a healthy walnut, evenly sized across the tray."
+    }
+  },
+  {
+    "id": "state:milk-evaporated",
+    "name": "Milk evaporated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "90 to 95 percent of the liquid has cooked away, leaving moist meat coated in rich milk solids with almost no free liquid pooling.",
+      "sound": "Steady simmering subsides to a thicker, slower sputter.",
+      "smell": "Rich, lightly sweet, creamy-savory aroma."
     }
   },
   {
@@ -180,6 +1510,152 @@
     }
   },
   {
+    "id": "state:mousse-chilled-and-set",
+    "name": "Mousse chilled and set",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cold and softly firm on the surface, holding its shape with an airy, spoonable texture rather than sloshing like liquid."
+    }
+  },
+  {
+    "id": "state:mushrooms-oil-absorbed",
+    "name": "Mushrooms with oil absorbed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Mushroom slices look glossy and darkened on the surface with little loose oil pooling in the pan.",
+      "sound": "Steady light sizzle as moisture begins to heat.",
+      "smell": "Earthy mushroom aroma rising from the pan."
+    }
+  },
+  {
+    "id": "state:mushrooms-soft",
+    "name": "Mushrooms sauteed soft",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Slices are noticeably shrunken, tender, and lightly browned around the edges.",
+      "sound": "Quieter sizzle once excess mushroom water has cooked off.",
+      "smell": "Rich, savory mushroom and lightly cooked garlic aroma."
+    }
+  },
+  {
+    "id": "state:mussels-opened",
+    "name": "Mussels just opened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Shells have popped open and the mussel meat remains plump and glossy rather than shrunken.",
+      "sound": "Steady gentle hiss of steam with occasional soft clacking as shells pop open.",
+      "smell": "Fresh, clean briny ocean aroma."
+    }
+  },
+  {
+    "id": "state:mustard-seeds-popped",
+    "name": "Mustard seeds popped",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Seeds actively jumping and dancing in the shimmering oil, slightly lighter in color inside cracked hulls.",
+      "sound": "Distinct brisk crackling and popping sounds.",
+      "smell": "Toasty, nutty, mildly pungent mustard aroma without acrid smoke."
+    }
+  },
+  {
+    "id": "state:noodles-tender",
+    "name": "Ramen noodles cooked tender",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Strands are separated, plump, and slightly glossy with no dry or powdery core when bitten.",
+      "sound": "Gentle rolling boil around the noodles.",
+      "smell": "Mild wheaty, faintly alkaline noodle aroma."
+    }
+  },
+  {
+    "id": "state:octopus-liquid-accumulated",
+    "name": "Octopus liquid accumulated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "A visible pool of purplish-clear liquid has collected around the octopus and whole onion at the bottom of the pot.",
+      "sound": "Soft bubbling and gentle simmering as the juices gather.",
+      "smell": "Savory briny seafood aroma mingled with warming onion."
+    }
+  },
+  {
+    "id": "state:oil-hot-shimmering",
+    "name": "Oil hot and shimmering",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Oil ripples thinly across the pan with a faint shimmer and no heavy smoke.",
+      "sound": "A test corner of chicken sizzles immediately on contact."
+    }
+  },
+  {
+    "id": "state:oil-smoking",
+    "name": "Oil just beginning to smoke",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Oil shimmers across the bottom of the pot with light wisps of smoke rising from the surface.",
+      "sound": "Quiet until meat hits the pot, then an immediate brisk sizzle.",
+      "smell": "Warm, faintly fruity olive oil aroma without a harsh acrid edge."
+    }
+  },
+  {
+    "id": "state:onion-golden-brown",
+    "name": "Onion golden brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Finely sliced red onion is deeply softened, shrunk down, and turned a rich golden brown",
+      "sound": "Gentle quiet sizzle in the pan",
+      "smell": "Sweet, mellow caramelized onion mingled with garlic and jalapeño"
+    }
+  },
+  {
+    "id": "state:onion-moisture-cooked-off",
+    "name": "Onion moisture cooked off",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Chopped red onion is collapsed, soft, and glossy with no watery liquid pooling on the pan floor.",
+      "sound": "Steaming hiss settles into a quiet frying sizzle.",
+      "smell": "Sweet, mellow cooked onion aroma with raw sharpness gone."
+    }
+  },
+  {
+    "id": "state:onion-soft",
+    "name": "Onion soft",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Translucent and tender without harsh browning.",
+      "sound": "Soft, steady sizzle.",
+      "smell": "Sweet softened allium aroma."
+    }
+  },
+  {
+    "id": "state:onion-translucent",
+    "name": "Onion translucent",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Onions turn soft and glassy without browning",
+      "sound": "Gentle quiet sizzling",
+      "smell": "Sweet cooked allium aroma replacing the sharp raw pungent smell"
+    }
+  },
+  {
+    "id": "state:onions-caramelized",
+    "name": "Onions and shallots caramelized",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden brown, glossy, and reduced in volume with limp, jammy strands",
+      "sound": "Quiet, gentle sizzle rather than an aggressive sputter",
+      "smell": "Rich, sweet, and deeply savory with no acrid burnt odor"
+    }
+  },
+  {
+    "id": "state:onions-macerated",
+    "name": "Onions macerated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Slightly softened, translucent at the edges, and tinted a brighter magenta-pink from the red wine vinegar.",
+      "smell": "Tangy and milder without harsh raw onion pungency."
+    }
+  },
+  {
     "id": "state:oven-hot",
     "name": "Oven hot",
     "visual_ref": null,
@@ -187,6 +1663,401 @@
       "look": "An oven thermometer steady at 400–425°F (205–220°C); a pinch of flour thrown on the oven floor browns within about a minute.",
       "sound": "The element or burner cycling off rather than running continuously.",
       "smell": "Clean and dry, with nothing burning off the racks."
+    }
+  },
+  {
+    "id": "state:paella-pan-level-centered",
+    "name": "Paella pan centered and level",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pan sits centered over the burner rings and completely flat so oil and broth distribute uniformly across the surface"
+    }
+  },
+  {
+    "id": "state:pan-extremely-hot",
+    "name": "Pan extremely hot",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Oil thins out, shimmers actively across the pan, and shows faint wisps of smoke.",
+      "sound": "Quiet until fish makes contact, then an immediate sharp, loud sizzle.",
+      "smell": "Warm, fragrant toasted garlic-oil aroma."
+    }
+  },
+  {
+    "id": "state:pan-quite-hot",
+    "name": "Heavy pan quite hot",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pan radiates strong heat when holding a hand a few inches above the surface; a drop of water skitters and evaporates immediately.",
+      "sound": "Oil and meat sizzle sharply on contact."
+    }
+  },
+  {
+    "id": "state:panade-blended",
+    "name": "Bread and seasoning mixture blended",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Bread, aromatics, cheese, pancetta, and seasonings form a uniform, cohesive paste with no large bread chunks.",
+      "smell": "Fragrant with raw garlic, fresh parsley, oregano, fennel, and sharp aged cheese."
+    }
+  },
+  {
+    "id": "state:pancetta-crispy",
+    "name": "Pancetta crispy and rendered",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown, shrunken cubes sitting in a pool of clear rendered fat",
+      "sound": "Brisk sizzling that quiets slightly as moisture cooks off",
+      "smell": "Savory, rich cured-pork aroma"
+    }
+  },
+  {
+    "id": "state:pasta-al-dente",
+    "name": "Pasta al dente",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Strands bend cleanly and show a faint pale pinprick core when bitten in half",
+      "sound": "Steady rolling boil in the pot",
+      "smell": "Warm, clean cooked wheat aroma"
+    }
+  },
+  {
+    "id": "state:pasta-almost-al-dente",
+    "name": "Pasta almost al dente",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Strands are flexible and hydrated but still show a thin opaque core when bitten.",
+      "smell": "Clean, starchy cooked wheat aroma."
+    }
+  },
+  {
+    "id": "state:pasta-done-to-taste",
+    "name": "Pasta finished in skillet",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pasta is tender to your liking with a light sheen of peppered butter-stock sauce pooling thinly in the skillet",
+      "sound": "Soft sizzle and gentle bubbling as the pasta is tossed",
+      "smell": "Fragrant warm black pepper and rich melted butter"
+    }
+  },
+  {
+    "id": "state:pasta-water-cooled",
+    "name": "Reserved pasta water cooled",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cloudy with starch and no longer emitting vigorous steam",
+      "smell": "Mild, warm starchy pasta aroma"
+    }
+  },
+  {
+    "id": "state:pate-smooth",
+    "name": "Pate blended smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniform, creamy spread with no visible chunks of sardine or streaks of unblended butter.",
+      "sound": "Blender motor settles into a steady, even pitch once solids are broken down.",
+      "smell": "Rich, savory sardine aroma lifted by bright lemon and mild chili heat."
+    }
+  },
+  {
+    "id": "state:patties-chilled-and-set",
+    "name": "Patties chilled and set",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Patties hold a crisp, neat shape and feel noticeably firmer and cold to the touch without being frozen solid"
+    }
+  },
+  {
+    "id": "state:pesto-base-smooth-paste",
+    "name": "Pesto base smooth paste",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Vibrant green, homogeneous, thick glossy paste with no intact basil leaf fragments",
+      "smell": "Bright, intensely fragrant fresh basil and garlic"
+    }
+  },
+  {
+    "id": "state:picada-paste-smooth",
+    "name": "Nut and garlic paste cohesive",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thick, cohesive, slightly grainy paste flecked with green parsley and tinted warm gold by olive oil and saffron",
+      "smell": "Pungent garlic, earthy saffron, nutty almonds or pine nuts, and fresh parsley"
+    }
+  },
+  {
+    "id": "state:pine-nuts-beginning-to-brown",
+    "name": "Pine nuts beginning to brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pale cream nuts showing light golden-tan spots on their edges and flat sides with no dark brown or black specks",
+      "smell": "Warm, sweet, nutty toasted aroma"
+    }
+  },
+  {
+    "id": "state:pine-nuts-garlic-finely-ground",
+    "name": "Pine nuts and garlic finely ground",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniformly fine, slightly damp meal with no large chunks of garlic or whole pine nuts",
+      "smell": "Pungent raw garlic blended with rich nutty aroma"
+    }
+  },
+  {
+    "id": "state:pizza-bottom-crisp-browned",
+    "name": "Pizza bottom crisp and browned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Underside speckled with deep golden-brown spots, rim golden, and cheese melted and bubbling",
+      "sound": "Crisp, hollow scrape when lifted with a spatula",
+      "smell": "Toasted wheat crust and fragrant melted mozzarella"
+    }
+  },
+  {
+    "id": "state:poblanos-charred",
+    "name": "Poblanos charred",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Skins blackened and blistered in patches over most of the surface while the chiles hold their shape",
+      "sound": "Crackling and popping as the outer skin blisters over the heat",
+      "smell": "Sweet, smoky roasted-pepper aroma"
+    }
+  },
+  {
+    "id": "state:pork-cooked-through",
+    "name": "Ground pork just cooked through",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No raw pink spots remain; crumbles are opaque gray-beige.",
+      "sound": "Steady gentle sizzle as meat juices release.",
+      "smell": "Savory pork aroma mingling with toasted sesame, ginger, and garlic."
+    }
+  },
+  {
+    "id": "state:pork-cool-enough-to-handle",
+    "name": "Pork cool enough to handle",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No longer vigorously steaming on the outside while remaining warm within"
+    }
+  },
+  {
+    "id": "state:pork-crispy",
+    "name": "Ground pork fried crispy",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown, craggy crumbles with rendered fat pooling in the pan and no watery liquid left.",
+      "sound": "Sharp, crackling fry rather than a wet steam hiss.",
+      "smell": "Rich, caramelized roasted-pork aroma with sweet hints of mirin."
+    }
+  },
+  {
+    "id": "state:pork-exterior-crusty",
+    "name": "Pork exterior crusty",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep mahogany-brown, crisped outer edges on the pork pieces",
+      "sound": "Steady, lively sizzle in the rendered fat",
+      "smell": "Toasty, caramelized pork fat and roasted spices"
+    }
+  },
+  {
+    "id": "state:pork-falling-off-bone",
+    "name": "Pork meat just falling off the bone",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Meat has pulled back from the bone ends and separates cleanly into tender chunks when nudged",
+      "sound": "Barely audible slow simmer bubbles",
+      "smell": "Deep, rich savory aroma of braised pork, tomato, olives, and garlic"
+    }
+  },
+  {
+    "id": "state:pork-fork-tender",
+    "name": "Pork fork-tender",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pork cubes yield effortlessly to a fork and begin to separate along the grain at the edges",
+      "smell": "Deeply savory braised pork and cumin"
+    }
+  },
+  {
+    "id": "state:pork-lightly-browned",
+    "name": "Pork cubes lightly browned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Exterior of pork shoulder cubes is lightly browned while interior remains undercooked",
+      "sound": "Steady sizzling in hot oil"
+    }
+  },
+  {
+    "id": "state:pork-surface-dry",
+    "name": "Pork surface dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Pork cube surfaces appear matte with no pooling marinade or wet sheen."
+    }
+  },
+  {
+    "id": "state:pork-topping-fragrant",
+    "name": "Pork topping coated and fragrant",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Crispy pork glazed in reddish-brown chili bean paste with flecks of garlic and ginger.",
+      "sound": "Brief brisk sizzle as the paste hits the hot fat.",
+      "smell": "Pungent, savory, spicy aroma of bloomed tobanjan, garlic, and ginger."
+    }
+  },
+  {
+    "id": "state:potato-salad-room-temperature",
+    "name": "Potato salad at room temperature",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No rising steam and dressing clings evenly to the potatoes without separating."
+    }
+  },
+  {
+    "id": "state:potato-slices-coated",
+    "name": "Potato slices evenly coated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Every separated slice glistens with oil and flecks of garlic and herbs, with no dry starchy surfaces stuck together.",
+      "smell": "Fresh crushed garlic, thyme, parsley, and bright lemon."
+    }
+  },
+  {
+    "id": "state:potato-stacks-tender-golden",
+    "name": "Potato stacks tender and golden",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tops and edges are golden brown and crisp, stacks have shrunk slightly in the cups, and a toothpick slides smoothly to the bottom without firm resistance.",
+      "sound": "Gentle sizzling of oil around the edges of the muffin cups.",
+      "smell": "Roasted potato, toasted garlic, and fragrant thyme."
+    }
+  },
+  {
+    "id": "state:potatoes-al-dente",
+    "name": "Potatoes boiled al dente",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Diced cubes hold sharp edges without sloughing or crumbling in the water.",
+      "sound": "Gentle simmering bubbles in the pot.",
+      "smell": "Clean, mild cooked-potato aroma."
+    }
+  },
+  {
+    "id": "state:potatoes-chilled-dry",
+    "name": "Riced potatoes chilled and dried",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cold, loose riced potato strands with noticeably drier surfaces and no visible steam or dampness."
+    }
+  },
+  {
+    "id": "state:potatoes-cool-enough-to-handle",
+    "name": "Potatoes cool enough to handle",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Heavy steam has subsided and potato skins look dry and matte after resting under the towel."
+    }
+  },
+  {
+    "id": "state:potatoes-egg-absorbed",
+    "name": "Potatoes and onions have absorbed egg",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Less loose liquid egg pools around the slices, and the mixture appears thicker and more cohesive.",
+      "smell": "Savory poached onion, olive oil, and fresh egg."
+    }
+  },
+  {
+    "id": "state:potatoes-fork-tender",
+    "name": "Potatoes fork-tender",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Quartered potato pieces hold their shape with slightly softened edges and yield effortlessly when pierced with a fork."
+    }
+  },
+  {
+    "id": "state:potatoes-liquid-absorbed",
+    "name": "Wine and stock soaked into warm potatoes",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "No pooling wine or stock remains in the bottom of the bowl and cut potato surfaces appear lightly glossy.",
+      "smell": "Lightly aromatic with white wine and savory broth."
+    }
+  },
+  {
+    "id": "state:potatoes-riced-fluffy",
+    "name": "Potatoes riced and fluffy",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Fine, airy strands of potato with no dense lumps or pasty sheen."
+    }
+  },
+  {
+    "id": "state:pudding-firm-to-touch",
+    "name": "Pudding just firm to the touch",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Surface is set, matte, and deep golden-brown with no wet shine in the center.",
+      "smell": "Rich, warm scent of brown sugar, vanilla, and baked dates."
+    }
+  },
+  {
+    "id": "state:pulp-extracted-dry",
+    "name": "Juicer pulp extracted dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Leftover vegetable pulp is dry, crumbly, and compact—roughly the size of a softball—with little moisture left to press out."
+    }
+  },
+  {
+    "id": "state:rice-no-longer-crunchy",
+    "name": "Rice no longer crunchy",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Rice grains are swollen and tender suspended in rich, soupy broth.",
+      "smell": "Savory aroma of simmered sofrito and briny mussel broth."
+    }
+  },
+  {
+    "id": "state:rice-steampipes-formed",
+    "name": "Rice steampipes formed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Small vertical venting holes appear across the surface of the undisturbed rice bed.",
+      "sound": "Even simmering and soft bubbling escaping through the surface holes.",
+      "smell": "Savory garlicky stock and cooking rice."
+    }
+  },
+  {
+    "id": "state:rice-stock-receded-sizzling",
+    "name": "Stock receded and oil sizzling",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Stock has receded significantly below the rice level and micro-bubbling of steam has virtually stopped.",
+      "sound": "Bubbling quiets and a distinct sizzling of oil becomes audible at the bottom of the pan.",
+      "smell": "Warm garlicky rice and oil without any scorching odor."
+    }
+  },
+  {
+    "id": "state:rice-tender-not-crunchy",
+    "name": "Rice tender and no longer crunchy",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Rice grains are plump, opaque, and suspended in loose, brothy sofrito liquid.",
+      "sound": "Gentle simmering bubbles across the surface of the pot.",
+      "smell": "Rich savory aroma of sofrito, seafood broth, and cooked rice."
+    }
+  },
+  {
+    "id": "state:risotto-rice-cooked",
+    "name": "Risotto rice cooked to taste",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Grains are plump and suspended in a creamy, flowing starchy liquid rather than watery broth.",
+      "sound": "A gentle, thick bubbling when undisturbed.",
+      "smell": "Warm, savoury aroma of stock and toasted rice with no raw wine sharpness."
     }
   },
   {
@@ -200,6 +2071,16 @@
     }
   },
   {
+    "id": "state:rolls-pan-browned",
+    "name": "Brioche rolls browned in pan",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Trimmed cut edges toasted to an even golden brown with crisp surfaces",
+      "sound": "Gentle sizzle as the buttered edges contact the hot pan",
+      "smell": "Warm, sweet toasted butter and rich brioche aroma"
+    }
+  },
+  {
     "id": "state:rolls-risen-and-parted",
     "name": "Rolls risen and parted",
     "visual_ref": null,
@@ -207,6 +2088,26 @@
       "look": "Visibly puffed and softened, the fold opened a little way along the crease — a slight parting, not a flop wide open — and dough that fills back slowly when pressed.",
       "sound": "Silent; nothing to hear at this stage.",
       "smell": "Yeasty with a butter note from the brushed halves."
+    }
+  },
+  {
+    "id": "state:romaine-crisp-no-flop",
+    "name": "Romaine inner leaves crisp",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Stiff, pale-to-medium green inner romaine leaves that hold their shape with no flop or droop.",
+      "sound": "Clean, crisp snap when a leaf or stem is bent.",
+      "smell": "Fresh, clean, faintly sweet raw lettuce aroma."
+    }
+  },
+  {
+    "id": "state:roux-light-medium-brown",
+    "name": "Roux light to medium brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Smooth, lump-free paste colored like pale peanut butter to toasted caramel.",
+      "sound": "Soft, steady bubbling with no harsh spitting.",
+      "smell": "Warm, nutty toasted-flour aroma with no acrid or burnt notes."
     }
   },
   {
@@ -220,6 +2121,171 @@
     }
   },
   {
+    "id": "state:sage-leaves-crisp",
+    "name": "Sage leaves crisp",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep dark green and slightly translucent with curled edges and no blackened spots",
+      "sound": "Vigorous frying sizzle slows to a light crackle as moisture evaporates",
+      "smell": "Toasty, fragrant sage aroma without an acrid burnt note"
+    }
+  },
+  {
+    "id": "state:salad-chilled",
+    "name": "Salad chilled",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Beans and cilantro are evenly coated in slightly thickened, glossy dressing",
+      "smell": "Bright fresh cilantro and mellowed mustard-vinegar aroma"
+    }
+  },
+  {
+    "id": "state:salad-leaves-coated",
+    "name": "Salad leaves evenly coated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Every leaf carries a thin, even glossy sheen of dressing with no heavy puddles pooling at the bottom of the bowl."
+    }
+  },
+  {
+    "id": "state:salmon-cakes-set",
+    "name": "Salmon cakes set and cooked through",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Exteriors lightly browned with grill marks and flesh turned opaque pale pink throughout",
+      "sound": "Gentle sizzle on the fish grill",
+      "smell": "Fragrant aroma of grilled salmon, ginger, and lime"
+    }
+  },
+  {
+    "id": "state:salmon-caramelized",
+    "name": "Salmon caramelized",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown, lightly blistered edges and glossy browned spots across the surface.",
+      "sound": "Gentle sizzle from rendered salmon fat and residual oil.",
+      "smell": "Savory toasted soy, garlic, ginger, and roasted fish aroma."
+    }
+  },
+  {
+    "id": "state:salmon-cured",
+    "name": "Salmon cured",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Flesh turns deeper orange-red, glossy, and slightly translucent, noticeably firmer than raw fish and surrounded by pooled salty, sticky liquid.",
+      "smell": "Clean, fresh ocean aroma infused with sweet dill and mild white pepper, with no sour or overly fishy odor."
+    }
+  },
+  {
+    "id": "state:salmon-finely-minced",
+    "name": "Salmon finely hand-minced",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Small, distinct glistening pink pieces of roughly uniform size rather than a smooth puree",
+      "smell": "Clean, mild fresh fish aroma"
+    }
+  },
+  {
+    "id": "state:salmon-internal-110f",
+    "name": "Salmon internal temperature at or below 110°F",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Translucent, moist, tender rosy-orange center with lightly cooked outer edges."
+    }
+  },
+  {
+    "id": "state:salmon-medium-rare-120f",
+    "name": "Salmon medium-rare at 120°F",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Glazed exterior with flesh that flakes easily under light pressure, a moist slightly translucent center, and an internal reading of 120°F (49°C) at the thickest part",
+      "smell": "Fragrant caramelized soy, mirin, and toasted sesame"
+    }
+  },
+  {
+    "id": "state:salmon-mixture-holds-together",
+    "name": "Salmon mixture holds together",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cohesive, moist pink mixture flecked with green scallions and fine crumbs that clings together when pressed without looking bready or dry"
+    }
+  },
+  {
+    "id": "state:salmon-skin-crispy",
+    "name": "Salmon skin crispy",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Skin is evenly golden-brown and crisp without charred black spots from scorched mirin",
+      "sound": "Steady, gentle sizzle rather than loud spitting",
+      "smell": "Savory soy and caramelized mirin with no acrid burnt-sugar odor"
+    }
+  },
+  {
+    "id": "state:salmon-surface-dry",
+    "name": "Salmon surface dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Matte surface with no pooling liquid or thick marinade residue clinging to the fish."
+    }
+  },
+  {
+    "id": "state:sangria-chilled",
+    "name": "Sangria thoroughly chilled",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Bottles feel cold to the touch with light condensation forming on the glass when removed from the refrigerator or ice.",
+      "smell": "Fresh, bright citrus and red wine aroma."
+    }
+  },
+  {
+    "id": "state:sauce-chunky-fresh",
+    "name": "Chunky fresh sauce",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Coarsely combined, vibrant red sauce with visible tomato chunks and flecks of pepper rather than a smooth puree.",
+      "smell": "Fresh, sweet tomato aroma with savory anchovy depth and mild chili heat."
+    }
+  },
+  {
+    "id": "state:sauce-glossy-syrup",
+    "name": "Pan sauce reduced to a glossy syrup",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Shiny, syrupy reduction that lightly coats a spoon and parts briefly when scraped across the pan.",
+      "sound": "Slower, heavier bubbling than a thin watery boil."
+    }
+  },
+  {
+    "id": "state:sauce-parts-cleanly",
+    "name": "Sauce parts cleanly behind spatula",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Dragging a wooden spatula across the pan bottom leaves a decisive path with only the oil intermingling back in.",
+      "sound": "Slow, thick bubbling rather than a watery splashy boil.",
+      "smell": "Concentrated sweet tomato, pork, and chili aroma."
+    }
+  },
+  {
+    "id": "state:sauce-reduced-by-one-third",
+    "name": "Tomato sauce reduced by one-third",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thickened, glossy deep-red sauce reduced by about a third in volume with concentrated oil droplets around the edges.",
+      "sound": "Slow, gentle plopping simmer.",
+      "smell": "Rich sweet tomato layered with bright orange zest, rosemary, and warm spices."
+    }
+  },
+  {
+    "id": "state:sauce-reduced-chunky",
+    "name": "Sauce reduced and chunky",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Most free liquid has evaporated; the mixture holds a thick, chunky, spoonable mound rather than pooling thinly across the pan.",
+      "sound": "Slow, thick plopping bubbles instead of a rapid watery boil.",
+      "smell": "Deeply concentrated, sweet-savory tomato, spice, and coconut aroma."
+    }
+  },
+  {
     "id": "state:sauce-smooth-and-glossy",
     "name": "Sauce smooth and glossy",
     "visual_ref": null,
@@ -230,6 +2296,16 @@
     }
   },
   {
+    "id": "state:sauce-thick-as-hot-cereal",
+    "name": "Sauce thick as hot cereal",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Substantially thickened, bubbling slowly with craters popping like oatmeal.",
+      "sound": "Thick, sluggish bubbling sounds.",
+      "smell": "Concentrated, sweet cooked tomato aroma."
+    }
+  },
+  {
     "id": "state:sauce-well-mixed",
     "name": "Sauce well mixed",
     "visual_ref": null,
@@ -237,6 +2313,169 @@
       "look": "One uniform, slightly thickened liquid — no pale streaks of unmixed milk and no lumps of paste riding on the spoon — before the next addition goes in.",
       "sound": "The stirring loosens off: the drag of the paste gives way to a fluid slosh as each addition goes through.",
       "smell": "Warm milk over a faint scent of raw flour."
+    }
+  },
+  {
+    "id": "state:sausage-rendered-and-dry",
+    "name": "Sausage fat rendered and juices evaporated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Sausage pieces are browned and sitting in clear rendered fat with no pooling watery liquid",
+      "sound": "Steady crisp frying sizzle rather than muted steaming",
+      "smell": "Rich, savory aroma of browned pork and spices"
+    }
+  },
+  {
+    "id": "state:scallions-softened",
+    "name": "Scallions softened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Green slices wilted and glossy, mingled evenly with the browned onions",
+      "smell": "Fresh, mild onion aroma lifted by the warm pan"
+    }
+  },
+  {
+    "id": "state:shrimp-just-opaque",
+    "name": "Shrimp flesh just turned opaque white",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Flesh has just turned opaque white with no remaining gray translucency, tails are pink-orange, and the slit side shows light grill marks.",
+      "sound": "Gentle sizzle on the grates.",
+      "smell": "Sweet, briny roasted shellfish aroma with a hint of char."
+    }
+  },
+  {
+    "id": "state:socarrat-formed",
+    "name": "Socarrat crust formed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Broth is absorbed and oil shimmers along the pan edge with toasted rice underneath",
+      "sound": "Gentle crackling and popping from the bottom of the pan",
+      "smell": "Nutty, toasted rice aroma without sharp acrid smoke"
+    }
+  },
+  {
+    "id": "state:soffritto-vegetables-soft",
+    "name": "Celery and carrots soft",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Diced celery and carrots are glossy with oil and butter, softened, and slightly reduced without heavy browning.",
+      "sound": "Soft, steady sizzle as moisture sweats from the vegetables.",
+      "smell": "Sweet, mellow aroma of gently cooked onion, celery, and carrot."
+    }
+  },
+  {
+    "id": "state:sofrito-cooked-down",
+    "name": "Sofrito cooked down",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tomato liquid has evaporated into a thick, deeply colored aromatic base with oil glistening at the edges.",
+      "smell": "Sweet cooked tomato balanced with garlic, onion, and mild chile heat."
+    }
+  },
+  {
+    "id": "state:soft-sheen-dough",
+    "name": "Soft dough with sheen",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Smooth, cohesive, supple dough with a gentle glossy sheen that stays slightly sticky without being soupy"
+    }
+  },
+  {
+    "id": "state:soup-emulsified-smooth",
+    "name": "Soup emulsified smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniform, velvety, slightly frothy golden soup with butterfat fully suspended and no visible oil sheen"
+    }
+  },
+  {
+    "id": "state:soup-strained-silky",
+    "name": "Soup strained silky",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Glossy, completely smooth soup free of gritty corn hulls, with dry fibrous pulp left behind in the sieve"
+    }
+  },
+  {
+    "id": "state:soup-thickened-slightly",
+    "name": "Soup thickened slightly",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Slightly reduced golden soup that lightly coats the back of a spoon",
+      "sound": "Soft, slow bubbling around the edges",
+      "smell": "Rich sweet corn and butter aroma"
+    }
+  },
+  {
+    "id": "state:sour-cream-glaze-set",
+    "name": "Sour cream glaze set",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Smooth, glossy, softly set white topping with no browning or cracking."
+    }
+  },
+  {
+    "id": "state:spareribs-browned",
+    "name": "Pork spareribs browned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Surface fat is sizzling and exterior has developed golden-brown color",
+      "sound": "Audible sizzling from rendered pork fat",
+      "smell": "Rich roasted pork aroma"
+    }
+  },
+  {
+    "id": "state:spices-finely-ground",
+    "name": "Spices finely ground",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Fine, powdery brown spice with no whole seeds remaining.",
+      "smell": "Pungent, freshly roasted cumin aroma."
+    }
+  },
+  {
+    "id": "state:spices-toasted-fragrant",
+    "name": "Spices toasted and fragrant",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Seeds deepened by a shade to warm golden brown with no blackening.",
+      "sound": "Occasional faint crackling or popping as moisture escapes.",
+      "smell": "Warm, nutty, intensely aromatic cumin."
+    }
+  },
+  {
+    "id": "state:spinach-cool-enough-to-handle",
+    "name": "Spinach cool enough to handle",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Drained mass no longer steaming heavily."
+    }
+  },
+  {
+    "id": "state:spinach-heated-through",
+    "name": "Spinach heated through",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Chopped spinach loosened, evenly coated in cumin and oil, and visibly steaming throughout.",
+      "smell": "Warm, earthy cumin and garlic aroma rising from the pan."
+    }
+  },
+  {
+    "id": "state:spinach-squeezed-dry",
+    "name": "Spinach squeezed dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Dense, compact baseball-sized ball with no liquid dripping when pressed firmly."
+    }
+  },
+  {
+    "id": "state:spinach-wilted",
+    "name": "Spinach wilted",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Leaves completely collapsed, limp, and vivid dark green in the boiling water.",
+      "smell": "Fresh, steamed green spinach aroma."
     }
   },
   {
@@ -260,6 +2499,364 @@
     }
   },
   {
+    "id": "state:squid-liquid-evaporated",
+    "name": "Squid liquid evaporated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "All watery liquid released by the squid has boiled away, leaving only oil in the center of the pan",
+      "sound": "Steaming hiss shifts to a sharper oil sizzle"
+    }
+  },
+  {
+    "id": "state:steak-blood-pooling",
+    "name": "Blood pooling on steak surface",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Reddish meat juices beginning to bead and pool on the raw top surface while the underside chars",
+      "sound": "Steady loud sizzle with occasional pops from dripping fat hitting the coals",
+      "smell": "Deep charred beef and smoky charcoal aroma"
+    }
+  },
+  {
+    "id": "state:steak-cooked-to-desired-doneness",
+    "name": "Steak cooked to desired doneness",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Well-charred exterior on both sides with juices glistening on the surface and meat resisting slightly when pressed",
+      "sound": "Active sizzling as rendered fat hits the grate",
+      "smell": "Rich roasted, smoky seared beef aroma"
+    }
+  },
+  {
+    "id": "state:steak-internal-125f",
+    "name": "Steak internal temperature at 125°F",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deeply browned seared crust with pronounced grill marks; instant-read thermometer reads 125°F in the center.",
+      "sound": "Brisk sizzle of rendering fat and juices on the hot grates.",
+      "smell": "Rich, savory charred beef, toasted black pepper, and nutty browned butter."
+    }
+  },
+  {
+    "id": "state:steak-rested",
+    "name": "Steak rested",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Finishing butter has melted into a glossy sheen over the steak and juices have settled rather than actively pooling out.",
+      "sound": "Sizzling has completely subsided.",
+      "smell": "Warm, fragrant aroma of melted butter, seared beef, and pepper."
+    }
+  },
+  {
+    "id": "state:steak-room-temperature",
+    "name": "Steak at room temperature",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Surface looks slightly moist and less rigid than straight from the refrigerator.",
+      "smell": "Clean, mild raw beef aroma."
+    }
+  },
+  {
+    "id": "state:stock-approaching-rice-level",
+    "name": "Thickened stock approaching rice level",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Stock has thickened and receded close to the top of the rice layer, with grains starting to show near the surface",
+      "sound": "Steady, slightly thicker bubbling across the entire pan"
+    }
+  },
+  {
+    "id": "state:stock-at-rice-level",
+    "name": "Stock receded to rice level",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Liquid surface sits flush with the top of the rice layer so shellfish can be pressed directly into the rice"
+    }
+  },
+  {
+    "id": "state:stock-gelled",
+    "name": "Stock fully set into gel",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Chilled stock is firm and jiggly, holding clean edges when cut or grated rather than moving like liquid."
+    }
+  },
+  {
+    "id": "state:stock-reduced-to-volume",
+    "name": "Stock reduced to target volume",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Liquid line has dropped roughly 25% down the pot from 32 cups to 24 cups; liquid has a golden, glistening clarity.",
+      "sound": "Gentle, steady low bubbling.",
+      "smell": "Deep, concentrated roasted and poached chicken aroma."
+    }
+  },
+  {
+    "id": "state:sugar-dissolved",
+    "name": "Sugar completely dissolved",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Liquid is completely clear with no gritty sugar crystals visible at the bottom of the pan."
+    }
+  },
+  {
+    "id": "state:tabbouleh-well-combined",
+    "name": "Tabbouleh well combined",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Finely chopped parsley, diced tomatoes, cucumber, and bulgur are evenly distributed and lightly glistening with oil and lemon juice, with no unmixed clumps.",
+      "smell": "Bright citrus and fresh herbaceous parsley aroma."
+    }
+  },
+  {
+    "id": "state:tare-incorporated",
+    "name": "Tare dissolved into hot broth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Broth turns opaque, creamy tan with streaks of red chili oil and no thick paste stuck at the bottom.",
+      "smell": "Rich roasted sesame, soy, and spicy chili aroma rising in the steam."
+    }
+  },
+  {
+    "id": "state:tartare-shaped-disk",
+    "name": "Tartare shaped into 1-inch disk",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Compact, even round disk about 1 inch high with a level top and neat edges centered on a chilled plate."
+    }
+  },
+  {
+    "id": "state:tartare-thoroughly-combined",
+    "name": "Tartare thoroughly combined",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Finely chopped or coarsely ground beef evenly coated in glossy sauce with flecks of onion, capers, cornichons, and parsley distributed throughout, keeping distinct meat texture rather than a paste.",
+      "smell": "Fresh, savory aroma of raw beef balanced with sharp Dijon mustard, briny anchovy and capers, tangy pickles, and a hint of cognac."
+    }
+  },
+  {
+    "id": "state:tempered-spices-fragrant",
+    "name": "Tempered curry leaves and fenugreek fragrant",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Curry leaves turn deeper green and slightly crisp at the edges; fenugreek seeds warm to golden-amber without dark browning.",
+      "sound": "Steady, gentle sizzle in low-medium oil.",
+      "smell": "Intensely aromatic, nutty, and herbaceous."
+    }
+  },
+  {
+    "id": "state:the-wave",
+    "name": "The wave",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Shake the pan: loose rice rolls in a wave across it. When the wave stops rolling and the rice starts sticking to itself, it has drunk that addition.",
+      "sound": "The wet slosh dries out to a heavier, tackier shuffle."
+    }
+  },
+  {
+    "id": "state:toffee-bubbling-and-sticky",
+    "name": "Toffee topping bubbling and sticky",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Surface is covered in active, glossy amber bubbles and looks thickened and caramelized around the edges.",
+      "sound": "Audible lively bubbling from the hot sugar glaze.",
+      "smell": "Intense, toasted brown-sugar and butter caramel aroma with no acrid burnt notes."
+    }
+  },
+  {
+    "id": "state:tomato-onion-puree-smooth",
+    "name": "Tomato and onion puree smooth",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Uniform, thick, rust-red puree with fine flecks of charred skin and no large chunks."
+    }
+  },
+  {
+    "id": "state:tomato-sauce-thickened",
+    "name": "Tomato sauce reduced and thickened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Most watery liquid has cooked off and the sauce holds its shape thickly in the skillet",
+      "sound": "Slow, heavy bubbling rather than rapid watery boiling",
+      "smell": "Concentrated, rich tomato and herb aroma"
+    }
+  },
+  {
+    "id": "state:tomatoes-onions-soft-charred",
+    "name": "Tomatoes and onions soft and slightly charred",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tomato skins blistered and slumped with light blackening at the edges; onion quarters tender with dark golden to slightly charred tips.",
+      "smell": "Sweet, caramelized roasted tomato and onion aroma with a faint smoky note."
+    }
+  },
+  {
+    "id": "state:tongue-tender",
+    "name": "Tongue fork-tender",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "The tongue looks slightly plumped and the thick skin appears loose or separated in spots.",
+      "sound": "Gently bubbling simmer.",
+      "smell": "Rich, savory aromatic beef broth aroma."
+    }
+  },
+  {
+    "id": "state:toothpick-clean",
+    "name": "Toothpick comes out clean",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "A toothpick pushed to the center comes out with no wet batter — dry, or carrying a few moist crumbs at most."
+    }
+  },
+  {
+    "id": "state:tortilla-brown-spots",
+    "name": "Tortilla underside spotted brown",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Underside is opaque and matte with developing golden-to-medium brown spots.",
+      "smell": "Warm toasted corn aroma."
+    }
+  },
+  {
+    "id": "state:tortilla-cooked-through",
+    "name": "Tortilla cooked on both sides",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Both sides are evenly golden brown with rounded edges, and the tortilla slides freely in the pan.",
+      "sound": "Soft sizzle quieting as the interior sets.",
+      "smell": "Rich browned egg and sweet poached onion aroma."
+    }
+  },
+  {
+    "id": "state:tortilla-halfway-cooked",
+    "name": "Tortilla cooked halfway through",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Outer edges are set and lightly golden, pulling slightly from the pan, while the top remains moist and soft.",
+      "sound": "Gentle, steady sizzle around the edges of the pan.",
+      "smell": "Warm cooked egg, sweet onion, and olive oil."
+    }
+  },
+  {
+    "id": "state:tortilla-puffed-with-steam",
+    "name": "Tortilla puffed with steam",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Most of the tortilla inflates upward into a steam-filled dome.",
+      "sound": "Soft hiss of steam as the layers separate and puff."
+    }
+  },
+  {
+    "id": "state:tortilla-releases-on-shake",
+    "name": "Tortilla releases freely on pan shake",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Tortilla shifts smoothly across the pan surface when shaken rather than sticking in place.",
+      "sound": "Immediate light sizzle on contact with the hot surface."
+    }
+  },
+  {
+    "id": "state:tortilla-strips-crispy",
+    "name": "Tortilla strips baked crispy",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Lightly golden-tan at the edges, dry and crisp rather than pliable.",
+      "sound": "Clean snap when broken in half and light rustle when shaken on the pan.",
+      "smell": "Toasty baked corn aroma."
+    }
+  },
+  {
+    "id": "state:tortilla-warm-or-room-temp",
+    "name": "Tortilla cooled to warm or room temperature",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Firm and settled enough to slice cleanly without weeping liquid egg.",
+      "smell": "Mellow savory aroma of olive oil, potato, and onion."
+    }
+  },
+  {
+    "id": "state:translucent-rice-edge",
+    "name": "Translucent rice edge",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "The outer edge of each kernel turns glassy while the center stays a chalky white dot.",
+      "sound": "Kernels click faintly against the pan when stirred — drier than they went in."
+    }
+  },
+  {
+    "id": "state:tuna-seared-rare",
+    "name": "Tuna seared rare",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thin, lightly browned opaque band around the four seared faces while the unseared ends remain raw ruby-red.",
+      "sound": "Brisk, steady sear sizzle throughout each 10-second contact.",
+      "smell": "Savory roasted garlic and lightly seared fish aroma."
+    }
+  },
+  {
+    "id": "state:tzatziki-sour-cream-consistency",
+    "name": "Tzatziki at sour cream consistency",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thick, creamy, and spoonable like sour cream, holding soft mounds with cucumber and scallions suspended evenly rather than pooling watery liquid.",
+      "smell": "Tangy, very garlicky, and fresh with lemon and cucumber."
+    }
+  },
+  {
+    "id": "state:veal-falling-off-bone",
+    "name": "Veal falling off the bones",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Meat has pulled back from the bone and separates effortlessly when nudged with a fork; the braising sauce is rich and slightly thickened.",
+      "sound": "Gentle bubbling around the edges of the pot when uncovered.",
+      "smell": "Deep, savory aroma of braised veal, herbs, wine, and tomato."
+    }
+  },
+  {
+    "id": "state:veal-internal-115f",
+    "name": "Veal center at 115°F (46°C)",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Instant-read thermometer in the thickest part reads 115°F for medium-rare (or 120°F if finishing to 135°F) with golden-brown surfaces"
+    }
+  },
+  {
+    "id": "state:veal-surface-dry",
+    "name": "Veal chop surface dry",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Matte surface free of pooling liquid or glistening moisture"
+    }
+  },
+  {
+    "id": "state:veal-tender-sauce-thickened",
+    "name": "Veal tender and sauce thickened",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Rich, glossy, lightly thickened sauce clinging to the veal cubes and mushrooms",
+      "smell": "Warm, savory braise perfumed with saffron, thyme, nuts, and mellow garlic"
+    }
+  },
+  {
+    "id": "state:veal-well-browned",
+    "name": "Veal well browned",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Deep golden-brown seared crust on the exterior of the veal cubes, with browned fond forming on the pot bottom",
+      "sound": "Steady, brisk sizzle as the meat sears in hot oil",
+      "smell": "Savory roasted meat aroma with lightly toasted flour notes"
+    }
+  },
+  {
+    "id": "state:vinaigrette-emulsified",
+    "name": "Vinaigrette well blended",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Opaque, glossy, and uniform in color with no visible pools or streaks of separated olive oil.",
+      "smell": "Sharp red wine vinegar balanced by tangy Dijon mustard and fruity olive oil."
+    }
+  },
+  {
     "id": "state:waffle-baked-golden",
     "name": "Waffle baked golden",
     "visual_ref": null,
@@ -280,6 +2877,42 @@
     }
   },
   {
+    "id": "state:water-boiling",
+    "name": "Water boiling",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Active, rolling bubbles breaking across the surface of the water",
+      "sound": "Audible bubbling and churning of water",
+      "smell": "Steam with a faint aroma of heated lemon"
+    }
+  },
+  {
+    "id": "state:watermelon-drained",
+    "name": "Watermelon squares drained",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Watermelon squares no longer dripping steady juice through the colander.",
+      "sound": "Dripping of juice has slowed to an occasional drop."
+    }
+  },
+  {
+    "id": "state:watermelon-peeled-ball",
+    "name": "Watermelon peeled to a round ball",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Round red or yellow ball of watermelon flesh with all green skin and white pith removed.",
+      "smell": "Fresh, sweet melon aroma."
+    }
+  },
+  {
+    "id": "state:wet-dough-formed",
+    "name": "Wet dough formed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Thick, shaggy, loose batter-like dough clinging to the bowl and paddle"
+    }
+  },
+  {
     "id": "state:whites-folded-in",
     "name": "Whites folded in",
     "visual_ref": null,
@@ -287,6 +2920,43 @@
       "look": "No streaks or islands of white left anywhere in the bowl, the batter visibly lighter and puffier than it was, holding a soft mound for a moment where the spoon lifted out.",
       "sound": "Quiet — a soft cutting stroke through the batter, with none of the slap of beating.",
       "smell": "Milky and faintly eggy."
+    }
+  },
+  {
+    "id": "state:wine-almost-evaporated",
+    "name": "Wine almost evaporated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Only a thin glossy glaze of wine remains around the garlic and shallots",
+      "smell": "Raw alcohol smell has cooked off, leaving a concentrated wine aroma"
+    }
+  },
+  {
+    "id": "state:wine-evaporated",
+    "name": "Wine evaporated",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Liquid has reduced back down so the meat glistens without standing wine in the pot.",
+      "sound": "Active bubbling slows back to a quiet simmer.",
+      "smell": "Sharp alcohol fumes have completely dissipated, leaving a mellow warmth."
+    }
+  },
+  {
+    "id": "state:wine-reduced-by-half",
+    "name": "Wine reduced by about half",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Liquid volume visibly reduced by half with the browned pan bits dissolved into the wine.",
+      "smell": "Sharp alcohol vapor cooked off, leaving a mellow, savory wine aroma."
+    }
+  },
+  {
+    "id": "state:yeast-bloomed",
+    "name": "Yeast bloomed",
+    "visual_ref": null,
+    "sensory_notes": {
+      "look": "Cloudy water with a creamy, foamy layer or small bubbles forming on the surface",
+      "smell": "Distinctly warm, bready, yeasty aroma"
     }
   },
   {
@@ -300,56 +2970,21 @@
     }
   },
   {
-    "id": "state:creamy-not-scrambled",
-    "name": "Creamy, not scrambled",
+    "id": "state:yolk-sugar-smooth-homogeneous",
+    "name": "Yolks and sugar smooth and homogeneous",
     "visual_ref": null,
     "sensory_notes": {
-      "look": "Glossy sauce clinging to every strand; no white curds, no watery puddle collecting at the bottom of the pan.",
-      "sound": "A soft slip as you toss — nothing sticks or squeaks.",
-      "smell": "Cheese and pork fat, no sulfurous cooked-egg edge."
+      "look": "Uniform pale yellow mixture with no grainy streaks of unmixed sugar or separated yolk."
     }
   },
   {
-    "id": "state:translucent-rice-edge",
-    "name": "Translucent rice edge",
+    "id": "state:zucchini-crisp-tender",
+    "name": "Zucchini crisp-tender",
     "visual_ref": null,
     "sensory_notes": {
-      "look": "The outer edge of each kernel turns glassy while the center stays a chalky white dot.",
-      "sound": "Kernels click faintly against the pan when stirred — drier than they went in."
-    }
-  },
-  {
-    "id": "state:the-wave",
-    "name": "The wave",
-    "visual_ref": null,
-    "sensory_notes": {
-      "look": "Shake the pan: loose rice rolls in a wave across it. When the wave stops rolling and the rice starts sticking to itself, it has drunk that addition.",
-      "sound": "The wet slosh dries out to a heavier, tackier shuffle."
-    }
-  },
-  {
-    "id": "state:mantecatura",
-    "name": "Mantecatura",
-    "visual_ref": null,
-    "sensory_notes": {
-      "look": "After the rest, the risotto is a single glossy body — it spreads on a tilted plate in a slow wave rather than standing in a mound."
-    }
-  },
-  {
-    "id": "state:toothpick-clean",
-    "name": "Toothpick comes out clean",
-    "visual_ref": null,
-    "sensory_notes": {
-      "look": "A toothpick pushed to the center comes out with no wet batter — dry, or carrying a few moist crumbs at most."
-    }
-  },
-  {
-    "id": "state:crust-pulling-away",
-    "name": "Crust pulling away",
-    "visual_ref": null,
-    "sensory_notes": {
-      "look": "The crust is an even brown and the edges have shrunk back from the sides of the pan, leaving a visible gap.",
-      "smell": "Deep banana and caramel — the sugars at the edge have browned."
+      "look": "Sliced zucchini is bright green and slightly translucent at the edges while holding its shape; grated zucchini softens into a glossy, juicy bed.",
+      "sound": "Soft, gentle simmering of the zucchini juices in the skillet.",
+      "smell": "Bright, fresh lemon aroma with sweet, lightly cooked zucchini."
     }
   }
 ]

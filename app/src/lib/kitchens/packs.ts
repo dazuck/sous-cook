@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { parsePack, verifyPackRefs, type Pack } from "@sous/pack";
 import * as schema from "../../../drizzle/schema";
@@ -41,7 +41,12 @@ export class KitchenPackError extends KitchenAdminError {
 }
 
 export function assertSignInModeForPackSharing(
-  command: "pack share" | "pack unshare",
+  command:
+    | "pack share"
+    | "pack unshare"
+    | "pack share-all"
+    | "pack unshare-all"
+    | "pack add --shared-all",
   env: Record<string, string | undefined> = process.env,
 ): void {
   if (getDeploymentMode(env) === "single-kitchen") {
@@ -56,6 +61,8 @@ export interface AddKitchenPackInput {
   filePath?: string;
   rawBytes?: Buffer | string;
   packsDir?: string;
+  sharedWithAll?: boolean;
+  replace?: boolean;
 }
 
 export interface AddedKitchenPack {
@@ -66,7 +73,9 @@ export interface AddedKitchenPack {
   packId: string;
   title: string;
   sizeBytes: number;
+  sharedWithAll: boolean;
   createdAt: Date;
+  replaced: boolean;
 }
 
 export interface ListedKitchenPack {
@@ -77,8 +86,24 @@ export interface ListedKitchenPack {
   packId: string;
   title: string;
   sizeBytes: number;
+  sharedWithAll: boolean;
   createdAt: Date;
   shares: Array<{ kitchenId: string; slug: string; name: string }>;
+}
+
+export interface SetKitchenPackSharedWithAllInput {
+  pack: string;
+  kitchenSlug?: string;
+  sharedWithAll: boolean;
+}
+
+export interface SetKitchenPackSharedWithAllResult {
+  id: string;
+  packId: string;
+  title: string;
+  ownerKitchenSlug: string;
+  sharedWithAll: boolean;
+  changed: boolean;
 }
 
 export interface RemovedKitchenPack {
@@ -267,7 +292,11 @@ export async function validateKitchenPackBytes(
 export async function addKitchenPack(
   input: AddKitchenPackInput,
   database: PacksDb = db,
+  env: Record<string, string | undefined> = process.env,
 ): Promise<AddedKitchenPack> {
+  if (input.sharedWithAll === true) {
+    assertSignInModeForPackSharing("pack add --shared-all", env);
+  }
   const normalizedSlug = input.kitchenSlug.trim();
   if (!normalizedSlug) {
     throw new KitchenPackError("Kitchen slug is required.");
@@ -292,14 +321,59 @@ export async function addKitchenPack(
     }
 
     const existing = await tx
-      .select({ id: kitchenPacks.id, packId: kitchenPacks.packId })
+      .select({
+        id: kitchenPacks.id,
+        packId: kitchenPacks.packId,
+        sharedWithAll: kitchenPacks.sharedWithAll,
+      })
       .from(kitchenPacks)
       .where(eq(kitchenPacks.kitchenId, kitchen.id));
 
-    if (existing.some((row) => row.packId === pack.id)) {
-      throw new KitchenPackError(
-        `Kitchen "${kitchen.slug}" already owns a pack with id "${pack.id}".`,
-      );
+    const existingMatch = existing.find((row) => row.packId === pack.id);
+    if (existingMatch) {
+      if (!input.replace) {
+        throw new KitchenPackError(
+          `Kitchen "${kitchen.slug}" already owns a pack with id "${pack.id}".`,
+        );
+      }
+      const nextSharedWithAll =
+        input.sharedWithAll !== undefined
+          ? input.sharedWithAll
+          : existingMatch.sharedWithAll;
+      const [updated] = await tx
+        .update(kitchenPacks)
+        .set({
+          packJson: pack,
+          sizeBytes,
+          sharedWithAll: nextSharedWithAll,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(kitchenPacks.id, existingMatch.id),
+            eq(kitchenPacks.kitchenId, kitchen.id),
+          ),
+        )
+        .returning();
+
+      if (!updated) {
+        throw new KitchenPackError(
+          `Pack "${pack.id}" in kitchen "${kitchen.slug}" was removed during update.`,
+        );
+      }
+
+      return {
+        id: updated.id,
+        kitchenId: kitchen.id,
+        kitchenSlug: kitchen.slug,
+        kitchenName: kitchen.name,
+        packId: updated.packId,
+        title: pack.title,
+        sizeBytes: updated.sizeBytes,
+        sharedWithAll: updated.sharedWithAll,
+        createdAt: updated.createdAt,
+        replaced: true,
+      };
     }
 
     if (existing.length >= MAX_KITCHEN_PACKS_PER_KITCHEN) {
@@ -315,6 +389,7 @@ export async function addKitchenPack(
         packId: pack.id,
         packJson: pack,
         sizeBytes,
+        sharedWithAll: input.sharedWithAll ?? false,
       })
       .returning();
 
@@ -326,7 +401,9 @@ export async function addKitchenPack(
       packId: inserted!.packId,
       title: pack.title,
       sizeBytes: inserted!.sizeBytes,
+      sharedWithAll: inserted!.sharedWithAll,
       createdAt: inserted!.createdAt,
+      replaced: false,
     };
   });
 }
@@ -353,6 +430,7 @@ export async function listKitchenPacks(
       packId: kitchenPacks.packId,
       packJson: kitchenPacks.packJson,
       sizeBytes: kitchenPacks.sizeBytes,
+      sharedWithAll: kitchenPacks.sharedWithAll,
       createdAt: kitchenPacks.createdAt,
     })
     .from(kitchenPacks)
@@ -399,6 +477,7 @@ export async function listKitchenPacks(
     packId: row.packId,
     title: row.packJson.title,
     sizeBytes: row.sizeBytes,
+    sharedWithAll: row.sharedWithAll,
     createdAt: row.createdAt,
     shares: sharesByPackId.get(row.id) ?? [],
   }));
@@ -410,6 +489,7 @@ interface ResolvedOwnedPack {
   kitchenSlug: string;
   packId: string;
   title: string;
+  sharedWithAll: boolean;
 }
 
 async function resolveOwnedPack(
@@ -442,6 +522,7 @@ async function resolveOwnedPack(
       kitchenSlug: kitchens.slug,
       packId: kitchenPacks.packId,
       packJson: kitchenPacks.packJson,
+      sharedWithAll: kitchenPacks.sharedWithAll,
     })
     .from(kitchenPacks)
     .innerJoin(kitchens, eq(kitchenPacks.kitchenId, kitchens.id))
@@ -469,6 +550,7 @@ async function resolveOwnedPack(
     kitchenSlug: match.kitchenSlug,
     packId: match.packId,
     title: match.packJson.title,
+    sharedWithAll: match.sharedWithAll,
   };
 }
 
@@ -566,8 +648,54 @@ export async function unshareKitchenPack(
 }
 
 /**
- * Reads all DB packs visible to a kitchen: owned packs first, then packs shared
- * with it (omitting shares in single-kitchen mode).
+ * Toggles instance-wide visibility (`shared_with_all`) on an owned pack.
+ * Operator-only; refused in single-kitchen mode.
+ */
+export async function setKitchenPackSharedWithAll(
+  input: SetKitchenPackSharedWithAllInput,
+  database: PacksDb = db,
+  env: Record<string, string | undefined> = process.env,
+): Promise<SetKitchenPackSharedWithAllResult> {
+  assertSignInModeForPackSharing(
+    input.sharedWithAll ? "pack share-all" : "pack unshare-all",
+    env,
+  );
+  const resolved = await resolveOwnedPack(
+    { pack: input.pack, kitchenSlug: input.kitchenSlug },
+    database,
+  );
+  if (resolved.sharedWithAll === input.sharedWithAll) {
+    return {
+      id: resolved.id,
+      packId: resolved.packId,
+      title: resolved.title,
+      ownerKitchenSlug: resolved.kitchenSlug,
+      sharedWithAll: resolved.sharedWithAll,
+      changed: false,
+    };
+  }
+  await database
+    .update(kitchenPacks)
+    .set({
+      sharedWithAll: input.sharedWithAll,
+      updatedAt: new Date(),
+    })
+    .where(eq(kitchenPacks.id, resolved.id));
+
+  return {
+    id: resolved.id,
+    packId: resolved.packId,
+    title: resolved.title,
+    ownerKitchenSlug: resolved.kitchenSlug,
+    sharedWithAll: input.sharedWithAll,
+    changed: true,
+  };
+}
+
+/**
+ * Reads all DB packs visible to a kitchen: owned packs first, then packs
+ * explicitly shared with it, then instance-shared (`shared_with_all`) packs
+ * (omitting shares in single-kitchen mode).
  */
 export async function readVisibleKitchenPacks(
   kitchenId: string,
@@ -584,13 +712,17 @@ export async function readVisibleKitchenPacks(
     .where(eq(kitchenPacks.kitchenId, kitchenId))
     .orderBy(asc(kitchenPacks.createdAt), asc(kitchenPacks.packId));
 
-  const records: KitchenPackRecord[] = owned.map((row) => ({
-    id: row.id,
-    packId: row.packId,
-    packJson: row.packJson as Pack,
-    isOwned: true,
-    fromKitchenName: null,
-  }));
+  const seenRowIds = new Set<string>();
+  const records: KitchenPackRecord[] = owned.map((row) => {
+    seenRowIds.add(row.id);
+    return {
+      id: row.id,
+      packId: row.packId,
+      packJson: row.packJson as Pack,
+      isOwned: true,
+      fromKitchenName: null,
+    };
+  });
 
   if (getDeploymentMode(env) === "single-kitchen") {
     return records;
@@ -610,12 +742,41 @@ export async function readVisibleKitchenPacks(
     .orderBy(asc(kitchenPackShares.createdAt), asc(kitchenPacks.packId));
 
   for (const row of shared) {
+    if (seenRowIds.has(row.id)) continue;
+    seenRowIds.add(row.id);
     records.push({
       id: row.id,
       packId: row.packId,
       packJson: row.packJson as Pack,
       isOwned: false,
       fromKitchenName: row.fromKitchenName,
+    });
+  }
+
+  const sharedAll = await database
+    .select({
+      id: kitchenPacks.id,
+      packId: kitchenPacks.packId,
+      packJson: kitchenPacks.packJson,
+    })
+    .from(kitchenPacks)
+    .where(
+      and(
+        eq(kitchenPacks.sharedWithAll, true),
+        ne(kitchenPacks.kitchenId, kitchenId),
+      ),
+    )
+    .orderBy(asc(kitchenPacks.createdAt), asc(kitchenPacks.packId));
+
+  for (const row of sharedAll) {
+    if (seenRowIds.has(row.id)) continue;
+    seenRowIds.add(row.id);
+    records.push({
+      id: row.id,
+      packId: row.packId,
+      packJson: row.packJson as Pack,
+      isOwned: false,
+      fromKitchenName: null,
     });
   }
 

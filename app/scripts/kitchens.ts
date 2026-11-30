@@ -17,11 +17,13 @@
  *   pnpm --dir app kitchens cap clear --kitchen <slug>
  *   pnpm --dir app kitchens export --kitchen <slug> --out <file>
  *   pnpm --dir app kitchens import --kitchen <slug> --file <file> [--dry-run]
- *   pnpm --dir app kitchens pack add --kitchen <slug> --file <pack.json>
+ *   pnpm --dir app kitchens pack add --kitchen <slug> --file <pack.json> [--shared-all] [--replace]
  *   pnpm --dir app kitchens pack list [--kitchen <slug>]
  *   pnpm --dir app kitchens pack remove --pack <id> [--kitchen <slug>]
  *   pnpm --dir app kitchens pack share --pack <id> --with <slug> [--kitchen <slug>]
  *   pnpm --dir app kitchens pack unshare --pack <id> --with <slug> [--kitchen <slug>]
+ *   pnpm --dir app kitchens pack share-all --pack <id> [--kitchen <slug>]
+ *   pnpm --dir app kitchens pack unshare-all --pack <id> [--kitchen <slug>]
  *   pnpm --dir app kitchens circle create --name <name>
  *   pnpm --dir app kitchens circle add --circle <id> --kitchen <slug>
  *   pnpm --dir app kitchens circle remove --kitchen <slug> [--circle <id>]
@@ -76,6 +78,7 @@ import {
   assertSignInModeForPackSharing,
   listKitchenPacks,
   removeKitchenPack,
+  setKitchenPackSharedWithAll,
   shareKitchenPack,
   unshareKitchenPack,
 } from "../src/lib/kitchens/packs";
@@ -97,11 +100,13 @@ const USAGE = [
   "  pnpm --dir app kitchens cap clear --kitchen <slug>",
   "  pnpm --dir app kitchens export --kitchen <slug> --out <file>",
   "  pnpm --dir app kitchens import --kitchen <slug> --file <file> [--dry-run]",
-  "  pnpm --dir app kitchens pack add --kitchen <slug> --file <pack.json>",
+  "  pnpm --dir app kitchens pack add --kitchen <slug> --file <pack.json> [--shared-all] [--replace]",
   "  pnpm --dir app kitchens pack list [--kitchen <slug>]",
   "  pnpm --dir app kitchens pack remove --pack <id> [--kitchen <slug>]",
   "  pnpm --dir app kitchens pack share --pack <id> --with <slug> [--kitchen <slug>]",
   "  pnpm --dir app kitchens pack unshare --pack <id> --with <slug> [--kitchen <slug>]",
+  "  pnpm --dir app kitchens pack share-all --pack <id> [--kitchen <slug>]",
+  "  pnpm --dir app kitchens pack unshare-all --pack <id> [--kitchen <slug>]",
   "  pnpm --dir app kitchens circle create --name <name>",
   "  pnpm --dir app kitchens circle add --circle <id> --kitchen <slug>",
   "  pnpm --dir app kitchens circle remove --kitchen <slug> [--circle <id>]",
@@ -189,7 +194,15 @@ type ParsedCommand =
       kind: "import";
       input: { kitchenSlug: string; file: string; dryRun: boolean };
     }
-  | { kind: "pack-add"; input: { kitchenSlug: string; filePath: string } }
+  | {
+      kind: "pack-add";
+      input: {
+        kitchenSlug: string;
+        filePath: string;
+        sharedWithAll?: boolean;
+        replace?: boolean;
+      };
+    }
   | { kind: "pack-list"; input: { kitchenSlug?: string } }
   | { kind: "pack-remove"; input: { pack: string; kitchenSlug?: string } }
   | {
@@ -199,6 +212,14 @@ type ParsedCommand =
   | {
       kind: "pack-unshare";
       input: { pack: string; withKitchenSlug: string; kitchenSlug?: string };
+    }
+  | {
+      kind: "pack-share-all";
+      input: { pack: string; kitchenSlug?: string };
+    }
+  | {
+      kind: "pack-unshare-all";
+      input: { pack: string; kitchenSlug?: string };
     }
   | { kind: "circle-create"; input: { name: string } }
   | { kind: "circle-add"; input: { circleId: string; kitchenSlug: string } }
@@ -419,12 +440,18 @@ export function parseCommand(args: readonly string[]): ParsedCommand {
   if (command === "pack") {
     const [subcommand, ...packRest] = rest;
     if (subcommand === "add") {
-      const flags = parseFlags(packRest, new Set(["kitchen", "file"]));
+      const flags = parseFlags(
+        packRest,
+        new Set(["kitchen", "file"]),
+        new Set(["shared-all", "replace"]),
+      );
       return {
         kind: "pack-add",
         input: {
           kitchenSlug: requireFlag(flags, "kitchen"),
           filePath: requireFlag(flags, "file"),
+          ...(flags.booleans.has("shared-all") ? { sharedWithAll: true } : {}),
+          ...(flags.booleans.has("replace") ? { replace: true } : {}),
         },
       };
     }
@@ -463,6 +490,26 @@ export function parseCommand(args: readonly string[]): ParsedCommand {
         input: {
           pack: requireFlag(flags, "pack"),
           withKitchenSlug: requireFlag(flags, "with"),
+          kitchenSlug: flags.values.get("kitchen"),
+        },
+      };
+    }
+    if (subcommand === "share-all") {
+      const flags = parseFlags(packRest, new Set(["pack", "kitchen"]));
+      return {
+        kind: "pack-share-all",
+        input: {
+          pack: requireFlag(flags, "pack"),
+          kitchenSlug: flags.values.get("kitchen"),
+        },
+      };
+    }
+    if (subcommand === "unshare-all") {
+      const flags = parseFlags(packRest, new Set(["pack", "kitchen"]));
+      return {
+        kind: "pack-unshare-all",
+        input: {
+          pack: requireFlag(flags, "pack"),
           kitchenSlug: flags.values.get("kitchen"),
         },
       };
@@ -532,11 +579,20 @@ async function main(): Promise<void> {
   ) {
     assertSignInModeForAdmin(parsed.kind);
   }
+  if (parsed.kind === "pack-add" && parsed.input.sharedWithAll === true) {
+    assertSignInModeForPackSharing("pack add --shared-all");
+  }
   if (parsed.kind === "pack-share") {
     assertSignInModeForPackSharing("pack share");
   }
   if (parsed.kind === "pack-unshare") {
     assertSignInModeForPackSharing("pack unshare");
+  }
+  if (parsed.kind === "pack-share-all") {
+    assertSignInModeForPackSharing("pack share-all");
+  }
+  if (parsed.kind === "pack-unshare-all") {
+    assertSignInModeForPackSharing("pack unshare-all");
   }
   if (parsed.kind.startsWith("circle-")) {
     assertSignInModeForCircles(parsed.kind.replace("-", " "));
@@ -751,8 +807,10 @@ async function main(): Promise<void> {
 
       case "pack-add": {
         const added = await addKitchenPack(parsed.input, db);
+        const verb = added.replaced ? "Replaced" : "Added";
+        const sharedNote = added.sharedWithAll ? ", shared with all kitchens" : "";
         console.log(
-          `Added pack "${added.packId}" ("${added.title}", ${added.sizeBytes} bytes, id: ${added.id}) to kitchen "${added.kitchenSlug}".`,
+          `${verb} pack "${added.packId}" ("${added.title}", ${added.sizeBytes} bytes, id: ${added.id}${sharedNote}) in kitchen "${added.kitchenSlug}".`,
         );
         return;
       }
@@ -767,10 +825,12 @@ async function main(): Promise<void> {
           ["id", "kitchen", "pack_id", "title", "bytes", "shares"].join("\t"),
         );
         for (const p of packs) {
+          const shareParts = [
+            ...(p.sharedWithAll ? ["all-kitchens"] : []),
+            ...p.shares.map((s) => s.slug),
+          ];
           const shareText =
-            p.shares.length === 0
-              ? "-"
-              : p.shares.map((s) => s.slug).join(",");
+            shareParts.length === 0 ? "-" : shareParts.join(",");
           console.log(
             [
               p.id,
@@ -816,6 +876,40 @@ async function main(): Promise<void> {
         } else {
           console.log(
             `Pack "${unshared.packId}" was not shared with "${unshared.sharedWithKitchenSlug}".`,
+          );
+        }
+        return;
+      }
+
+      case "pack-share-all": {
+        const updated = await setKitchenPackSharedWithAll(
+          { ...parsed.input, sharedWithAll: true },
+          db,
+        );
+        if (!updated.changed) {
+          console.log(
+            `Pack "${updated.packId}" from "${updated.ownerKitchenSlug}" is already shared with all kitchens.`,
+          );
+        } else {
+          console.log(
+            `Shared pack "${updated.packId}" ("${updated.title}") from "${updated.ownerKitchenSlug}" with all kitchens.`,
+          );
+        }
+        return;
+      }
+
+      case "pack-unshare-all": {
+        const updated = await setKitchenPackSharedWithAll(
+          { ...parsed.input, sharedWithAll: false },
+          db,
+        );
+        if (!updated.changed) {
+          console.log(
+            `Pack "${updated.packId}" from "${updated.ownerKitchenSlug}" was not shared with all kitchens.`,
+          );
+        } else {
+          console.log(
+            `Unshared pack "${updated.packId}" from all kitchens.`,
           );
         }
         return;

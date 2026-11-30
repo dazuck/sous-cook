@@ -154,6 +154,29 @@ describe("packRecipeToQueueData: each kind of line", () => {
     expect(dropped).toContain("step 0 (s): timer_sec 600, the text gives null");
     expect(dropped).toContain("step 0 (s): type wait");
   });
+
+  it("projects repeating imperial fractions (⅓ cup, ⅔ lb) cleanly through the round-trip guard", () => {
+    const { recipeData } = project(
+      recipe([
+        {
+          id: "lime",
+          name: "lime juice",
+          qty_canonical: { volume_ml: 80 },
+          display_equivalents: { imperial: { amount: 1 / 3, unit: "cup" } },
+        },
+        {
+          id: "pork",
+          name: "ground pork",
+          qty_canonical: { mass_g: 300 },
+          display_equivalents: { imperial: { amount: 2 / 3, unit: "lb" } },
+        },
+      ]),
+    );
+    expect(recipeData.ingredients).toEqual([
+      { item: "lime juice", amount: "⅓", unit: "cup" },
+      { item: "ground pork", amount: "⅔", unit: "lb" },
+    ]);
+  });
 });
 
 describe("packRecipeToQueueData: the guard refuses what wouldn't read back", () => {

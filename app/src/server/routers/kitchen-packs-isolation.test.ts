@@ -609,3 +609,72 @@ describe("ISO-PACK-5: owner-only collection authoring isolation and zero AI spen
     expect(await callerA.getPack({ packId: "owner-book" })).toBeNull();
   });
 });
+
+describe("ISO-PACK-6: instance-shared (sharedWithAll) packs", () => {
+  it("shows home's sharedWithAll pack cleanly to every kitchen while blocking edits, deletes, and share mutations", async () => {
+    await addKitchenPack(
+      {
+        kitchenSlug: "home",
+        rawBytes: JSON.stringify(makeOwnedPack("house-specials", "House Specials")),
+        sharedWithAll: true,
+      },
+      db,
+    );
+
+    for (const [caller, otherKitchenId] of [
+      [callerA, kitchenB.id],
+      [callerB, kitchenA.id],
+    ] as const) {
+      const shelf = await caller.getShelf();
+      const card = shelf.creators.find((c) => c.id === "house-specials");
+      expect(card).toMatchObject({
+        id: "house-specials",
+        title: "House Specials",
+        isOwned: false,
+      });
+      expect(card?.fromKitchenName).toBeUndefined();
+
+      const view = await caller.getPack({ packId: "house-specials" });
+      expect(view).toMatchObject({
+        id: "house-specials",
+        title: "House Specials",
+        isOwned: false,
+      });
+      expect(view?.fromKitchenName).toBeUndefined();
+
+      await expect(
+        caller.getOwnedCollectionRaw({ packId: "house-specials" }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(
+        caller.removeOwnedCollection({ packId: "house-specials" }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(
+        caller.getPackCircleShares({ packId: "house-specials" }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(
+        caller.setPackCircleShare({
+          packId: "house-specials",
+          targetKitchenId: otherKitchenId,
+          shared: true,
+        }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    }
+
+    // Either kitchen can queue and read natively
+    const queuedB = await callerB.queueFromPack({
+      packId: "house-specials",
+      recipeId: "garlic-beans",
+    });
+    const itemB = await callerB.getKitchenQueueItem({ queueId: queuedB.id });
+    expect(itemB?.reading).toBe("native");
+    expect(itemB?.sourcePack?.packId).toBe("house-specials");
+
+    // Authoring via tRPC always keeps sharedWithAll = false
+    await callerA.saveOwnedCollection({
+      packJsonText: JSON.stringify(makeOwnedPack("private-to-a", "Only A")),
+    });
+    expect(
+      (await callerB.getShelf()).creators.map((c) => c.id),
+    ).not.toContain("private-to-a");
+  });
+});

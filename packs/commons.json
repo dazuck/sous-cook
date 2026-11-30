@@ -36,9 +36,129 @@
     "media_ref": null
   },
   {
+    "id": "commons:bias-slicing-cured-fish",
+    "name": "Bias-slicing cured fish off the skin",
+    "description": "Drawing a long, sharp blade at a 45-degree angle to cut thin, even slices cleanly away from the intact skin.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:blanching-greens",
+    "name": "Blanching leafy greens",
+    "description": "Submerging leafy greens briefly in boiling water just until wilted and vibrant, then draining promptly to preserve color and texture.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:blanching-vegetables",
+    "name": "Blanching vegetables",
+    "description": "Briefly boiling cut vegetables in ample water until vibrant in color and barely tender with a slight snap.",
+    "media_ref": null
+  },
+  {
     "id": "commons:blending-a-butter-flour-roux",
     "name": "Blending a butter-and-flour roux",
     "description": "Stirring flour into bubbling butter until the two become one smooth paste with no dry flour left in it; mastery is a paste that goes uniform in under a minute and never takes on colour, because colour in the roux is colour in the sauce.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:blooming-active-dry-yeast",
+    "name": "Blooming active dry yeast",
+    "description": "Whisking active dry yeast into warm water and resting briefly to confirm live, foaming activity before adding flour.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:blooming-gelatin",
+    "name": "Blooming gelatin",
+    "description": "Sprinkling powdered gelatin evenly over cool liquid and letting it rest undisturbed until every granule hydrates and swells without clumping.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:blooming-ground-spices",
+    "name": "Blooming ground spices in oil",
+    "description": "Briefly cooking ground spices in warm oil with aromatics until intensely fragrant without letting them darken or turn bitter.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:boiling-and-peeling-quail-eggs",
+    "name": "Boiling and peeling quail eggs",
+    "description": "Submerging tiny quail eggs in a basket for an exact short boil, chilling briefly, and crackling the shell to peel cleanly through the tough inner membrane without tearing the white.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:boiling-ramen-noodles",
+    "name": "Boiling fresh or frozen ramen noodles",
+    "description": "Cooking alkaline ramen noodles briefly in vigorously boiling water until bouncy and tender, then draining thoroughly so excess water does not dilute the broth.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:braising",
+    "name": "Braising",
+    "description": "Cooking tough cuts of meat slowly at a very low simmer in a modest amount of flavorful liquid until collagen breaks down and the meat becomes fork-tender.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:breading",
+    "name": "Breading",
+    "description": "Coating food evenly first in a wet binder such as beaten egg and then in seasoned crumbs so the crust adheres cleanly and fries crisp.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:broiling-fish",
+    "name": "Broiling fish",
+    "description": "Position fish under intense direct top heat for a brief finish to blister and caramelize the exterior rapidly without overcooking the tender center.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:broiling-glaze",
+    "name": "Broiling a sugar glaze",
+    "description": "Positioning a topped dessert close beneath a preheated broiler and watching continuously until the glaze bubbles vigorously and turns glossy and sticky without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:browning-meat",
+    "name": "Browning meat",
+    "description": "Searing meat pieces in hot fat over moderately high heat without crowding so the surface develops a deep brown Maillard crust before braising.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:building-charcoal-fire",
+    "name": "Building a charcoal fire for searing",
+    "description": "Igniting charcoal and letting it burn down until embers glow uniformly under white ash for intense, even radiant heat without heavy flames.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:building-medium-hot-fire",
+    "name": "Building a medium-hot charcoal fire",
+    "description": "Lighting and spreading charcoal until coals are ashed over and radiate steady medium-hot heat without active flare-ups.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:caramelizing-onions",
+    "name": "Caramelizing onions",
+    "description": "Slowly cooking sliced alliums in fat over gentle heat until their natural sugars brown deeply into a sweet, tender, jammy tangle without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:charring-chiles",
+    "name": "Charring whole chiles",
+    "description": "Blistering and blackening the outer skin of fresh chiles over direct heat so the tough skin separates cleanly while imparting smoky flavor.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:checking-internal-temperature",
+    "name": "Checking internal temperature",
+    "description": "Inserting a thermometer probe into the geometric center of the thickest part of the meat to verify safe and accurate doneness.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:cleaning-mussels",
+    "name": "Cleaning and debearding mussels",
+    "description": "Rinsing live mussels thoroughly in cold water, pulling off fibrous beards, and discarding cracked, mud-filled, or dead open shells before steaming.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:coddling-an-egg",
+    "name": "Coddling an egg",
+    "description": "Boiling a whole egg in its shell for 1 minute so the white barely begins to set while the yolk stays warm and fluid for coating salad leaves.",
     "media_ref": null
   },
   {
@@ -48,9 +168,45 @@
     "media_ref": null
   },
   {
+    "id": "commons:cooking-pasta-underdone",
+    "name": "Cooking pasta slightly underdone",
+    "description": "Boiling pasta in salted water until just shy of al dente and reserving starchy cooking water so it can finish cooking in the sauce.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:cream-butter",
+    "name": "Creaming butter and sugar",
+    "description": "Beating room-temperature butter with sugar dissolves the sugar and drives thousands of small air pockets into the fat. In the oven those pockets expand — creaming is where most of a quick bread's lift comes from, before any leavener acts.",
+    "media_ref": null
+  },
+  {
     "id": "commons:creaming-butter-and-sugar",
     "name": "Creaming butter and sugar",
     "description": "Working softened butter — alone, then with sugar — until it is smooth, pale, and holding air; mastery looks like a uniformly light mixture with no cold lumps and no melted, greasy patches.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:crumbling-ground-meat",
+    "name": "Crumbling ground meat",
+    "description": "Breaking ground meat into fine, even crumbles with a fork as it cooks over moderate heat so the finished sauce has a delicate, uniform texture rather than dense lumps.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:crushing-garlic-with-salt",
+    "name": "Crushing garlic to a paste with salt",
+    "description": "Using coarse salt as an abrasive under the flat side of a knife or in a mortar to grind garlic cloves into a smooth, uniform paste.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:cutting-a-stuffing-pocket",
+    "name": "Cutting a stuffing pocket",
+    "description": "Slicing horizontally into the thick side of a meat cut to create a deep, even cavity while keeping the outer perimeter intact so filling stays sealed inside.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:cutting-butter-into-crumb-topping",
+    "name": "Cutting butter into crumb topping",
+    "description": "Pulsing cold butter pieces into dry ingredients in a food processor just until coarse, uneven crumbs form without turning the mixture into a smooth paste.",
     "media_ref": null
   },
   {
@@ -66,117 +222,21 @@
     "media_ref": null
   },
   {
+    "id": "commons:deboning-chicken-thighs",
+    "name": "Skinning and deboning chicken thighs",
+    "description": "Pulling off the skin cleanly and cutting tightly along the thigh bone to remove it while leaving the meat intact and free of cartilage.",
+    "media_ref": null
+  },
+  {
     "id": "commons:deep-frying",
     "name": "Deep frying",
     "description": "Cooking food submerged in hot fat held at a steady temperature, in batches small enough not to cool it; mastery is an evenly browned crust over a cooked interior with little fat taken up.",
     "media_ref": null
   },
   {
-    "id": "commons:dissolving-cake-yeast",
-    "name": "Dissolving cake yeast",
-    "description": "Softening compressed yeast in lukewarm liquid until it disperses completely; mastery is liquid warm enough to break the cake down and never hot enough to kill it.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:filling-a-waffle-iron",
-    "name": "Filling a waffle-iron",
-    "description": "Dropping a spoonful of batter near the centre of each compartment and closing the lid so it spreads to the edges on its own; mastery is an iron filled right to the pattern with nothing forced out at the hinge.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:folding-in-beaten-whites",
-    "name": "Folding in beaten whites",
-    "description": "Cutting a spoon down through beaten whites and lifting the batter over them in slow strokes, turning the bowl between each; mastery is no white streaks left and nearly as much air still in the batter as when you started.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:greasing-a-waffle-iron",
-    "name": "Greasing a waffle-iron",
-    "description": "Working fat over both hot faces and into the corners of the pattern before every filling; mastery is a waffle that lifts away whole, and the patience to grease a new iron far more heavily than seems necessary until it seasons.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:heating-a-waffle-iron",
-    "name": "Heating a waffle-iron",
-    "description": "Bringing a waffle-iron up to heat on the range one face at a time — heated on one side, turned, heated on the other — before any batter goes near it; mastery is an iron hot enough through both halves that the first waffle comes out like the fourth.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:kneading-dough-lightly",
-    "name": "Kneading lightly",
-    "description": "A few gentle folds and presses to bring a soft chemically-leavened dough together without developing it; mastery is stopping while the dough is still tender and slightly rough rather than smooth and elastic.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:kneading-yeast-dough",
-    "name": "Kneading yeast dough",
-    "description": "Working a yeast dough with the heel of the hand, folding and turning it, until it turns from ragged to smooth and elastic; mastery is knowing by feel when the dough has stopped tearing and springs back against your palm.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:proofing-yeast-dough",
-    "name": "Proofing yeast dough",
-    "description": "Letting a covered dough rise and judging it by lift and feel rather than by the clock; mastery is catching it at full rise, before it slackens and falls back.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:rescuing-a-curdled-custard",
-    "name": "Rescuing a curdled custard",
-    "description": "Beating a custard that has broken with a rotary egg-beater until the specks of set egg break up and the body comes back together; mastery is catching it early enough to be worth doing and accepting that it returns smooth but never as thick.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:rolling-dough-to-thickness",
-    "name": "Rolling dough to an even thickness",
-    "description": "Rolling from the centre outward with even pressure to a stated thickness; mastery is a sheet of one depth edge to edge, so every piece cut from it cooks at the same rate.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:scalding-milk",
-    "name": "Scalding milk",
-    "description": "Heating milk to just below the boil, until it steams and small bubbles ring the pan, then taking it off before it catches; mastery is a scalded pan with no browned film stuck to the bottom and no boil-over.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:shaping-parker-house-fold",
-    "name": "Shaping the Parker House fold",
-    "description": "Creasing a round of dough through the middle, buttering one half, and folding it over into the hinged Parker House shape; mastery is a fold that holds through the rise and parts only slightly in the oven.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:sifting-dry-ingredients",
-    "name": "Mixing and sifting dry ingredients",
-    "description": "Combining flour with leavening, salt, and spices and passing them through a sieve together so the leavening is evenly dispersed; mastery looks like never biting a bitter pocket of baking powder in the finished crumb.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:straining-custard",
-    "name": "Straining a custard",
-    "description": "Pouring the finished custard through a fine sieve into a cold bowl the instant it is done; mastery is a strained custard with no threads of egg left in it and no further cooking going on in the hot pan.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:tempering-eggs",
-    "name": "Tempering eggs with hot liquid",
-    "description": "Bringing beaten eggs up to the heat of a hot liquid by adding the liquid gradually while stirring without pause; mastery is a mixture that warms through with no specks or threads of set egg anywhere in it.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:testing-fat-temperature",
-    "name": "Testing and holding fat temperature",
-    "description": "Judging frying fat by how quickly a test piece browns and by how the food behaves the moment it enters, then holding that heat across successive batches; mastery is a last batch indistinguishable from the first.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:testing-the-spoon-coating",
-    "name": "Testing the coating on the spoon",
-    "description": "Lifting the spoon clear and reading the film left on its back, drawing a finger through to see whether the line holds; mastery is calling the moment off that line rather than off the clock, and taking the pan away while the custard is still moving.",
-    "media_ref": null
-  },
-  {
-    "id": "commons:temper-eggs",
-    "name": "Tempering eggs",
-    "description": "Eggs scramble when they hit heat all at once. Tempering raises their temperature gradually: stir a little warm liquid into the beaten eggs first, and the warmed, loosened mixture can then take a hot pan without seizing into curds.",
+    "id": "commons:defatting-stock",
+    "name": "Defatting stock",
+    "description": "Separating liquid fat from warm or chilled stock using skimming, a fat separator, or chilling and lifting the solid cap.",
     "media_ref": null
   },
   {
@@ -186,15 +246,831 @@
     "media_ref": null
   },
   {
-    "id": "commons:cream-butter",
-    "name": "Creaming butter and sugar",
-    "description": "Beating room-temperature butter with sugar dissolves the sugar and drives thousands of small air pockets into the fat. In the oven those pockets expand — creaming is where most of a quick bread's lift comes from, before any leavener acts.",
+    "id": "commons:direct-grilling-poultry",
+    "name": "Direct grilling boneless poultry",
+    "description": "Grilling boneless poultry pieces over clean, oiled, medium-hot grates until evenly browned and cooked through without sticking or burning surface spices.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:direct-grilling-shellfish",
+    "name": "Direct grilling shellfish",
+    "description": "Cooking delicate, butterflied shellfish quickly over medium-high direct heat with the lid closed so the flesh turns just opaque without drying out.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:dissolving-anchovies",
+    "name": "Dissolving anchovies in oil",
+    "description": "Stirring minced anchovy fillets into warm oil and aromatics over gentle heat until they melt completely into a savory paste with no intact strips remaining.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:dissolving-cake-yeast",
+    "name": "Dissolving cake yeast",
+    "description": "Softening compressed yeast in lukewarm liquid until it disperses completely; mastery is liquid warm enough to break the cake down and never hot enough to kill it.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:dividing-and-rounding-dough",
+    "name": "Dividing and rounding dough",
+    "description": "Portioning risen dough evenly and shaping loose, smooth balls so each pizza stretches uniformly after resting.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:draining-and-pressing-grains",
+    "name": "Draining and pressing soaked grains",
+    "description": "Pressing hydrated grains firmly in a sieve until all free liquid stops dripping so the dressed salad stays bright rather than watery.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:dredging-in-flour",
+    "name": "Dredging meat in flour",
+    "description": "Coating seasoned meat in a thin, even layer of flour and shaking off excess so it browns cleanly and lightly thickens the braising sauce.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:dry-brining-steak",
+    "name": "Dry-brining steak",
+    "description": "Salting a steak generously hours before cooking so salt dissolves into surface moisture and migrates inward to season the meat deeply.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:dry-curing-fish",
+    "name": "Dry-curing fish under weight",
+    "description": "Evenly coating fish in a salt-and-sugar cure and pressing it under refrigeration so moisture draws out and the flesh firms uniformly.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:dry-toasting-nuts",
+    "name": "Dry-toasting nuts",
+    "description": "Warming nuts in a dry pan with constant motion until evenly lightly golden and aromatic without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:dry-toasting-spices",
+    "name": "Dry-toasting whole spices",
+    "description": "Heating whole spices in a dry pan over medium heat while swirling until aromatic and lightly golden without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:egg-washing-and-venting-pastry",
+    "name": "Egg-washing and venting pastry",
+    "description": "Brushing a thin, even glaze of beaten egg over pastry for glossy browning and slashing clean steam vents through the top crust.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:emulsifying-egg-yolk-dressing",
+    "name": "Emulsifying an egg-yolk dressing",
+    "description": "Slowly drizzling oil into a blended egg-yolk and mustard base under continuous agitation so the fat disperses into a stable, thick, glossy emulsion without breaking.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:emulsifying-pasta-sauce",
+    "name": "Emulsifying pasta sauce with pasta water",
+    "description": "Tossing nearly cooked pasta with reduced sauce and starchy cooking water over heat so fat, water, and starch bind into a glossy coating.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:emulsifying-vinaigrette",
+    "name": "Emulsifying a vinaigrette",
+    "description": "Whisking oil slowly into an acid-and-mustard base until the mixture forms a glossy, thickened, cohesive dressing that stays suspended without immediately separating.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:filling-a-waffle-iron",
+    "name": "Filling a waffle-iron",
+    "description": "Dropping a spoonful of batter near the centre of each compartment and closing the lid so it spreads to the edges on its own; mastery is an iron filled right to the pattern with nothing forced out at the hinge.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:finishing-pizza-on-stone",
+    "name": "Finishing pizza directly on a stone or rack",
+    "description": "Sliding a par-baked pizza off its pan onto a hot baking stone or oven rack to deeply brown and crisp the underside.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:flash-searing-fish",
+    "name": "Flash-searing fish",
+    "description": "Pressing a chilled block of fish onto an extremely hot oiled pan for seconds per side to build a thin browned crust while keeping the interior raw.",
     "media_ref": null
   },
   {
     "id": "commons:fold",
     "name": "Folding and alternate mixing",
     "description": "Flour builds gluten the moment it is worked wet, and gluten makes tender batters tough. Folding — and adding flour and liquid alternately, a little at a time — combines everything with the least possible working, so the crumb stays tender.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:folding-in-beaten-whites",
+    "name": "Folding in beaten whites",
+    "description": "Cutting a spoon down through beaten whites and lifting the batter over them in slow strokes, turning the bowl between each; mastery is no white streaks left and nearly as much air still in the batter as when you started.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:forming-rice-steampipes",
+    "name": "Forming rice steampipes",
+    "description": "Allowing simmering rice to cook undisturbed after initial mixing so vertical steam-venting channels form naturally through the grain bed.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:forming-socarrat",
+    "name": "Forming socarrat",
+    "description": "Briefly raising the heat once paella liquid has nearly evaporated to caramelize the bottom layer of rice into a crisp, nutty crust without scorching it.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:frying-garlic-in-oil",
+    "name": "Frying garlic in oil",
+    "description": "Gently frying minced garlic in moderately hot oil until fragrant and the oil turns golden, stopping the heat before the garlic browns dark and turns bitter.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:gentle-folding",
+    "name": "Gentle folding",
+    "description": "Lifting and turning a chunky or delicate mixture with a spatula or spoon to distribute add-ins evenly without crushing the base.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:gentle-hand-mixing-meat",
+    "name": "Gentle hand-mixing of ground meat",
+    "description": "Distributing seasonings and binders evenly through ground meat with loose fingers while stopping as soon as cohesive so the meat stays tender.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:greasing-a-waffle-iron",
+    "name": "Greasing a waffle-iron",
+    "description": "Working fat over both hot faces and into the corners of the pattern before every filling; mastery is a waffle that lifts away whole, and the patience to grease a new iron far more heavily than seems necessary until it seasons.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:greasing-and-flouring-pan",
+    "name": "Greasing and flouring a baking pan",
+    "description": "Coating a pan completely with fat and a thin, even dusting of flour with excess tapped out so baked goods release cleanly without sticking.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:griddling-tortillas",
+    "name": "Griddling tortillas",
+    "description": "Cooking pressed tortillas on a hot, lightly oiled skillet or comal until brown spots develop on the first side and internal steam puffs the second side.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:grilling-in-fish-basket",
+    "name": "Grilling in a non-stick fish grill",
+    "description": "Cooking delicate fish cakes on a non-stick fish grate or basket over live coals, turning carefully once the exterior sets to prevent sticking or breaking.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:grilling-steak-high-heat",
+    "name": "High-heat steak grilling",
+    "description": "Searing a steak over an extremely hot grill with minimal flipping to build a deeply browned crust while cooking the interior evenly.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:grinding-spices",
+    "name": "Grinding toasted spices",
+    "description": "Pulverizing whole toasted spices in a mortar and pestle or spice grinder into a fine, uniform powder.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:hand-mincing-fish",
+    "name": "Hand-mincing fish",
+    "description": "Chopping cold, skinless fish fillet with a sharp knife into fine, uniform bits that bind naturally without turning into a mushy paste.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:hand-stretching-pizza-dough",
+    "name": "Hand-stretching pizza dough",
+    "description": "Pressing and patting relaxed dough balls into even rounds without tearing the center or compressing the outer rim.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:heating-a-waffle-iron",
+    "name": "Heating a waffle-iron",
+    "description": "Bringing a waffle-iron up to heat on the range one face at a time — heated on one side, turned, heated on the other — before any batter goes near it; mastery is an iron hot enough through both halves that the first waffle comes out like the fourth.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:juicing-vegetables",
+    "name": "Juicing vegetables",
+    "description": "Extracting juice from raw vegetables using a juicer at appropriate speeds and reprocessing the pulp to maximize yield and flavor without jamming the machine.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:kneading-dough-lightly",
+    "name": "Kneading lightly",
+    "description": "A few gentle folds and presses to bring a soft chemically-leavened dough together without developing it; mastery is stopping while the dough is still tender and slightly rough rather than smooth and elastic.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:kneading-dumpling-filling",
+    "name": "Kneading dumpling filling",
+    "description": "Working seasoned ground meat vigorously by hand or mixer until proteins bind into a cohesive, slightly sticky paste that stays juicy and springy when cooked.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:kneading-masa",
+    "name": "Kneading masa dough",
+    "description": "Working hydrated cornmeal dough by hand until completely smooth, cohesive, and pliable like playdough without sticking to the bowl or hands.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:kneading-yeast-dough",
+    "name": "Kneading yeast dough",
+    "description": "Working a yeast dough with the heel of the hand, folding and turning it, until it turns from ragged to smooth and elastic; mastery is knowing by feel when the dough has stopped tearing and springs back against your palm.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:ladling-risotto-stock",
+    "name": "Gradually adding stock to risotto",
+    "description": "Adding warm stock in timed increments while agitating the pan so starch releases into a creamy emulsion and each addition absorbs before the next goes in.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:layering-a-baked-dish",
+    "name": "Layering a baked dish",
+    "description": "Distributing sauce, cheese, and structural slices evenly across stacked tiers so each portion holds together and heats uniformly.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:lining-and-topping-a-pie",
+    "name": "Lining and topping a double-crust pie",
+    "description": "Fitting pastry cleanly into a dish or ramekin without air pockets, filling evenly, and sealing a top crust snugly around the rim.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:macerating-fruit",
+    "name": "Macerating fruit in liquid",
+    "description": "Steeping cut fruit in wine or sweetened liquid long enough to extract fresh fruit flavor and aroma without letting delicate fruit break down.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:macerating-onions",
+    "name": "Macerating sliced onions in vinegar",
+    "description": "Soaking thinly sliced raw onions in acid to mellow their harsh raw bite, lightly soften their crunch, and brighten their color.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:making-a-brown-roux",
+    "name": "Making a brown roux",
+    "description": "Whisking flour smoothly into hot fat over moderate heat and stirring steadily until the paste turns evenly toasted, nutty, and light-to-medium brown without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:making-a-panade",
+    "name": "Making a panade",
+    "description": "Soaking bread in dairy and mashing it into a completely moist, lump-free paste that locks moisture into ground meat mixtures.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:making-a-picada",
+    "name": "Making a Catalan picada",
+    "description": "Grinding nuts, garlic, herbs, saffron, and oil into a cohesive paste used to thicken and flavor a Catalan stew during the final stage of cooking.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:making-fresh-breadcrumbs",
+    "name": "Making fresh breadcrumbs",
+    "description": "Pulsing crustless bread in a food processor until broken into light, even, soft crumbs rather than a compacted dough.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:making-simple-syrup",
+    "name": "Making simple syrup",
+    "description": "Heating water and sugar together while stirring until every sugar crystal dissolves and the liquid turns completely clear.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:making-toffee-sauce",
+    "name": "Whisking a butter and brown sugar toffee sauce",
+    "description": "Melting butter over medium heat and whisking in cream and dark brown sugar continuously until the sugar dissolves and the sauce emulsifies into a smooth, gently bubbling caramel.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:mantecatura",
+    "name": "Mantecatura",
+    "description": "Vigorously swirling butter, grated cheese, and a splash of warm stock into risotto off the heat to form a glossy, cohesive emulsion.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:marinating-fish",
+    "name": "Marinating fish",
+    "description": "Coat fish evenly in a seasoned liquid mixture and rest it chilled for a controlled duration so flavor penetrates without over-curing or turning the flesh mushy.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:marinating-meat",
+    "name": "Marinating meat",
+    "description": "Coating meat evenly with seasoned acidic marinade and holding it for a controlled window so flavors penetrate without over-curing the surface.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:mashing",
+    "name": "Mashing",
+    "description": "Crushing and blending ingredients with a masher or short pulses until incorporated while retaining coarse texture.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:melting-chocolate-gently",
+    "name": "Melting chocolate gently",
+    "description": "Heating broken chocolate with fat or liquid over very low or indirect heat, stirring and removing from heat as needed so it melts smooth and glossy without scorching or seizing.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:mincing-fresh-herbs",
+    "name": "Mincing fresh herbs",
+    "description": "Finely chopping delicate fresh herb leaves with a sharp knife in clean slicing strokes without bruising or blackening them.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:mixing-meatball-farce",
+    "name": "Working a meatball mixture by hand",
+    "description": "Kneading and blending ground meats with soaked breadcrumbs, egg, and aromatics by hand until the proteins bind into a smooth, slightly tacky, well-aerated mass that holds its shape when fried.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:off-heat-poaching",
+    "name": "Off-heat poaching of poultry",
+    "description": "Bringing poultry just to a boil in liquid and removing the pot from heat to steep gently until cooked through, juicy, and tender.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:oil-poaching-vegetables",
+    "name": "Slow oil-poaching of vegetables",
+    "description": "Submerging sliced vegetables in olive oil over very low heat so they soften gently throughout without browning or crisping.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:oiling-grill-grates",
+    "name": "Oiling grill grates",
+    "description": "Wiping hot grates with a lightly oiled paper towel held in long tongs to create a clean, nonstick surface without causing flare-ups.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pan-frying",
+    "name": "Pan-frying",
+    "description": "Cooking food in a moderate layer of hot fat in a skillet over controlled medium heat until evenly browned and crisp without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pan-griddling-sandwiches",
+    "name": "Pan-griddling sandwiches",
+    "description": "Toasting buttered sandwiches in a preheated skillet over moderate heat so the bread crisps to an even golden brown just as the filling melts thoroughly.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pan-steaming-dumplings",
+    "name": "Pan-steaming dumplings",
+    "description": "Adding a measured splash of water to a hot pan of seared dumplings and covering immediately so the tops steam tender while the bottoms stay crisp.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pan-toasting-rolls",
+    "name": "Pan-toasting buttered rolls",
+    "description": "Toasting buttered roll surfaces in a skillet over controlled medium heat until evenly golden brown and crisp without scorching the rich crumb.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:passing-puree-through-sieve",
+    "name": "Passing a puree through a sieve",
+    "description": "Pressing a blended soup or sauce through a fine-mesh strainer with a ladle or spatula to remove fibrous skins and hulls for a silky texture.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:peeling-citrus-with-knife",
+    "name": "Peeling citrus with a knife",
+    "description": "Trimming away citrus peel and all bitter white pith cleanly with a serrated knife while keeping the fruit flesh intact.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:peeling-tongue",
+    "name": "Peeling tongue",
+    "description": "Removing the tough, pebbled outer membrane and skin from cooked tongue while still warm.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:plate-flipping-omelette",
+    "name": "Plate-flipping a thick omelette",
+    "description": "Covering a skillet with a wide flat plate, inverting the partially set omelette cleanly onto the plate in one swift motion, and sliding it back into the pan to finish cooking.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pleating-gyoza",
+    "name": "Pleating and sealing gyoza",
+    "description": "Moistening the rim of a round dumpling wrapper and folding small overlapping pleats along one edge to seal the filling tightly with a flat base and crescent curve.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:poaching-seafood-in-sauce",
+    "name": "Poaching seafood in curry or sauce",
+    "description": "Gently cooking shrimp or fish in a barely simmering sauce and removing from heat the moment the flesh turns opaque so it stays tender rather than rubbery.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pounding-cutlets-flat",
+    "name": "Pounding cutlets flat",
+    "description": "Gently flattening meat cutlets between parchment or plastic wrap using outward strokes until uniform in thickness without tearing the flesh.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pounding-spice-paste",
+    "name": "Pounding a spice paste in a mortar",
+    "description": "Using salt as an abrasive with a pestle to crush garlic and spices into a cohesive, aromatic paste.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:preheating-a-grill",
+    "name": "Preheating a grill",
+    "description": "Heating a covered grill on high long enough for the grates to store even radiant heat before adjusting to the cooking temperature.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:preheating-baking-stone",
+    "name": "Preheating a baking stone",
+    "description": "Heating a baking stone in a hot oven long enough for thermal mass to saturate so pizza crusts crisp immediately on contact.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pressing-crumb-crust",
+    "name": "Pressing a crumb crust",
+    "description": "Compacting buttered crumbs firmly and evenly across the bottom and sides of a pan so the crust holds together cleanly when sliced.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pressing-tortillas",
+    "name": "Pressing tortillas in a tortilla press",
+    "description": "Flattening portioned masa balls between plastic sheets in two centered stages to achieve thin, even rounds without crimping or sticking.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:processing-herb-paste",
+    "name": "Processing a fresh herb paste",
+    "description": "Blending fresh herbs, oil, and aromatics in a food processor just until smooth while avoiding excessive blade heat that darkens herbs or turns olive oil bitter.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:proofing-yeast-dough",
+    "name": "Proofing yeast dough",
+    "description": "Letting a covered dough rise and judging it by lift and feel rather than by the clock; mastery is catching it at full rise, before it slackens and falls back.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pulsing-batter-in-food-processor",
+    "name": "Pulsing batter in a food processor",
+    "description": "Using short, controlled bursts to combine butter, flour, and wet ingredients just until cohesive, avoiding continuous running that overworks gluten and toughens the crumb.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pureeing-in-a-blender",
+    "name": "Pureeing in a blender",
+    "description": "Blending solids and fats in a blender while stopping to scrape down the jar walls until the mixture reaches a completely uniform, lump-free texture.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pureeing-in-food-processor",
+    "name": "Puréeing in a food processor",
+    "description": "Processing liquid, aromatics, and spices in a food processor while scraping down the bowl until completely smooth and uniform.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:pureeing-with-immersion-blender",
+    "name": "Pureeing with an immersion blender",
+    "description": "Submerging the immersion blender head fully into the sauce before blending to create a silky, smooth puree without splattering.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:reducing-liquid",
+    "name": "Reducing liquid",
+    "description": "Simmering or boiling a liquid uncovered in a wide pan until enough water evaporates to reach a target reduced volume and concentrated flavor without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:reducing-sauce",
+    "name": "Reducing a sauce to concentrate flavor",
+    "description": "Simmering an uncovered sauce while stirring regularly to evaporate excess water until flavors intensify and the texture thickens without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:reducing-tomato-sauce",
+    "name": "Reducing tomato sauce",
+    "description": "Simmering tomatoes gently after an initial boil to evaporate excess moisture until flavor concentrates and the sauce holds a clean track when stirred.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:removing-melon-rind",
+    "name": "Removing melon rind and pith",
+    "description": "Steadying a whole melon and slicing away the outer skin and pale pith cleanly in curved strokes to leave an intact ball of sweet flesh.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:rendering-cured-pork",
+    "name": "Rendering cured pork",
+    "description": "Cooking cubed cured pork over controlled heat so fat melts out smoothly while the exterior crisps without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:rescuing-a-curdled-custard",
+    "name": "Rescuing a curdled custard",
+    "description": "Beating a custard that has broken with a rotary egg-beater until the specks of set egg break up and the body comes back together; mastery is catching it early enough to be worth doing and accepting that it returns smooth but never as thick.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:resting-cooked-fish",
+    "name": "Resting cooked fish",
+    "description": "Letting cooked fish sit briefly off the heat so carryover warmth gently finishes the center and juices settle without overcooking.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:resting-meat",
+    "name": "Resting cooked meat",
+    "description": "Holding hot cooked meat undisturbed for several minutes off the heat so internal juices redistribute before slicing.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:ricing-potatoes",
+    "name": "Ricing cooked potatoes",
+    "description": "Pressing hot cooked potatoes through a ricer with minimal handling to create a light, lump-free base without overworking starch.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:rinsing-rice",
+    "name": "Rinsing rice",
+    "description": "Swirling and draining raw rice in cool water until dust and excess surface starch are washed away so the grains cook cleanly without clumping.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:roasting-poultry-on-a-rack",
+    "name": "Roasting poultry on a rack",
+    "description": "Elevating skin-on poultry skin-side up on a wire rack at high heat so rendered fat drains away and circulating dry heat crisps the skin evenly.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:roasting-vegetables",
+    "name": "Roasting vegetables",
+    "description": "Coating cut vegetables evenly in oil and cooking them in a single layer at high dry heat so the exterior browns and caramelizes rather than steaming.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:rolling-dough-to-thickness",
+    "name": "Rolling dough to an even thickness",
+    "description": "Rolling from the centre outward with even pressure to a stated thickness; mastery is a sheet of one depth edge to edge, so every piece cut from it cooks at the same rate.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:rolling-gnocchi-ropes",
+    "name": "Rolling gnocchi dough into ropes",
+    "description": "Gently rolling cut dough segments outward with outstretched fingers on a lightly floured surface to form uniform, finger-thick ropes.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:rolling-meatballs",
+    "name": "Rolling uniform meatballs with wet hands",
+    "description": "Dividing meatball mixture into equal portions and rolling them between lightly moistened palms into smooth, compact spheres of uniform size so every meatball cooks evenly.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:rolling-meatballs-wet-hands",
+    "name": "Rolling meatballs with wet hands",
+    "description": "Portioning a sticky meat mixture evenly and lightly rolling each portion between dampened palms into smooth, loosely packed spheres.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:rolling-stuffed-cutlets",
+    "name": "Rolling and securing stuffed cutlets",
+    "description": "Spreading filling neatly within a small border, rolling pounded meat into a tight cylinder, and pinning the seam with toothpicks so the filling stays enclosed during searing.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:salting-and-draining-vegetables",
+    "name": "Salting and draining watery vegetables",
+    "description": "Tossing grated or sliced high-moisture vegetables with salt and resting them in a colander so excess water drains out before they are folded into a sauce or dip.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:scalding-milk",
+    "name": "Scalding milk",
+    "description": "Heating milk to just below the boil, until it steams and small bubbles ring the pan, then taking it off before it catches; mastery is a scalded pan with no browned film stuck to the bottom and no boil-over.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:separating-eggs",
+    "name": "Separating eggs",
+    "description": "Dividing egg yolks cleanly from egg whites without breaking the yolk or leaving any trace of yolk in the whites.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:shaping-gnocchi-on-board",
+    "name": "Shaping gnocchi on a grooved board",
+    "description": "Pressing and rolling cut dough pillows down a tilted gnocchi board so they pick up sauce-catching ridges and curl neatly into pillows.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:shaping-meatballs",
+    "name": "Shaping uniform meatballs",
+    "description": "Portioning ground meat mixture evenly and rolling with lightly dampened hands to form smooth, uniformly sized spheres without compacting them.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:shaping-parker-house-fold",
+    "name": "Shaping the Parker House fold",
+    "description": "Creasing a round of dough through the middle, buttering one half, and folding it over into the hinged Parker House shape; mastery is a fold that holds through the rise and parts only slightly in the oven.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:shaping-patties",
+    "name": "Shaping patties",
+    "description": "Forming a seasoned mixture into uniform, compact rounds of even thickness so they hold together and cook at the same rate.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:shocking-in-ice-water",
+    "name": "Shocking vegetables in ice water",
+    "description": "Transferring freshly blanched vegetables immediately into an ice-water bath to stop carryover cooking and preserve color and crispness.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:shredding-braised-meat",
+    "name": "Shredding braised meat",
+    "description": "Pulling fork-tender cooked meat apart along the grain into varied shreds and crusty chunks while keeping it juicy rather than mushy.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:sifting-dry-ingredients",
+    "name": "Mixing and sifting dry ingredients",
+    "description": "Combining flour with leavening, salt, and spices and passing them through a sieve together so the leavening is evenly dispersed; mastery looks like never biting a bitter pocket of baking powder in the finished crumb.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:simmering-stock",
+    "name": "Simmering stock",
+    "description": "Holding a stock at a very gentle bubbling simmer below boiling to extract flavor and gelatin while keeping the liquid clear.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:skimming-broth",
+    "name": "Skimming broth",
+    "description": "Sweeping a shallow spoon or ladle across the surface of simmering broth to remove foam and impurities while leaving the clear liquid behind.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:slicing-against-the-grain",
+    "name": "Slicing against the grain",
+    "description": "Cutting perpendicular to the muscle fibers with a sharp knife in smooth drawing strokes so each slice is tender and holds together cleanly.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:slicing-chicken-cutlets",
+    "name": "Slicing chicken breasts into cutlets",
+    "description": "Halving a boneless chicken breast horizontally with a sharp knife parallel to the board to create two evenly thick cutlets.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:soaking-and-squeezing-bread",
+    "name": "Soaking and squeezing bread",
+    "description": "Softening crustless bread in water and squeezing out excess moisture so it lightens ground meat mixtures without making them soggy.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:soaking-bulgur",
+    "name": "Soaking fine bulgur",
+    "description": "Covering oiled fine bulgur with boiling water and sealing tightly so the grains hydrate evenly into tender, distinct bits without stovetop cooking.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:soaking-dried-beans",
+    "name": "Soaking dried beans",
+    "description": "Submerging dried beans in ample water for several hours and draining away the soaking liquid so they hydrate evenly and cook tender without splitting.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:soaking-dried-fruit",
+    "name": "Soaking dried fruit in hot liquid",
+    "description": "Submerging chopped dried fruit in boiling liquid until plumped and soft enough to blend cleanly into a batter without leaving tough, dry chunks.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:squeezing-greens-dry",
+    "name": "Squeezing cooked greens dry",
+    "description": "Pressing and wringing cooled cooked greens until virtually all trapped cooking water is expelled so they do not water down sauces or aromatics.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:steaming-shellfish",
+    "name": "Steaming shellfish",
+    "description": "Cooking bivalves in a tightly covered vessel until vapor forces the shells wide open.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:straining-berry-puree",
+    "name": "Ricing and straining fruit puree",
+    "description": "Pressing fresh berries through a ricer and fine-mesh sieve to extract maximum juice and pulp while leaving all seeds behind.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:straining-broth",
+    "name": "Straining broth",
+    "description": "Pouring finished broth gently through a fine-mesh sieve into a clean pot to separate bones and solids for a clear soup.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:straining-custard",
+    "name": "Straining a custard",
+    "description": "Pouring the finished custard through a fine sieve into a cold bowl the instant it is done; mastery is a strained custard with no threads of egg left in it and no further cooking going on in the hot pan.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:straining-infused-liquid",
+    "name": "Straining infused liquid",
+    "description": "Separating steeped fruit solids cleanly through a strainer without forcing mushy pulp through, leaving a clear finished drink.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:sweating-aromatics",
+    "name": "Sweating aromatics",
+    "description": "Gently cooking aromatics in fat over moderate heat until softened and translucent or opaque without browning.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:sweating-charred-chiles",
+    "name": "Sweating charred chiles",
+    "description": "Trapping hot charred chiles in a covered bowl or bag so residual steam loosens the blistered skin from the flesh for easy peeling.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:temper-eggs",
+    "name": "Tempering eggs",
+    "description": "Eggs scramble when they hit heat all at once. Tempering raises their temperature gradually: stir a little warm liquid into the beaten eggs first, and the warmed, loosened mixture can then take a hot pan without seizing into curds.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:tempering-eggs",
+    "name": "Tempering eggs with hot liquid",
+    "description": "Bringing beaten eggs up to the heat of a hot liquid by adding the liquid gradually while stirring without pause; mastery is a mixture that warms through with no specks or threads of set egg anywhere in it.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:tempering-meat",
+    "name": "Tempering meat before cooking",
+    "description": "Letting refrigerated meat sit at room temperature before high-heat cooking so the exterior sears without leaving the center cold.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:tempering-spices-in-oil",
+    "name": "Tempering whole spices in oil",
+    "description": "Heating whole spices in hot oil just until they sizzle, pop, and bloom with aroma without scorching.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:testing-fat-temperature",
+    "name": "Testing and holding fat temperature",
+    "description": "Judging frying fat by how quickly a test piece browns and by how the food behaves the moment it enters, then holding that heat across successive batches; mastery is a last batch indistinguishable from the first.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:testing-steak-doneness-by-touch",
+    "name": "Testing steak doneness by touch",
+    "description": "Pressing the center of a grilling steak with tongs or a finger to judge internal doneness from its firmness and springiness without cutting it open.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:testing-the-spoon-coating",
+    "name": "Testing the coating on the spoon",
+    "description": "Lifting the spoon clear and reading the film left on its back, drawing a finger through to see whether the line holds; mastery is calling the moment off that line rather than off the clock, and taking the pan away while the custard is still moving.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:thickening-with-cornstarch",
+    "name": "Thickening a glaze with cornstarch",
+    "description": "Dissolving cornstarch fully in cool liquid and stirring steadily over gentle heat until the mixture turns glossy, thick, and translucent without clumping or thinning.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:thin-uniform-slicing",
+    "name": "Thin uniform slicing",
+    "description": "Slicing firm vegetables with a mandoline or sharp knife into consistent 1/8-inch rounds so layers cook evenly and stack neatly.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:toasting-paella-rice",
+    "name": "Toasting paella rice",
+    "description": "Spreading short-grain paella rice evenly over the cooked sofrito and gently frying it in oil until the oil rises and the edges of the grains turn translucent.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:toasting-risotto-rice",
+    "name": "Toasting risotto rice",
+    "description": "Coating dry short-grain rice in fat over medium heat and stirring until the outer edges turn translucent while the center remains opaque, preparing the grains to absorb liquid gradually without turning mushy.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:transferring-pressed-tortillas",
+    "name": "Peeling and transferring pressed tortillas",
+    "description": "Peeling plastic sheets cleanly off a fragile raw tortilla and laying it flat onto a hot cooking surface in one smooth, uncreased motion.",
+    "media_ref": null
+  },
+  {
+    "id": "commons:trimming-artichokes",
+    "name": "Trimming artichokes",
+    "description": "Slicing off thorny top leaves and evening the stem to create a stable, tidy vegetable for cooking.",
     "media_ref": null
   }
 ]

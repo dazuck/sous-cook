@@ -753,6 +753,7 @@ export const kitchenPacks = pgTable(
     packId: text("pack_id").notNull(),
     packJson: jsonb("pack_json").$type<Pack>().notNull(),
     sizeBytes: integer("size_bytes").notNull(),
+    sharedWithAll: boolean("shared_with_all").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -766,6 +767,9 @@ export const kitchenPacks = pgTable(
       "kitchen_packs_size_limit",
       sql`${t.sizeBytes} > 0 and ${t.sizeBytes} <= 2097152`,
     ),
+    index("kitchen_packs_shared_with_all_idx")
+      .on(t.sharedWithAll)
+      .where(sql`${t.sharedWithAll} = true`),
   ],
 ).enableRLS();
 

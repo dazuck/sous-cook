@@ -741,4 +741,55 @@ describe("circle home dishes, showing rule, privacy, before-join, and leaving", 
       (await getPackCircleSharesForOwner(kitchenA.id, "maple-share", db)).kitchens,
     ).toEqual([]);
   });
+
+  it("lets circle friends open and queue a dish cooked from a sharedWithAll pack", async () => {
+    const sharedPack = await addKitchenPack(
+      {
+        kitchenSlug: "home",
+        rawBytes: JSON.stringify(validPackJson("house-cookbook")),
+        packsDir: PACKS_DIR,
+        sharedWithAll: true,
+      },
+      db,
+    );
+
+    const [qPack] = await db
+      .insert(kitchenQueue)
+      .values({
+        kitchenId: kitchenA.id,
+        status: "completed",
+        completedAt: new Date(Date.now() + 2_000),
+        sourceKitchenPackId: sharedPack.id,
+        recipeData: {
+          name: "Herb White Beans",
+          ingredients: [{ item: "beans", amount: "400", unit: "g" }],
+          steps: ["Simmer beans."],
+          serves: 4,
+          source: "pack:house-cookbook/herb-beans",
+        },
+      })
+      .returning();
+    await logCook(kitchenA.id, qPack!.id);
+    await rateCook(kitchenA.id, {
+      queueId: qPack!.id,
+      rating: 5,
+      notes: "From shared-all pack",
+    });
+
+    const [logRow] = await db
+      .select()
+      .from(kitchenCookLog)
+      .where(eq(kitchenCookLog.queueId, qPack!.id));
+
+    const dishes = await getCircleDishesForKitchen(kitchenB.id, db);
+    expect(dishes).toHaveLength(1);
+    expect(dishes[0]).toMatchObject({
+      packBlocked: false,
+      canOpenRecipe: true,
+    });
+
+    const opened = await resolveAccessibleCircleDish(kitchenB.id, logRow!.id, db);
+    expect(opened.sourceKitchenPackId).toBe(sharedPack.id);
+    expect(opened.recipe.name).toBe("Herb White Beans");
+  });
 });

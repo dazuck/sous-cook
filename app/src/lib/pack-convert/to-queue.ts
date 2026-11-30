@@ -26,7 +26,14 @@
  */
 
 import type { Ingredient, Recipe } from "@sous/pack";
-import { readScaledCanonical, scaledHints } from "@sous/pack/quantity";
+import {
+  formatUnitValue,
+  parseAmount,
+  readScaledCanonical,
+  scaledHints,
+  unitFromAlias,
+  type UnitId,
+} from "@sous/pack/quantity";
 import type { ChatRecipeIngredient, KitchenQueueRecipeData } from "../../../drizzle/schema";
 import { ingredientLine, type IngredientLine } from "../kitchen/ingredient-display";
 import { legacyToPackRecipe, type ServesEstimateInput } from "./convert";
@@ -69,13 +76,20 @@ export function parsePackSource(
     : { packId: match[2]!, recipeId: match[3]! };
 }
 
-/** A hint's number as the stored line writes it: plain decimals, no float noise. */
-function amountText(amount: number): string {
-  return String(Number(amount.toFixed(6)));
+/** A hint's number as the stored line writes it: plain decimals when they round-trip, else unit-formatted fraction text (e.g. ⅓, ⅔). */
+function amountText(amount: number, unit?: UnitId): string {
+  const plain = String(Number(amount.toFixed(6)));
+  if (unit !== undefined && parseAmount(plain, unit).kind !== "measured") {
+    return formatUnitValue(amount, unit);
+  }
+  return plain;
 }
 
-function spanText(low: number, high?: number): string {
-  return high === undefined ? amountText(low) : `${amountText(low)}–${amountText(high)}`;
+function spanText(low: number, high?: number, unit?: UnitId): string {
+  const lowText = amountText(low, unit);
+  if (high === undefined) return lowText;
+  const highText = amountText(high, unit);
+  return lowText === highText ? lowText : `${lowText}–${highText}`;
 }
 
 /** One pack line as the stored shape: its name, and the amount the cook sees, in words. */
@@ -92,9 +106,9 @@ function lineOf(ingredient: Ingredient, dropped: string[]): ChatRecipeIngredient
     }
     const other = first.system === "imperial" ? ingredient.display_equivalents?.metric : undefined;
     if (other !== undefined) {
-      dropped.push(`${label}: its metric hint (${spanText(other.amount, other.amount_max)} ${other.unit})`);
+      dropped.push(`${label}: its metric hint (${spanText(other.amount, other.amount_max, unitFromAlias(other.unit)?.id)} ${other.unit})`);
     }
-    return { item: ingredient.name, amount: spanText(first.amount, first.amount_max), unit: first.unit };
+    return { item: ingredient.name, amount: spanText(first.amount, first.amount_max, first.unit), unit: first.unit };
   }
   if (canonical.count !== undefined) {
     const amount = spanText(canonical.count.min, canonical.count.max);

@@ -12,6 +12,7 @@ import * as dbModule from "@/lib/db";
 import { db, kitchenPackShares, kitchenPacks } from "@/lib/db";
 import { seedKitchen, type KitchenRow } from "@/lib/__tests__/kitchens";
 import { stubSignInEnv } from "@/lib/__tests__/test-auth";
+import { parseCommand } from "../../../scripts/kitchens";
 import {
   KitchenPackError,
   MAX_KITCHEN_PACKS_PER_KITCHEN,
@@ -23,6 +24,7 @@ import {
   readVisibleKitchenPacks,
   removeKitchenPack,
   removeOwnedKitchenPack,
+  setKitchenPackSharedWithAll,
   shareKitchenPack,
   unshareKitchenPack,
   upsertKitchenPackByKitchenId,
@@ -485,6 +487,184 @@ describe("kitchen packs management", () => {
     expect(await removeOwnedKitchenPack(kitchenA.id, "weeknight-pot", db)).toEqual({
       removed: true,
       packId: "weeknight-pot",
+    });
+  });
+
+  it("supports instance-wide sharedWithAll packs, replace in place, toggling via setKitchenPackSharedWithAll, and single-kitchen hiding", async () => {
+    const first = await addKitchenPack(
+      {
+        kitchenSlug: "home",
+        rawBytes: JSON.stringify(validPackJson("house-favs", { title: "House Favs v1" })),
+        sharedWithAll: true,
+      },
+      db,
+    );
+    expect(first.sharedWithAll).toBe(true);
+    expect(first.replaced).toBe(false);
+
+    // Owner sees it as owned; other kitchens see it with fromKitchenName: null
+    const visibleHome = await readVisibleKitchenPacks(first.kitchenId, db);
+    expect(visibleHome).toHaveLength(1);
+    expect(visibleHome[0]).toMatchObject({ isOwned: true, fromKitchenName: null });
+
+    const visibleA = await readVisibleKitchenPacks(kitchenA.id, db);
+    expect(visibleA).toHaveLength(1);
+    expect(visibleA[0]).toMatchObject({
+      packId: "house-favs",
+      isOwned: false,
+      fromKitchenName: null,
+    });
+
+    const visibleB = await readVisibleKitchenPacks(kitchenB.id, db);
+    expect(visibleB).toHaveLength(1);
+    expect(visibleB[0]).toMatchObject({
+      packId: "house-favs",
+      isOwned: false,
+      fromKitchenName: null,
+    });
+
+    // Single-kitchen mode hides sharedWithAll packs from other kitchens
+    expect(
+      await readVisibleKitchenPacks(kitchenA.id, db, { SOUS_SIGN_IN: "off" }),
+    ).toEqual([]);
+    await expectPackError(
+      setKitchenPackSharedWithAll(
+        { pack: "house-favs", kitchenSlug: "home", sharedWithAll: false },
+        db,
+        { SOUS_SIGN_IN: "off" },
+      ),
+      /single-kitchen mode/,
+    );
+    await expectPackError(
+      addKitchenPack(
+        {
+          kitchenSlug: "home",
+          rawBytes: JSON.stringify(validPackJson("single-shared")),
+          sharedWithAll: true,
+        },
+        db,
+        { SOUS_SIGN_IN: "off" },
+      ),
+      /single-kitchen mode/,
+    );
+
+    // Deduplication: if also explicitly shared with kitchenA, it only appears once
+    await shareKitchenPack(
+      { pack: "house-favs", kitchenSlug: "home", withKitchenSlug: "kitchen-a" },
+      db,
+    );
+    const visibleAAfterExplicit = await readVisibleKitchenPacks(kitchenA.id, db);
+    expect(visibleAAfterExplicit).toHaveLength(1);
+    expect(visibleAAfterExplicit[0]).toMatchObject({
+      id: first.id,
+      isOwned: false,
+      fromKitchenName: "Home",
+    });
+
+    // Replace in place preserves UUID and existing sharedWithAll when omitted
+    const replaced = await addKitchenPack(
+      {
+        kitchenSlug: "home",
+        rawBytes: JSON.stringify(validPackJson("house-favs", { title: "House Favs v2" })),
+        replace: true,
+      },
+      db,
+    );
+    expect(replaced.id).toBe(first.id);
+    expect(replaced.replaced).toBe(true);
+    expect(replaced.sharedWithAll).toBe(true);
+    expect(replaced.title).toBe("House Favs v2");
+
+    const listed = await listKitchenPacks({ kitchenSlug: "home" }, db);
+    expect(listed[0]).toMatchObject({
+      packId: "house-favs",
+      title: "House Favs v2",
+      sharedWithAll: true,
+    });
+
+    // Replace works even when kitchen is at the 20-pack limit
+    for (let i = 1; i < MAX_KITCHEN_PACKS_PER_KITCHEN; i++) {
+      await addKitchenPack(
+        {
+          kitchenSlug: "home",
+          rawBytes: JSON.stringify(validPackJson(`home-extra-${i}`)),
+        },
+        db,
+      );
+    }
+    const replacedAtLimit = await addKitchenPack(
+      {
+        kitchenSlug: "home",
+        rawBytes: JSON.stringify(validPackJson("house-favs", { title: "House Favs v3" })),
+        replace: true,
+      },
+      db,
+    );
+    expect(replacedAtLimit.title).toBe("House Favs v3");
+
+    // Toggle sharedWithAll off -> hidden from kitchenB immediately; idempotent second call
+    const off1 = await setKitchenPackSharedWithAll(
+      { pack: "house-favs", kitchenSlug: "home", sharedWithAll: false },
+      db,
+    );
+    expect(off1).toMatchObject({ sharedWithAll: false, changed: true });
+    expect(await readVisibleKitchenPacks(kitchenB.id, db)).toEqual([]);
+
+    const off2 = await setKitchenPackSharedWithAll(
+      { pack: "house-favs", kitchenSlug: "home", sharedWithAll: false },
+      db,
+    );
+    expect(off2).toMatchObject({ sharedWithAll: false, changed: false });
+
+    const onAgain = await setKitchenPackSharedWithAll(
+      { pack: "house-favs", kitchenSlug: "home", sharedWithAll: true },
+      db,
+    );
+    expect(onAgain).toMatchObject({ sharedWithAll: true, changed: true });
+    expect(await readVisibleKitchenPacks(kitchenB.id, db)).toHaveLength(1);
+  });
+
+  it("parses pack CLI flags --shared-all, --replace, share-all, and unshare-all", () => {
+    expect(
+      parseCommand([
+        "pack",
+        "add",
+        "--kitchen",
+        "home",
+        "--file",
+        "/tmp/pack.json",
+        "--shared-all",
+        "--replace",
+      ]),
+    ).toEqual({
+      kind: "pack-add",
+      input: {
+        kitchenSlug: "home",
+        filePath: "/tmp/pack.json",
+        sharedWithAll: true,
+        replace: true,
+      },
+    });
+
+    expect(
+      parseCommand([
+        "pack",
+        "share-all",
+        "--pack",
+        "house-favs",
+        "--kitchen",
+        "home",
+      ]),
+    ).toEqual({
+      kind: "pack-share-all",
+      input: { pack: "house-favs", kitchenSlug: "home" },
+    });
+
+    expect(
+      parseCommand(["pack", "unshare-all", "--pack", "house-favs"]),
+    ).toEqual({
+      kind: "pack-unshare-all",
+      input: { pack: "house-favs", kitchenSlug: undefined },
     });
   });
 });

@@ -1,0 +1,2 @@
+ALTER TABLE "kitchen_packs" ADD COLUMN "shared_with_all" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE INDEX "kitchen_packs_shared_with_all_idx" ON "kitchen_packs" USING btree ("shared_with_all") WHERE "kitchen_packs"."shared_with_all" = true;
