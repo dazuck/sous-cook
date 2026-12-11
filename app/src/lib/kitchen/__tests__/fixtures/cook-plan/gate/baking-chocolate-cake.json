@@ -1,14 +1,14 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "9d15852f3adab2cc",
-  "ms": 2742,
+  "ms": 3074,
   "error": null,
   "raw": {
     "tasks": [
       {
-        "id": "preheat-and-prep-pans",
+        "id": "preheat-oven",
         "kind": "cook",
         "text": "Preheat the oven to 350F and grease two cake pans.",
         "label": "preheat oven",
@@ -25,7 +25,7 @@
         "branch": "Cook"
       },
       {
-        "id": "mix-dry-ingredients",
+        "id": "whisk-dry-ingredients",
         "kind": "mise",
         "text": "In a large bowl, whisk together the dry ingredients.",
         "label": "whisk dry ingredients",
@@ -78,19 +78,19 @@
         "sourceStep": 3,
         "implied": false,
         "needs": [
-          "mix-dry-ingredients",
+          "whisk-dry-ingredients",
           "mix-wet-ingredients"
         ],
         "minutes": {
           "est": 2,
           "handsOff": false
         },
-        "cue": null,
+        "cue": "until just combined",
         "lead": null,
         "branch": "Cook"
       },
       {
-        "id": "add-coffee",
+        "id": "stir-in-coffee",
         "kind": "cook",
         "text": "Stir in the hot coffee until the batter is smooth and pourable.",
         "label": "stir in coffee",
@@ -103,7 +103,7 @@
           "combine-wet-and-dry"
         ],
         "minutes": {
-          "est": 1,
+          "est": 2,
           "handsOff": false
         },
         "cue": "until the batter is smooth and pourable",
@@ -119,8 +119,8 @@
         "sourceStep": 5,
         "implied": false,
         "needs": [
-          "preheat-and-prep-pans",
-          "add-coffee"
+          "preheat-oven",
+          "stir-in-coffee"
         ],
         "minutes": {
           "est": 30,
@@ -134,7 +134,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2647,
+    "inputTokens": 2867,
     "outputTokens": 515
   }
 }

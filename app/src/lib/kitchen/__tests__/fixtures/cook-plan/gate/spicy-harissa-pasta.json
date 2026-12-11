@@ -1,16 +1,16 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "09d4a1c5cdff1b8a",
-  "ms": 3536,
+  "ms": 3959,
   "error": null,
   "raw": {
     "tasks": [
       {
         "id": "slice-garlic",
         "kind": "mise",
-        "text": "Thinly slice the garlic.",
+        "text": "Thinly slice the 4 cloves garlic.",
         "label": "slice garlic",
         "ingredientIdx": [
           3
@@ -24,12 +24,12 @@
         },
         "cue": null,
         "lead": null,
-        "branch": "Cook"
+        "branch": "Sauce"
       },
       {
         "id": "grate-parmesan",
         "kind": "mise",
-        "text": "Grate the Parmesan.",
+        "text": "Grate 1/2 cup Parmesan.",
         "label": "grate parmesan",
         "ingredientIdx": [
           6
@@ -43,12 +43,12 @@
         },
         "cue": null,
         "lead": null,
-        "branch": "Cook"
+        "branch": "Pasta"
       },
       {
         "id": "chop-basil",
         "kind": "mise",
-        "text": "Chop the basil.",
+        "text": "Chop 2 tbsp basil.",
         "label": "chop basil",
         "ingredientIdx": [
           8
@@ -57,18 +57,18 @@
         "implied": true,
         "needs": [],
         "minutes": {
-          "est": 1,
+          "est": 2,
           "handsOff": false
         },
         "cue": null,
         "lead": null,
-        "branch": "Cook"
+        "branch": "Pasta"
       },
       {
-        "id": "boil-rigatoni",
+        "id": "boil-water-cook-pasta",
         "kind": "cook",
         "text": "Bring a large pot of salted water to a boil and cook the rigatoni until al dente.",
-        "label": "boil rigatoni",
+        "label": "boil and cook rigatoni",
         "ingredientIdx": [
           0,
           7
@@ -82,13 +82,13 @@
         },
         "cue": "until al dente",
         "lead": null,
-        "branch": "Cook"
+        "branch": "Pasta"
       },
       {
-        "id": "warm-harissa-oil",
+        "id": "warm-oil-tomato-paste",
         "kind": "cook",
         "text": "Warm the harissa oil in a skillet and stir in the tomato paste.",
-        "label": "warm harissa oil",
+        "label": "warm oil and tomato paste",
         "ingredientIdx": [
           1,
           2
@@ -102,10 +102,10 @@
         },
         "cue": null,
         "lead": null,
-        "branch": "Cook"
+        "branch": "Sauce"
       },
       {
-        "id": "cook-garlic-and-flakes",
+        "id": "cook-garlic-flakes",
         "kind": "cook",
         "text": "Add the sliced garlic and red pepper flakes and cook until fragrant.",
         "label": "cook garlic and flakes",
@@ -117,7 +117,7 @@
         "implied": false,
         "needs": [
           "slice-garlic",
-          "warm-harissa-oil"
+          "warm-oil-tomato-paste"
         ],
         "minutes": {
           "est": 2,
@@ -125,10 +125,10 @@
         },
         "cue": "until fragrant",
         "lead": null,
-        "branch": "Cook"
+        "branch": "Sauce"
       },
       {
-        "id": "add-cream-and-pasta",
+        "id": "combine-cream-pasta",
         "kind": "cook",
         "text": "Add the heavy cream and a splash of pasta water, then toss in the drained rigatoni.",
         "label": "add cream and pasta",
@@ -139,8 +139,8 @@
         "sourceStep": 3,
         "implied": false,
         "needs": [
-          "boil-rigatoni",
-          "cook-garlic-and-flakes"
+          "boil-water-cook-pasta",
+          "cook-garlic-flakes"
         ],
         "minutes": {
           "est": 2,
@@ -148,10 +148,10 @@
         },
         "cue": null,
         "lead": null,
-        "branch": "Cook"
+        "branch": "Pasta"
       },
       {
-        "id": "stir-in-parmesan",
+        "id": "stir-parmesan",
         "kind": "cook",
         "text": "Remove from heat and stir in the Parmesan until melted.",
         "label": "stir in parmesan",
@@ -162,21 +162,21 @@
         "implied": false,
         "needs": [
           "grate-parmesan",
-          "add-cream-and-pasta"
+          "combine-cream-pasta"
         ],
         "minutes": {
-          "est": 1,
+          "est": 2,
           "handsOff": false
         },
         "cue": "until melted",
         "lead": null,
-        "branch": "Cook"
+        "branch": "Pasta"
       },
       {
-        "id": "season-and-serve",
+        "id": "finish-and-serve",
         "kind": "cook",
         "text": "Season with salt, garnish with torn basil, and serve.",
-        "label": "season and serve",
+        "label": "garnish and serve",
         "ingredientIdx": [
           8
         ],
@@ -184,7 +184,7 @@
         "implied": false,
         "needs": [
           "chop-basil",
-          "stir-in-parmesan"
+          "stir-parmesan"
         ],
         "minutes": {
           "est": 1,
@@ -192,13 +192,13 @@
         },
         "cue": null,
         "lead": null,
-        "branch": "Cook"
+        "branch": "Pasta"
       }
     ]
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2652,
-    "outputTokens": 747
+    "inputTokens": 2872,
+    "outputTokens": 757
   }
 }

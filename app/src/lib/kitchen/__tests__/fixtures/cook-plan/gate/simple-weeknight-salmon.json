@@ -1,16 +1,16 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "7126d0208e4dbbef",
-  "ms": 2877,
+  "ms": 3113,
   "error": null,
   "raw": {
     "tasks": [
       {
         "id": "mince-garlic",
         "kind": "mise",
-        "text": "Mince the garlic.",
+        "text": "Minced garlic.",
         "label": "mince garlic",
         "ingredientIdx": [
           2
@@ -29,7 +29,7 @@
       {
         "id": "chop-parsley",
         "kind": "mise",
-        "text": "Chop the parsley.",
+        "text": "Chopped parsley.",
         "label": "chop parsley",
         "ingredientIdx": [
           5
@@ -77,7 +77,7 @@
         "implied": false,
         "needs": [],
         "minutes": {
-          "est": 2,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
@@ -129,10 +129,10 @@
         "branch": "Cook"
       },
       {
-        "id": "garnish-and-serve",
+        "id": "finish-salmon",
         "kind": "cook",
         "text": "Squeeze the lemon over the fish and garnish with parsley before serving.",
-        "label": "garnish and serve",
+        "label": "finish and serve",
         "ingredientIdx": [
           3,
           5
@@ -155,7 +155,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2576,
-    "outputTokens": 542
+    "inputTokens": 2796,
+    "outputTokens": 536
   }
 }

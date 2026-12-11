@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { screensOf, prepScreenCount } from "./cook-view";
 import {
   COOK_PLAN_VERSION,
   hasStepsToPlan,
@@ -2352,5 +2353,67 @@ describe("hasStepsToPlan", () => {
     expect(hasStepsToPlan({ ingredients: [{ item: "salmon" }] })).toBe(false);
     expect(hasStepsToPlan({ steps: [] })).toBe(false);
     expect(hasStepsToPlan({})).toBe(false);
+  });
+});
+
+describe("no-cook chopped salad plan", () => {
+  it("accepts concurrent hands-off waits as cook and cleanly split assembly without duplicating prep or finishing work", () => {
+    const saladRecipe: RecipeForPlan = {
+      ingredients: [
+        { amount: "1", unit: "head", item: "romaine, chopped fine" },
+        { amount: "1", item: "large cucumber, diced" },
+        { amount: "1", unit: "cup", item: "roasted peppers, chopped" },
+        { amount: "2", unit: "cans", item: "white beans (15 oz each), drained" },
+        { amount: "4", unit: "oz", item: "feta, crumbled" },
+        { amount: "1", item: "lemon, juiced" },
+        { amount: "3", unit: "tbsp", item: "olive oil" },
+        { amount: "1", unit: "tsp", item: "dried oregano" },
+        { amount: "1/2", item: "small red onion, sliced thin" },
+        { amount: "to taste", item: "kosher salt" },
+      ],
+      steps: [
+        "Toss the diced cucumber with a pinch of salt in a colander and leave it to drain while you chop everything else, 10 min.",
+        "Slice the red onion thin and let it sit in half the lemon juice for 5 minutes.",
+        "Chop the romaine fine and place it in a large serving bowl.",
+        "Chop the roasted peppers and add them to the bowl.",
+        "Pat the cucumber dry and add it with the drained white beans.",
+        "Whisk the remaining lemon juice with the olive oil and oregano, then toss everything together.",
+        "Crumble the feta over the top and taste for salt.",
+      ],
+    };
+
+    const raw = {
+      tasks: [
+        { id: "dice-cucumber", kind: "mise", text: "Dice the cucumber.", label: "dice cucumber", ingredientIdx: [1], sourceStep: null, implied: true, needs: [], minutes: { est: 3, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "chop-romaine", kind: "mise", text: "Chop the romaine fine.", label: "chop romaine", ingredientIdx: [0], sourceStep: 2, implied: false, needs: [], minutes: { est: 3, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "chop-peppers", kind: "mise", text: "Chop the roasted peppers.", label: "chop peppers", ingredientIdx: [2], sourceStep: 3, implied: false, needs: [], minutes: { est: 2, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "drain-beans", kind: "mise", text: "Drain the white beans.", label: "drain beans", ingredientIdx: [3], sourceStep: null, implied: true, needs: [], minutes: { est: 1, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "make-dressing", kind: "mise", text: "Whisk the remaining lemon juice with the olive oil and oregano.", label: "make dressing", ingredientIdx: [5, 6, 7], sourceStep: 5, implied: false, needs: [], minutes: { est: 2, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "drain-cucumber", kind: "cook", text: "Toss the diced cucumber with a pinch of salt in a colander and leave it to drain, 10 min.", label: "drain cucumber", ingredientIdx: [1, 9], sourceStep: 0, implied: false, needs: ["dice-cucumber"], minutes: { est: 10, handsOff: true }, cue: null, lead: null, branch: "Salad" },
+        { id: "steep-onion", kind: "cook", text: "Slice the red onion thin and let it sit in half the lemon juice for 5 minutes.", label: "steep onion", ingredientIdx: [5, 8], sourceStep: 1, implied: false, needs: [], minutes: { est: 5, handsOff: true }, cue: null, lead: null, branch: "Salad" },
+        { id: "bowl-romaine", kind: "cook", text: "Place the chopped romaine in a large serving bowl.", label: "bowl romaine", ingredientIdx: [0], sourceStep: 2, implied: false, needs: ["chop-romaine"], minutes: { est: 1, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "add-peppers", kind: "cook", text: "Add the chopped roasted peppers to the bowl.", label: "add peppers", ingredientIdx: [2], sourceStep: 3, implied: false, needs: ["chop-peppers", "bowl-romaine"], minutes: { est: 1, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "add-cucumber-beans", kind: "cook", text: "Pat the cucumber dry and add it with the drained white beans.", label: "add cucumber and beans", ingredientIdx: [1, 3], sourceStep: 4, implied: false, needs: ["drain-cucumber", "drain-beans", "add-peppers"], minutes: { est: 2, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "toss-salad", kind: "cook", text: "Toss everything together with the dressing.", label: "toss salad", ingredientIdx: [5, 6, 7], sourceStep: 5, implied: false, needs: ["make-dressing", "steep-onion", "add-cucumber-beans"], minutes: { est: 2, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+        { id: "finish-salad", kind: "cook", text: "Crumble the feta over the top and taste for salt.", label: "finish salad", ingredientIdx: [4, 9], sourceStep: 6, implied: false, needs: ["toss-salad"], minutes: { est: 1, handsOff: false }, cue: null, lead: null, branch: "Salad" },
+      ],
+    };
+
+    const parsed = parseCookPlan(raw, saladRecipe);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const firstScreens = screensOf(parsed.plan, "first", new Set());
+    const firstPrepCount = prepScreenCount(parsed.plan, "first");
+    const cookScreensCount = firstScreens.length - firstPrepCount;
+    expect(firstPrepCount).toBeGreaterThanOrEqual(1);
+    expect(cookScreensCount).toBeGreaterThanOrEqual(5);
+    expect(firstPrepCount).toBeLessThan(cookScreensCount);
+
+    const goScreens = screensOf(parsed.plan, "go", new Set());
+    const goPrepCount = prepScreenCount(parsed.plan, "go");
+    expect(goPrepCount).toBeLessThanOrEqual(1);
+    expect(goPrepCount).toBeLessThan(firstPrepCount);
+    expect(goScreens.length).toBeGreaterThanOrEqual(6);
   });
 });

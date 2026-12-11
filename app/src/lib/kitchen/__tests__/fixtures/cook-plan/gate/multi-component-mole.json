@@ -1,9 +1,9 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "3b3e8f1bdc12ba5f",
-  "ms": 3927,
+  "ms": 4128,
   "error": null,
   "raw": {
     "tasks": [
@@ -29,10 +29,10 @@
         "branch": "Chicken"
       },
       {
-        "id": "reserve-chicken",
+        "id": "remove-chicken",
         "kind": "cook",
         "text": "Remove the chicken and reserve the poaching liquid.",
-        "label": "reserve chicken",
+        "label": "remove chicken",
         "ingredientIdx": [],
         "sourceStep": 1,
         "implied": false,
@@ -48,10 +48,10 @@
         "branch": "Chicken"
       },
       {
-        "id": "toast-soak-chiles",
+        "id": "toast-chiles",
         "kind": "cook",
         "text": "For the mole: toast the ancho, pasilla, and guajillo chiles in a dry skillet until fragrant, then soak in hot water.",
-        "label": "toast and soak chiles",
+        "label": "toast chiles",
         "ingredientIdx": [
           0,
           1,
@@ -81,10 +81,10 @@
         "sourceStep": 3,
         "implied": false,
         "needs": [
-          "toast-soak-chiles"
+          "toast-chiles"
         ],
         "minutes": {
-          "est": 5,
+          "est": 6,
           "handsOff": false
         },
         "cue": null,
@@ -148,8 +148,6 @@
         "sourceStep": 6,
         "implied": false,
         "needs": [
-          "toast-soak-chiles",
-          "toast-seeds-nuts",
           "fry-tortillas-raisins",
           "char-vegetables"
         ],
@@ -195,7 +193,7 @@
         "sourceStep": 8,
         "implied": false,
         "needs": [
-          "reserve-chicken",
+          "remove-chicken",
           "fry-mole-paste"
         ],
         "minutes": {
@@ -210,7 +208,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2937,
-    "outputTokens": 860
+    "inputTokens": 3157,
+    "outputTokens": 838
   }
 }

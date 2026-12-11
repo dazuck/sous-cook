@@ -1,16 +1,16 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "50ae0510eadc3e15",
-  "ms": 9518,
+  "ms": 9072,
   "error": null,
   "raw": {
     "tasks": [
       {
         "id": "soften-butter",
         "kind": "ahead",
-        "text": "Softened 1 cup (225 g) unsalted butter.",
+        "text": "1 cup (225 g) unsalted butter, softened",
         "label": "soften butter",
         "ingredientIdx": [
           0
@@ -29,8 +29,8 @@
       {
         "id": "room-temp-eggs",
         "kind": "ahead",
-        "text": "Bring 2 eggs to room temperature.",
-        "label": "room temp eggs",
+        "text": "2 eggs, at room temperature",
+        "label": "warm eggs",
         "ingredientIdx": [
           3
         ],
@@ -59,18 +59,18 @@
         "implied": false,
         "needs": [],
         "minutes": {
-          "est": 2,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
-        "lead": "at least 2 hours before",
+        "lead": null,
         "branch": "Cookies"
       },
       {
-        "id": "cream-butter-sugars",
+        "id": "cream-butter-sugar",
         "kind": "ahead",
         "text": "Beat the butter with both sugars for 3 minutes, until pale and fluffy.",
-        "label": "cream butter and sugars",
+        "label": "cream butter and sugar",
         "ingredientIdx": [
           0,
           1,
@@ -82,11 +82,11 @@
           "soften-butter"
         ],
         "minutes": {
-          "est": 4,
+          "est": 3,
           "handsOff": false
         },
         "cue": "until pale and fluffy",
-        "lead": "at least 2 hours before",
+        "lead": null,
         "branch": "Cookies"
       },
       {
@@ -102,21 +102,21 @@
         "implied": false,
         "needs": [
           "room-temp-eggs",
-          "cream-butter-sugars"
+          "cream-butter-sugar"
         ],
         "minutes": {
           "est": 2,
           "handsOff": false
         },
         "cue": null,
-        "lead": "at least 2 hours before",
+        "lead": null,
         "branch": "Cookies"
       },
       {
-        "id": "mix-dough",
+        "id": "combine-dough",
         "kind": "ahead",
         "text": "Stir in the flour mixture, then the oats and raisins.",
-        "label": "stir in dry ingredients",
+        "label": "mix dough",
         "ingredientIdx": [
           8,
           9
@@ -128,37 +128,37 @@
           "add-eggs-vanilla"
         ],
         "minutes": {
-          "est": 2,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
-        "lead": "at least 2 hours before",
+        "lead": null,
         "branch": "Cookies"
       },
       {
         "id": "chill-dough",
         "kind": "ahead",
-        "text": "Chill for at least 2 hours: Cover the dough and chill it for at least 2 hours, or up to 3 days.",
+        "text": "Cover the dough and chill it for at least 2 hours, or up to 3 days.",
         "label": "chill dough",
         "ingredientIdx": [],
         "sourceStep": 4,
         "implied": false,
         "needs": [
-          "mix-dough"
+          "combine-dough"
         ],
         "minutes": {
           "est": 120,
           "handsOff": true
         },
         "cue": null,
-        "lead": "at least 2 hours before",
+        "lead": "at least 2 hours",
         "branch": "Cookies"
       },
       {
-        "id": "heat-oven-prep-sheets",
+        "id": "prep-oven-sheets",
         "kind": "cook",
         "text": "Heat the oven to 350F and line two baking sheets with parchment.",
-        "label": "heat oven and prep sheets",
+        "label": "preheat oven and line sheets",
         "ingredientIdx": [],
         "sourceStep": 5,
         "implied": false,
@@ -181,7 +181,7 @@
         "implied": false,
         "needs": [
           "chill-dough",
-          "heat-oven-prep-sheets"
+          "prep-oven-sheets"
         ],
         "minutes": {
           "est": 5,
@@ -222,7 +222,7 @@
           "bake-cookies"
         ],
         "minutes": {
-          "est": 7,
+          "est": 5,
           "handsOff": true
         },
         "cue": null,
@@ -233,7 +233,7 @@
   },
   "usage": {
     "calls": 2,
-    "inputTokens": 6605,
-    "outputTokens": 1955
+    "inputTokens": 7029,
+    "outputTokens": 1869
   }
 }

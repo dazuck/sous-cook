@@ -1,16 +1,16 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "fa3ae225bacf4f11",
-  "ms": 4381,
+  "ms": 5025,
   "error": null,
   "raw": {
     "tasks": [
       {
         "id": "mince-garlic",
         "kind": "mise",
-        "text": "Mince the garlic.",
+        "text": "Mince 4 cloves garlic.",
         "label": "mince garlic",
         "ingredientIdx": [
           7
@@ -19,7 +19,7 @@
         "implied": true,
         "needs": [],
         "minutes": {
-          "est": 2,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
@@ -29,7 +29,7 @@
       {
         "id": "grate-ginger",
         "kind": "mise",
-        "text": "Grate the ginger.",
+        "text": "Grate 1 inch ginger.",
         "label": "grate ginger",
         "ingredientIdx": [
           8
@@ -48,7 +48,7 @@
       {
         "id": "chop-onion",
         "kind": "mise",
-        "text": "Finely chop the onion.",
+        "text": "Finely chop 1 onion.",
         "label": "chop onion",
         "ingredientIdx": [
           9
@@ -67,7 +67,7 @@
       {
         "id": "chop-tomatoes",
         "kind": "mise",
-        "text": "Chop the tomatoes.",
+        "text": "Chop 2 tomatoes.",
         "label": "chop tomatoes",
         "ingredientIdx": [
           10
@@ -86,7 +86,7 @@
       {
         "id": "chop-cilantro",
         "kind": "mise",
-        "text": "Chop the cilantro.",
+        "text": "Chop 2 tbsp cilantro.",
         "label": "chop cilantro",
         "ingredientIdx": [
           13
@@ -103,7 +103,7 @@
         "branch": "Dal"
       },
       {
-        "id": "rinse-dal",
+        "id": "rinse-cook-dal",
         "kind": "mise",
         "text": "Rinse the toor dal.",
         "label": "rinse dal",
@@ -134,10 +134,10 @@
         "sourceStep": 0,
         "implied": false,
         "needs": [
-          "rinse-dal"
+          "rinse-cook-dal"
         ],
         "minutes": {
-          "est": 20,
+          "est": 15,
           "handsOff": true
         },
         "cue": "until soft",
@@ -214,7 +214,7 @@
         "id": "cook-onion-tomatoes",
         "kind": "cook",
         "text": "Add the onion and cook until translucent, then stir in the tomatoes and chili powder.",
-        "label": "cook onions and tomatoes",
+        "label": "cook onion and tomatoes",
         "ingredientIdx": [
           9,
           10,
@@ -229,14 +229,14 @@
         ],
         "minutes": {
           "est": 6,
-          "handsOff": true
+          "handsOff": false
         },
         "cue": "until translucent",
         "lead": null,
         "branch": "Tempering"
       },
       {
-        "id": "combine-dal-tempering",
+        "id": "combine-simmer",
         "kind": "cook",
         "text": "Pour the tempering into the cooked dal, add salt, and simmer for 5 minutes.",
         "label": "simmer dal",
@@ -251,7 +251,7 @@
           "cook-onion-tomatoes"
         ],
         "minutes": {
-          "est": 6,
+          "est": 5,
           "handsOff": true
         },
         "cue": null,
@@ -259,7 +259,7 @@
         "branch": "Dal"
       },
       {
-        "id": "finish",
+        "id": "garnish-serve",
         "kind": "cook",
         "text": "Garnish with fresh cilantro and serve with rice.",
         "label": "garnish and serve",
@@ -269,7 +269,7 @@
         "sourceStep": 6,
         "implied": false,
         "needs": [
-          "combine-dal-tempering",
+          "combine-simmer",
           "chop-cilantro"
         ],
         "minutes": {
@@ -284,7 +284,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2725,
-    "outputTokens": 1026
+    "inputTokens": 2945,
+    "outputTokens": 1037
   }
 }

@@ -1,28 +1,25 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "9f8da359a591e1ac",
-  "ms": 3933,
+  "ms": 4028,
   "error": null,
   "raw": {
     "tasks": [
       {
-        "id": "prep-vegetables-and-tomatoes",
+        "id": "slice-onion",
         "kind": "mise",
-        "text": "Thinly slice the onion, seed and slice the 2 red bell peppers, slice the 3 cloves garlic, and crush the 1 can (28 oz) whole tomatoes by hand in their can.",
-        "label": "prep vegetables",
+        "text": "Thinly slice the onion.",
+        "label": "slice onion",
         "ingredientIdx": [
-          1,
-          2,
-          3,
-          7
+          1
         ],
         "sourceStep": 0,
         "implied": false,
         "needs": [],
         "minutes": {
-          "est": 10,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
@@ -30,18 +27,18 @@
         "branch": "Cook"
       },
       {
-        "id": "prep-feta",
+        "id": "prep-peppers",
         "kind": "mise",
-        "text": "Crumble 1/3 cup feta.",
-        "label": "crumble feta",
+        "text": "Seed and slice the peppers.",
+        "label": "prep peppers",
         "ingredientIdx": [
-          10
+          2
         ],
-        "sourceStep": null,
-        "implied": true,
+        "sourceStep": 0,
+        "implied": false,
         "needs": [],
         "minutes": {
-          "est": 1,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
@@ -49,15 +46,15 @@
         "branch": "Cook"
       },
       {
-        "id": "prep-parsley",
+        "id": "slice-garlic",
         "kind": "mise",
-        "text": "Chop 2 tbsp parsley.",
-        "label": "chop parsley",
+        "text": "Slice the garlic.",
+        "label": "slice garlic",
         "ingredientIdx": [
-          11
+          3
         ],
-        "sourceStep": null,
-        "implied": true,
+        "sourceStep": 0,
+        "implied": false,
         "needs": [],
         "minutes": {
           "est": 2,
@@ -68,9 +65,28 @@
         "branch": "Cook"
       },
       {
-        "id": "cook-onion-and-peppers",
+        "id": "crush-tomatoes",
+        "kind": "mise",
+        "text": "Crush the tomatoes by hand in their can.",
+        "label": "crush tomatoes",
+        "ingredientIdx": [
+          7
+        ],
+        "sourceStep": 0,
+        "implied": false,
+        "needs": [],
+        "minutes": {
+          "est": 2,
+          "handsOff": false
+        },
+        "cue": null,
+        "lead": null,
+        "branch": "Cook"
+      },
+      {
+        "id": "cook-veg",
         "kind": "cook",
-        "text": "Warm 2 tbsp olive oil in a 12-inch skillet over medium heat and cook the onion and peppers for 10 minutes, stirring now and then, until soft and sweet.",
+        "text": "Warm the oil in a 12-inch skillet over medium heat and cook the onion and peppers for 10 minutes, stirring now and then, until soft and sweet.",
         "label": "cook onion and peppers",
         "ingredientIdx": [
           0,
@@ -80,10 +96,11 @@
         "sourceStep": 1,
         "implied": false,
         "needs": [
-          "prep-vegetables-and-tomatoes"
+          "slice-onion",
+          "prep-peppers"
         ],
         "minutes": {
-          "est": 10,
+          "est": 11,
           "handsOff": true
         },
         "cue": "until soft and sweet",
@@ -91,9 +108,9 @@
         "branch": "Cook"
       },
       {
-        "id": "add-garlic-and-spices",
+        "id": "add-aromatics",
         "kind": "cook",
-        "text": "Add the garlic, 1 tsp ground cumin, 1 tsp sweet paprika, and 1/4 tsp cayenne and cook for 1 minute.",
+        "text": "Add the garlic, cumin, paprika, and cayenne and cook for 1 minute.",
         "label": "add garlic and spices",
         "ingredientIdx": [
           3,
@@ -104,7 +121,8 @@
         "sourceStep": 2,
         "implied": false,
         "needs": [
-          "cook-onion-and-peppers"
+          "slice-garlic",
+          "cook-veg"
         ],
         "minutes": {
           "est": 1,
@@ -115,9 +133,9 @@
         "branch": "Cook"
       },
       {
-        "id": "add-tomatoes-and-simmer",
+        "id": "simmer-sauce",
         "kind": "cook",
-        "text": "Pour in the tomatoes, add 1/2 tsp salt, and simmer for 10 minutes, until thickened.",
+        "text": "Pour in the tomatoes, add the salt, and simmer for 10 minutes, until thickened.",
         "label": "simmer sauce",
         "ingredientIdx": [
           7,
@@ -126,7 +144,8 @@
         "sourceStep": 3,
         "implied": false,
         "needs": [
-          "add-garlic-and-spices"
+          "crush-tomatoes",
+          "add-aromatics"
         ],
         "minutes": {
           "est": 10,
@@ -147,7 +166,7 @@
         "sourceStep": 4,
         "implied": false,
         "needs": [
-          "add-tomatoes-and-simmer"
+          "simmer-sauce"
         ],
         "minutes": {
           "est": 2,
@@ -189,9 +208,7 @@
         "sourceStep": 6,
         "implied": false,
         "needs": [
-          "cook-eggs",
-          "prep-feta",
-          "prep-parsley"
+          "cook-eggs"
         ],
         "minutes": {
           "est": 2,
@@ -205,7 +222,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2701,
-    "outputTokens": 868
+    "inputTokens": 2921,
+    "outputTokens": 836
   }
 }

@@ -1,14 +1,14 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "e477e8c6efef0551",
-  "ms": 4382,
+  "ms": 4602,
   "error": null,
   "raw": {
     "tasks": [
       {
-        "id": "slice-chicken",
+        "id": "prep-chicken",
         "kind": "mise",
         "text": "Slice the chicken thighs.",
         "label": "slice chicken",
@@ -27,10 +27,10 @@
         "branch": "Cook"
       },
       {
-        "id": "slice-pepper",
+        "id": "prep-bell-pepper",
         "kind": "mise",
         "text": "Slice the red bell pepper.",
-        "label": "slice pepper",
+        "label": "slice bell pepper",
         "ingredientIdx": [
           6
         ],
@@ -38,7 +38,7 @@
         "implied": true,
         "needs": [],
         "minutes": {
-          "est": 2,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
@@ -46,7 +46,7 @@
         "branch": "Cook"
       },
       {
-        "id": "mince-garlic",
+        "id": "prep-garlic",
         "kind": "mise",
         "text": "Mince the garlic.",
         "label": "mince garlic",
@@ -65,7 +65,7 @@
         "branch": "Cook"
       },
       {
-        "id": "grate-ginger",
+        "id": "prep-ginger",
         "kind": "mise",
         "text": "Grate the ginger.",
         "label": "grate ginger",
@@ -84,7 +84,7 @@
         "branch": "Cook"
       },
       {
-        "id": "slice-green-onions",
+        "id": "prep-green-onions",
         "kind": "mise",
         "text": "Slice the green onions.",
         "label": "slice green onions",
@@ -103,10 +103,10 @@
         "branch": "Cook"
       },
       {
-        "id": "mix-sauce",
+        "id": "make-sauce",
         "kind": "mise",
         "text": "Whisk the soy sauce, fish sauce, chili oil, and cornstarch in a bowl to make the sauce.",
-        "label": "whisk sauce",
+        "label": "make sauce",
         "ingredientIdx": [
           1,
           2,
@@ -125,7 +125,7 @@
         "branch": "Cook"
       },
       {
-        "id": "heat-wok",
+        "id": "heat-oil",
         "kind": "cook",
         "text": "Heat the vegetable oil in a wok over high heat.",
         "label": "heat wok",
@@ -144,18 +144,18 @@
         "branch": "Cook"
       },
       {
-        "id": "stir-fry-chicken",
+        "id": "cook-chicken",
         "kind": "cook",
         "text": "Add the chicken and stir-fry until browned, then remove.",
-        "label": "brown chicken",
+        "label": "cook chicken",
         "ingredientIdx": [
           0
         ],
         "sourceStep": 2,
         "implied": false,
         "needs": [
-          "slice-chicken",
-          "heat-wok"
+          "prep-chicken",
+          "heat-oil"
         ],
         "minutes": {
           "est": 6,
@@ -166,10 +166,10 @@
         "branch": "Cook"
       },
       {
-        "id": "stir-fry-veggies",
+        "id": "cook-vegetables",
         "kind": "cook",
         "text": "Add the bell pepper and snap peas and stir-fry for 2 minutes.",
-        "label": "stir-fry veggies",
+        "label": "cook vegetables",
         "ingredientIdx": [
           6,
           7
@@ -177,8 +177,8 @@
         "sourceStep": 3,
         "implied": false,
         "needs": [
-          "slice-pepper",
-          "stir-fry-chicken"
+          "prep-bell-pepper",
+          "cook-chicken"
         ],
         "minutes": {
           "est": 2,
@@ -189,7 +189,7 @@
         "branch": "Cook"
       },
       {
-        "id": "add-aromatics",
+        "id": "cook-aromatics",
         "kind": "cook",
         "text": "Add the garlic and ginger and toss until fragrant.",
         "label": "toss aromatics",
@@ -200,9 +200,9 @@
         "sourceStep": 4,
         "implied": false,
         "needs": [
-          "mince-garlic",
-          "grate-ginger",
-          "stir-fry-veggies"
+          "prep-garlic",
+          "prep-ginger",
+          "cook-vegetables"
         ],
         "minutes": {
           "est": 1,
@@ -213,18 +213,18 @@
         "branch": "Cook"
       },
       {
-        "id": "combine-sauce",
+        "id": "combine",
         "kind": "cook",
         "text": "Return the chicken, pour in the sauce, and toss until glossy.",
-        "label": "sauce stir-fry",
+        "label": "combine stir fry",
         "ingredientIdx": [
           0
         ],
         "sourceStep": 5,
         "implied": false,
         "needs": [
-          "mix-sauce",
-          "add-aromatics"
+          "make-sauce",
+          "cook-aromatics"
         ],
         "minutes": {
           "est": 2,
@@ -246,8 +246,8 @@
         "sourceStep": 6,
         "implied": false,
         "needs": [
-          "slice-green-onions",
-          "combine-sauce"
+          "prep-green-onions",
+          "combine"
         ],
         "minutes": {
           "est": 1,
@@ -261,7 +261,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2701,
-    "outputTokens": 942
+    "inputTokens": 2921,
+    "outputTokens": 922
   }
 }

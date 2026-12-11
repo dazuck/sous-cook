@@ -1,9 +1,9 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "4c66e7ea2bc0bee7",
-  "ms": 2183,
+  "ms": 2375,
   "error": null,
   "raw": {
     "tasks": [
@@ -19,7 +19,7 @@
         "implied": false,
         "needs": [],
         "minutes": {
-          "est": 5,
+          "est": 4,
           "handsOff": false
         },
         "cue": null,
@@ -46,10 +46,10 @@
         "branch": "Cook"
       },
       {
-        "id": "steam-sweet-potato-apple",
+        "id": "steam-potato-apple",
         "kind": "cook",
         "text": "Steam the sweet potato and apple until soft, about 15 minutes.",
-        "label": "steam potato and apple",
+        "label": "steam sweet potato and apple",
         "ingredientIdx": [
           0,
           1
@@ -64,15 +64,15 @@
           "est": 15,
           "handsOff": true
         },
-        "cue": "until soft, about 15 minutes",
+        "cue": "until soft",
         "lead": null,
         "branch": "Cook"
       },
       {
-        "id": "blend",
+        "id": "blend-puree",
         "kind": "cook",
         "text": "Blend with the water and a pinch of cinnamon until smooth.",
-        "label": "blend ingredients",
+        "label": "blend puree",
         "ingredientIdx": [
           2,
           3
@@ -80,7 +80,7 @@
         "sourceStep": 3,
         "implied": false,
         "needs": [
-          "steam-sweet-potato-apple"
+          "steam-potato-apple"
         ],
         "minutes": {
           "est": 2,
@@ -94,7 +94,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2514,
-    "outputTokens": 317
+    "inputTokens": 2734,
+    "outputTokens": 311
   }
 }

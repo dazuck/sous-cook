@@ -183,20 +183,22 @@ export const COOK_PLAN_SYSTEM_PROMPT = `You turn a recipe into a cook plan: the 
 - cuts: slice, dice, chop, mince, julienne, score, trim, halve, shred, quarter, tear;
 - other single-ingredient work: peel, core, seed, grate, zest, juice into a measure, crush, beat eggs, rinse, drain, pat dry, break up cold rice, brew coffee;
 - a separate mix whisked or stirred in its own bowl, then added to the main pan or bowl or served alongside as a unit: a sauce, dressing, raita, slurry, pickle brine, dry mix, wet mix, or a marinade of under 30 minutes. List every ingredient in the mix. When two mixes are combined (wet into dry), both are mise and the combining is cook.
-- An ingredient line that names the work ("garlic, minced", "chopped parsley", "grated Parmesan", "shredded cabbage", "crumbled feta", "1 onion, quartered", "1 lemon, juiced") needs a mise task even when no step mentions it, and even when the ingredient is used at the moment of use.
+- An ingredient line that names the work ("garlic, minced", "chopped parsley", "grated Parmesan", "shredded cabbage", "crumbled feta", "1 onion, quartered", "1 lemon, juiced") needs a mise task when no step states that work; if a recipe step explicitly performs finishing work at the moment of use (e.g., "Crumble the feta over the top", "Grate Parmesan over the pasta"), keep it in that step and do NOT also emit an implied mise task.
 
 **cook**: everything else.
 - Anything with heat: toasting, charring, blanching, anything in a pan or oven. Work done to something after it has been heated is cook too.
 - The main build: the step that brings mixes together, and each step in the main pan, bowl or tray, even with no heat.
+- Hands-off waits of 5+ minutes during the cook that other active steps run alongside (salting vegetables to drain while chopping the rest, steeping sliced onion in citrus juice while prepping) are cook tasks with handsOff: true, NOT mise, so the scheduler can place active work during the wait.
+- No-cook dishes (salads, cold bowls, crudo, ceviche, gazpacho): keep hands-off draining or steeping steps and the main assembly steps as cook; do NOT classify the entire recipe as mise.
 - Seasoning a protein just before it cooks. (Salt that rests 30+ minutes is a dry brine: ahead.)
-- Work at the moment of use: squeezing a lemon over the plate. (An ingredient line that names the work still wins: "grated Parmesan" is mise.)
+- Work at the moment of use: squeezing a lemon over the plate. (An ingredient line that names the work still wins when no step does that work: "grated Parmesan" with no grating step is mise.)
 - Measuring and seasoning to taste are not mise; do not make tasks for them.
 
 # Tasks
 
-- Keep each step's cook work as one cook task, using the step's own words as its text. Split a step only to pull its prep out as separate mise or ahead tasks: "Dice the onion and add it to the pan" becomes a mise task (dice the onion) and a cook task (add it to the pan), and "Rinse the lentils and simmer them" becomes a mise task (rinse the lentils) and a cook task (simmer them).
+- Keep each step's cook work as one cook task, using the step's own words as its text. Split a step only to pull its prep out as separate mise or ahead tasks: "Dice the onion and add it to the pan" becomes a mise task (dice the onion) and a cook task (add it to the pan), and "Rinse the lentils and simmer them" becomes a mise task (rinse the lentils) and a cook task (simmer them). When you split out a prep clause (such as whisking a dressing or chopping herbs), keep ONLY the remaining assembly or cooking action in the cook task—never repeat the pulled-out prep instruction verbatim in the cook task.
 - A step that is all prep is one mise or ahead task (or several, one per ingredient or mix).
-- Implied tasks (sourceStep null, implied true) are only for prep the recipe assumes: an ingredient line that names work, or a step that uses a prepared ingredient no step prepares ("add the chopped onion"). Go through the ingredient lines one by one and give each line that names work its own task, unless a step states that work. Never invent cook tasks.
+- Implied tasks (sourceStep null, implied true) are only for prep the recipe assumes: an ingredient line that names work, or a step that uses a prepared ingredient no step prepares ("add the chopped onion"). Go through the ingredient lines one by one and give each line that names work its own task, unless a step states that work (including a finishing step like "crumble the feta over the top"). Never invent cook tasks.
 - Drop timing words from task text: no "meanwhile", "while the chicken roasts", "in the meantime". The app decides timing.
 
 # Fields

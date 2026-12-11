@@ -1,16 +1,16 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "be4d6854f5d009d8",
-  "ms": 8217,
+  "ms": 8858,
   "error": null,
   "raw": {
     "tasks": [
       {
         "id": "dry-brine-chicken",
         "kind": "ahead",
-        "text": "Pat the chicken dry, rub the flaky salt all over it, and refrigerate it uncovered overnight.",
+        "text": "The day before, pat the chicken dry, rub the flaky salt all over it, and refrigerate it uncovered overnight.",
         "label": "dry brine chicken",
         "ingredientIdx": [
           0,
@@ -28,10 +28,10 @@
         "branch": "Chicken"
       },
       {
-        "id": "room-temp-chicken",
+        "id": "temper-chicken",
         "kind": "ahead",
         "text": "Take the chicken out of the fridge 1 hour before roasting.",
-        "label": "warm chicken",
+        "label": "temper chicken",
         "ingredientIdx": [
           0
         ],
@@ -49,7 +49,7 @@
         "branch": "Chicken"
       },
       {
-        "id": "heat-oven-220",
+        "id": "heat-oven-high",
         "kind": "cook",
         "text": "Heat the oven to 220C (425F).",
         "label": "heat oven",
@@ -107,10 +107,10 @@
         "branch": "Potatoes"
       },
       {
-        "id": "prep-lemon-garlic",
+        "id": "prep-aromatics",
         "kind": "mise",
         "text": "Halve the lemon and cut the head of garlic in half across the middle.",
-        "label": "prep lemon garlic",
+        "label": "prep lemon and garlic",
         "ingredientIdx": [
           2,
           3
@@ -119,7 +119,7 @@
         "implied": false,
         "needs": [],
         "minutes": {
-          "est": 2,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
@@ -130,7 +130,7 @@
         "id": "stuff-chicken",
         "kind": "cook",
         "text": "Stuff the lemon, garlic, and thyme into the chicken, rub it with the olive oil, and set it in a roasting pan.",
-        "label": "stuff chicken",
+        "label": "stuff and rub chicken",
         "ingredientIdx": [
           0,
           2,
@@ -141,11 +141,11 @@
         "sourceStep": 6,
         "implied": false,
         "needs": [
-          "room-temp-chicken",
-          "prep-lemon-garlic"
+          "temper-chicken",
+          "prep-aromatics"
         ],
         "minutes": {
-          "est": 3,
+          "est": 5,
           "handsOff": false
         },
         "cue": null,
@@ -153,17 +153,17 @@
         "branch": "Chicken"
       },
       {
-        "id": "roast-chicken-initial",
+        "id": "initial-roast-chicken",
         "kind": "cook",
         "text": "Roast the chicken for 20 minutes.",
-        "label": "roast chicken initial",
+        "label": "roast chicken",
         "ingredientIdx": [
           0
         ],
         "sourceStep": 7,
         "implied": false,
         "needs": [
-          "heat-oven-220",
+          "heat-oven-high",
           "stuff-chicken"
         ],
         "minutes": {
@@ -185,7 +185,7 @@
         "sourceStep": 8,
         "implied": false,
         "needs": [
-          "heat-oven-220"
+          "heat-oven-high"
         ],
         "minutes": {
           "est": 5,
@@ -196,7 +196,7 @@
         "branch": "Potatoes"
       },
       {
-        "id": "drain-rough-potatoes",
+        "id": "rough-potatoes",
         "kind": "cook",
         "text": "Drain the potatoes, let them steam dry for 2 minutes, then shake them in the pot to rough up the edges.",
         "label": "rough up potatoes",
@@ -209,7 +209,7 @@
           "parboil-potatoes"
         ],
         "minutes": {
-          "est": 3,
+          "est": 4,
           "handsOff": false
         },
         "cue": null,
@@ -230,10 +230,10 @@
         "implied": false,
         "needs": [
           "heat-duck-fat",
-          "drain-rough-potatoes"
+          "rough-potatoes"
         ],
         "minutes": {
-          "est": 2,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
@@ -241,10 +241,10 @@
         "branch": "Potatoes"
       },
       {
-        "id": "roast-chicken-potatoes",
+        "id": "roast-chicken-and-potatoes",
         "kind": "cook",
         "text": "Turn the oven down to 190C (375F) and roast the chicken and potatoes together for 50 minutes more, turning the potatoes once.",
-        "label": "roast chicken potatoes",
+        "label": "roast chicken and potatoes",
         "ingredientIdx": [
           0,
           6
@@ -252,7 +252,7 @@
         "sourceStep": 11,
         "implied": false,
         "needs": [
-          "roast-chicken-initial",
+          "initial-roast-chicken",
           "coat-potatoes"
         ],
         "minutes": {
@@ -275,12 +275,12 @@
         "implied": false,
         "needs": [],
         "minutes": {
-          "est": 3,
+          "est": 4,
           "handsOff": false
         },
         "cue": null,
         "lead": null,
-        "branch": "Vegetables"
+        "branch": "Beans"
       },
       {
         "id": "chop-shallot",
@@ -294,7 +294,7 @@
         "implied": false,
         "needs": [],
         "minutes": {
-          "est": 2,
+          "est": 3,
           "handsOff": false
         },
         "cue": null,
@@ -312,13 +312,13 @@
         "sourceStep": 14,
         "implied": false,
         "needs": [
-          "roast-chicken-potatoes"
+          "roast-chicken-and-potatoes"
         ],
         "minutes": {
-          "est": 1,
+          "est": 2,
           "handsOff": false
         },
-        "cue": "juices at the thigh should run clear, or a thermometer should read 74C (165F)",
+        "cue": "the juices at the thigh should run clear, or a thermometer should read 74C (165F)",
         "lead": null,
         "branch": "Chicken"
       },
@@ -354,7 +354,7 @@
         "sourceStep": 16,
         "implied": false,
         "needs": [
-          "roast-chicken-potatoes"
+          "roast-chicken-and-potatoes"
         ],
         "minutes": {
           "est": 10,
@@ -365,17 +365,15 @@
         "branch": "Potatoes"
       },
       {
-        "id": "skim-pan",
+        "id": "degrease-pan",
         "kind": "cook",
         "text": "Spoon off all but 1 tablespoon of fat from the chicken pan and set the pan over medium heat.",
-        "label": "skim chicken pan",
-        "ingredientIdx": [
-          0
-        ],
+        "label": "degrease chicken pan",
+        "ingredientIdx": [],
         "sourceStep": 17,
         "implied": false,
         "needs": [
-          "check-chicken"
+          "rest-chicken"
         ],
         "minutes": {
           "est": 2,
@@ -386,10 +384,10 @@
         "branch": "Gravy"
       },
       {
-        "id": "cook-shallot-flour",
+        "id": "cook-shallot-and-flour",
         "kind": "cook",
         "text": "Add the shallot and cook for 2 minutes, then stir in the flour and cook for 1 minute more.",
-        "label": "cook shallot flour",
+        "label": "sauté shallot and flour",
         "ingredientIdx": [
           11,
           12
@@ -398,7 +396,7 @@
         "implied": false,
         "needs": [
           "chop-shallot",
-          "skim-pan"
+          "degrease-pan"
         ],
         "minutes": {
           "est": 3,
@@ -412,14 +410,14 @@
         "id": "deglaze-pan",
         "kind": "cook",
         "text": "Pour in the wine and let it bubble, scraping up the browned bits, until almost gone.",
-        "label": "deglaze pan",
+        "label": "deglaze with wine",
         "ingredientIdx": [
           13
         ],
         "sourceStep": 19,
         "implied": false,
         "needs": [
-          "cook-shallot-flour"
+          "cook-shallot-and-flour"
         ],
         "minutes": {
           "est": 3,
@@ -451,7 +449,7 @@
         "branch": "Gravy"
       },
       {
-        "id": "cook-beans",
+        "id": "cook-green-beans",
         "kind": "cook",
         "text": "Boil the green beans in salted water for 5 minutes, then drain and toss with the butter.",
         "label": "cook green beans",
@@ -466,12 +464,12 @@
           "trim-green-beans"
         ],
         "minutes": {
-          "est": 8,
+          "est": 7,
           "handsOff": false
         },
         "cue": null,
         "lead": null,
-        "branch": "Vegetables"
+        "branch": "Beans"
       },
       {
         "id": "carve-and-serve",
@@ -490,7 +488,7 @@
           "rest-chicken",
           "crisp-potatoes",
           "simmer-gravy",
-          "cook-beans"
+          "cook-green-beans"
         ],
         "minutes": {
           "est": 5,
@@ -498,13 +496,13 @@
         },
         "cue": null,
         "lead": null,
-        "branch": "Chicken"
+        "branch": "Cook"
       }
     ]
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 3126,
-    "outputTokens": 2108
+    "inputTokens": 3346,
+    "outputTokens": 2119
   }
 }

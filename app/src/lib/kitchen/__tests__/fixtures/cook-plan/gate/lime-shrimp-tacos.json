@@ -1,17 +1,17 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "11ed3344a32ab64f",
-  "ms": 3963,
+  "ms": 4288,
   "error": null,
   "raw": {
     "tasks": [
       {
-        "id": "peel-devein-shrimp",
+        "id": "peel-shrimp",
         "kind": "mise",
         "text": "Peel and devein the shrimp.",
-        "label": "prep shrimp",
+        "label": "peel shrimp",
         "ingredientIdx": [
           0
         ],
@@ -19,7 +19,7 @@
         "implied": true,
         "needs": [],
         "minutes": {
-          "est": 5,
+          "est": 10,
           "handsOff": false
         },
         "cue": null,
@@ -47,7 +47,7 @@
       },
       {
         "id": "pickle-onion",
-        "kind": "mise",
+        "kind": "cook",
         "text": "Thinly slice the red onion and put it in a jar with the vinegar, sugar, and a pinch of the salt. Let it stand for 20 minutes.",
         "label": "pickle onion",
         "ingredientIdx": [
@@ -71,7 +71,7 @@
         "id": "prep-citrus-garlic",
         "kind": "mise",
         "text": "Mince the garlic, zest and juice one lime, and cut the other into wedges.",
-        "label": "prep citrus and garlic",
+        "label": "prep garlic lime",
         "ingredientIdx": [
           1,
           4
@@ -103,7 +103,7 @@
         "sourceStep": 2,
         "implied": false,
         "needs": [
-          "peel-devein-shrimp",
+          "peel-shrimp",
           "prep-citrus-garlic"
         ],
         "minutes": {
@@ -167,7 +167,7 @@
         "implied": false,
         "needs": [],
         "minutes": {
-          "est": 5,
+          "est": 4,
           "handsOff": false
         },
         "cue": null,
@@ -193,7 +193,6 @@
         "needs": [
           "shred-cabbage",
           "pickle-onion",
-          "prep-citrus-garlic",
           "slice-avocado",
           "cook-shrimp",
           "warm-tortillas"
@@ -210,7 +209,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2697,
-    "outputTokens": 832
+    "inputTokens": 2917,
+    "outputTokens": 816
   }
 }

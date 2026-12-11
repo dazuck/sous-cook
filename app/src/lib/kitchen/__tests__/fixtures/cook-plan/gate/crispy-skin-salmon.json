@@ -1,9 +1,9 @@
 {
   "model": "google/gemini-3.5-flash",
   "thinkingBudget": 0,
-  "promptHash": "34ff405c9b3efb1d",
+  "promptHash": "54379de29dc69af9",
   "recipeHash": "89fd058337cbbc60",
-  "ms": 3903,
+  "ms": 3135,
   "error": null,
   "raw": {
     "tasks": [
@@ -89,10 +89,10 @@
         "branch": "Salmon"
       },
       {
-        "id": "prep-salad-veg",
+        "id": "prep-greens",
         "kind": "mise",
         "text": "Tear the little gem lettuce and thinly slice the watermelon radish.",
-        "label": "prep salad greens",
+        "label": "prep greens",
         "ingredientIdx": [
           3,
           4
@@ -119,7 +119,7 @@
         "sourceStep": 5,
         "implied": false,
         "needs": [
-          "prep-salad-veg"
+          "prep-greens"
         ],
         "minutes": {
           "est": 2,
@@ -155,7 +155,7 @@
   },
   "usage": {
     "calls": 1,
-    "inputTokens": 2629,
-    "outputTokens": 539
+    "inputTokens": 2849,
+    "outputTokens": 534
   }
 }

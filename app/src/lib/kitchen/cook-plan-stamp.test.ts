@@ -92,7 +92,7 @@ describe("cookPlanStamp", () => {
     // The re-ask (`correctionPrompt`) and the validator are not in the stamp:
     // changing them keeps every stored plan. A prompt, schema, budget or
     // version change moves this, and with it re-derives the library.
-    expect(cookPlanStamp()).toBe("4:9e4c4743a075ef61");
+    expect(cookPlanStamp()).toBe("4:19d2b7f3dbbc163a");
   });
 
   it("changes on a prompt edit with no version bump", () => {

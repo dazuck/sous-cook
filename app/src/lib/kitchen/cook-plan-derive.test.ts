@@ -108,6 +108,13 @@ describe("the prompt's worked example", () => {
       JSON.stringify(COOK_PLAN_EXAMPLE.raw.tasks[2]),
     );
   });
+
+  it("pins no-cook salad guidance: concurrent hands-off waits are cook, no duplicate split text or finishing implied mise", () => {
+    expect(COOK_PLAN_SYSTEM_PROMPT).toContain("No-cook dishes");
+    expect(COOK_PLAN_SYSTEM_PROMPT).toContain("are cook tasks with handsOff: true, NOT mise");
+    expect(COOK_PLAN_SYSTEM_PROMPT).toContain("never repeat the pulled-out prep instruction verbatim in the cook task");
+    expect(COOK_PLAN_SYSTEM_PROMPT).toContain("do NOT also emit an implied mise task");
+  });
 });
 
 describe("the response schema", () => {
