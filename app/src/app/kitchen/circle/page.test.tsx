@@ -80,7 +80,8 @@ describe("Friends' kitchens (/kitchen/circle)", () => {
   });
 
   it("shows circle members and all shared dishes without ratings", () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     state.overview = {
       data: {
         inCircle: true,

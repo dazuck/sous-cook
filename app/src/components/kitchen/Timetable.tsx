@@ -46,6 +46,7 @@ import { layoutMealLines, type LinesDrawing } from "@/lib/kitchen/meal-lines-lay
 import type { Measure } from "@/lib/kitchen/sheet-layout";
 import { servingsText, type StoredIngredientLines } from "@/lib/kitchen/ingredient-display";
 import { aheadFolds as foldsFor, foldedCount, headRowCpx, listRowsCpx, noteFoldedCpx, noteFullCpx, noteRuns } from "./get-out-room";
+import { GetOutOpen, GetOutToggle, useGetOutOpen } from "./GetOutOpen";
 import type { OverviewPlace } from "@/lib/kitchen/overview-place";
 import { saysOf } from "@/lib/kitchen/says-of";
 import {
@@ -490,6 +491,8 @@ export function Timetable(props: TimetableProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomKey, c, stacked, linesDrawing, hasGetOut, hasAhead, aheadAsks, phasesModel, ov.opening, getOutModel, scaleNote, stepperWords, stepperScales, measureText, fontsLoaded]);
   const [aheadOpen, setAheadOpen] = useState(false);
+  /** Get out opened over the steps (`GetOutOpen.tsx`): closed each time the opening is shown. */
+  const getOutOpen = useGetOutOpen(opening);
   const [openingShown, setOpeningShown] = useState(opening);
   if (openingShown !== opening) {
     setOpeningShown(opening);
@@ -923,21 +926,21 @@ export function Timetable(props: TimetableProps) {
               {askHere.words}
             </span>
           );
-          const aheadWords = (
+          const wordsOf = (wraps: boolean) => (
             <>
               <span className="font-semibold text-ink" style={{ fontSize: px(24), lineHeight: `${px(26)}px` }}>
                 {COOK_COPY.ahead}
               </span>{" "}
               {aheadList.length > 0
                 ? aheadList.map((a, q) => (
-                    <span key={q} className={aheadWraps ? undefined : "whitespace-nowrap"}>
+                    <span key={q} className={wraps ? undefined : "whitespace-nowrap"}>
                       {q > 0 ? " · " : ""}
                       <span className="font-bold text-ink">{a.summary}</span>{" "}
                       <span className="font-medium text-ink-soft">· {a.lead}</span>
                     </span>
                   ))
                 : (op.ahead?.items ?? []).map((a, q) => (
-                    <span key={q} className={aheadWraps ? undefined : "whitespace-nowrap"}>
+                    <span key={q} className={wraps ? undefined : "whitespace-nowrap"}>
                       {q > 0 ? " · " : ""}
                       <span className="font-bold text-ink">{a.name}</span>{" "}
                       <span className="font-medium text-ink-soft">{a.lead}</span>
@@ -960,6 +963,11 @@ export function Timetable(props: TimetableProps) {
             aheadFoldMoved.current = true;
             setAheadOpen(open);
           };
+          // The note in a form: as the opening draws it at rest, and again, in full and never folded, for Get
+          // out opened over the steps (`GetOutOpen`), which holds it through its fade so nothing under or in
+          // it moves while it comes and goes. The resting column keeps its own.
+          const noteFor = (aheadColumn: boolean, aheadWraps: boolean, folding: boolean, aheadNoteId: string) => {
+          const aheadWords = wordsOf(aheadWraps);
           const aheadFolded = folding && !aheadOpen && (
             <button
               type="button"
@@ -984,7 +992,7 @@ export function Timetable(props: TimetableProps) {
               </span>
             </button>
           );
-          const aheadBlock = hasAhead && (aheadFolded || (
+          return hasAhead && (aheadFolded || (
                     <div
                       data-ahead
                       data-sand=""
@@ -1075,6 +1083,9 @@ export function Timetable(props: TimetableProps) {
                       )}
                     </div>
           ));
+          };
+          const aheadBlock = noteFor(aheadColumn, aheadWraps, folding, aheadNoteId);
+          const aheadOpenBlock = noteFor(!stacked, true, false, `${aheadNoteId}open`);
           const allowedPassiveKeys = new Set<string>();
           const allowedSummaryKeys = new Set<string>();
           /** Portrait: the optional lines the fit has given way so far. */
@@ -1153,6 +1164,7 @@ export function Timetable(props: TimetableProps) {
                 ref={openingBodyRef}
                 data-opening-body
                 data-stack-step={stacked ? stackStep : undefined}
+                inert={getOutOpen.open || undefined}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
                 className={
@@ -1198,7 +1210,7 @@ export function Timetable(props: TimetableProps) {
                         className="m-0 font-semibold whitespace-nowrap text-ink"
                         style={{ fontSize: px(24), lineHeight: `${px(28)}px` }}
                       >
-                        {COOK_COPY.getOut}
+                        <GetOutToggle label={COOK_COPY.getOut} open={getOutOpen.open} onOpen={getOutOpen.openList} c={c} buttonRef={getOutOpen.toggleRef} />
                         {scaleNote && !stepper && (
                           <>
                             {" "}
@@ -1527,6 +1539,20 @@ export function Timetable(props: TimetableProps) {
                   )}
                 </section>
               </div>
+              {hasGetOut && (
+                <GetOutOpen
+                  open={getOutOpen.open}
+                  onClose={getOutOpen.close}
+                  c={c}
+                  box={{ left: px(op.chart.x), top: bodyTop, width: px(op.chart.w), height: bodyHeight }}
+                  label={COOK_COPY.getOut}
+                  model={getOutModel}
+                  stepper={stepper}
+                  scaleNote={scaleNote}
+                  ahead={hasAhead ? aheadOpenBlock : null}
+                  measure={measureText ?? pageMeasure}
+                />
+              )}
             </div>
           );
         })()}

@@ -126,10 +126,13 @@ const STEP_BTN_H = 80 - 2 * 24;
 /** The stepper keeps 24 cpx under itself in the head row (`mb-[calc(24*var(--cpx))]`). */
 const STEPPER_MB = 24;
 
+/** The open mark after the heading, the button that opens Get out over the steps (`GetOutToggle`): a 4 cpx gap and a 22 cpx chevron. */
+export const TOGGLE_MARK = 4 + 22;
+
 /** Get out's head row in the column, in cpx: a flex row that wraps, 10 cpx apart, each line as tall as its tallest. */
 export function headRowCpx(row: HeadRow, measure: Measure): number {
   const items: { w: number; h: number }[] = [];
-  const heading = measure(row.heading, 24, 600) + (row.scaleNote && !row.stepper ? measure(` ${row.scaleNote}`, 22, 500) : 0);
+  const heading = measure(row.heading, 24, 600) + TOGGLE_MARK + (row.scaleNote && !row.stepper ? measure(` ${row.scaleNote}`, 22, 500) : 0);
   items.push({ w: Math.min(COLUMN, heading), h: 28 });
   if (row.stepper) {
     const words = measure(row.stepper.words, 22, 500);
