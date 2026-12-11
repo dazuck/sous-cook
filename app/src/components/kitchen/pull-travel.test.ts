@@ -358,4 +358,33 @@ describe("every stored meal, at every shape, from four places in the cook", () =
     }
     expect(lists).toBeGreaterThan(40);
   });
+
+  it("a one-dish row stepped right (DS v1.68): the peek's row lands on its stop's own dot and words, a step right, and at the whole cook they stand there", () => {
+    let landed = 0;
+    for (const { name, v } of cases) {
+      if (v.lines.form !== "list") continue;
+      const steps = v.lines.rows.filter((r) => r.kind === "step");
+      const breaks = v.lines.rows.filter((r) => r.kind === "break");
+      const { cols } = v.lines;
+      const box = v.plan.box;
+      v.plan.rows.forEach((r, i) => {
+        if (r.kind === "ruled" && r.to) expect(r.to.x, `${name}: break ${i}`).toBeCloseTo(cols.label + (breaks[r.to.brk].indent ?? 0) + (breaks[r.to.brk].mainX ?? 0), 9);
+        if (r.kind !== "step" || !r.to) return;
+        const stop = steps[r.to.stop];
+        const indent = stop.indent ?? 0;
+        expect([r.to.dotX, r.to.x, r.to.origin.x], `${name}: row ${i}`).toEqual([cols.dot + indent, cols.label + indent, cols.label + indent]);
+        if (!indent || !r.to.lead) return;
+        landed++;
+        // Just before the whole cook the row stands on its stop: its dot on the stop's dot, its words on the stop's words.
+        const F = pullAt(v.plan, 0.999, v.scroll);
+        const f = F.rows[i];
+        if (f.kind !== "step") return;
+        expect(r.from.dotX + f.dot.dx, `${name}: row ${i}'s dot`).toBeCloseTo(box.x + cols.dot + indent + F.stops[r.to.stop].dot.dx, 6);
+        expect(r.from.labelX + f.label.dx, `${name}: row ${i}'s words`).toBeCloseTo(box.x + cols.label + indent + F.stops[r.to.stop].dx, 6);
+        const B = pullAt(v.plan, 1, v.scroll);
+        expect(Math.abs(B.stops[r.to.stop].dx) + Math.abs(B.stops[r.to.stop].dot.dx), `${name}: stop ${r.to.stop} at 1`).toBeCloseTo(0, 9);
+      });
+    }
+    expect(landed).toBeGreaterThan(2);
+  });
 });

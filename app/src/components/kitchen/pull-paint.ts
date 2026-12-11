@@ -5,8 +5,8 @@
  * (`MealLines`).
  *
  * A pull costs no layout: the parts are found once per pull (`bind`), and a
- * frame writes only `transform` and `opacity`, and only where the value
- * changed. Away from the pull (`release`) every part is given back as its
+ * frame writes only `transform` and `opacity` (and a jogging rail's
+ * `clip-path`), and only where the value changed. Away from the pull (`release`) every part is given back as its
  * component drew it, with no style of this file's left on it, no listener
  * and no node kept: the peek and the whole cook at rest are untouched.
  */
@@ -20,9 +20,18 @@ interface Part {
   el: El;
   transform: string;
   opacity: string;
+  /** A jogging rail's clip (DS v1.68): it is uncovered from its foot, never scaled. */
+  clip: string;
 }
 
-const part = (el: El): Part => ({ el, transform: "", opacity: "" });
+const part = (el: El): Part => ({ el, transform: "", opacity: "", clip: "" });
+/** A one-dish list's rail that jogs right and back (a path, not a line): scaling it would sweep its jogs across rows and words. */
+const jogs = (p: Part) => p.el.tagName.toLowerCase() === "path";
+function clipTo(p: Part, clip: string) {
+  if (p.clip === clip) return;
+  p.clip = clip;
+  p.el.style.clipPath = clip;
+}
 const all = (root: Element, sel: string) => [...root.querySelectorAll<El>(sel)].map(part);
 const one = (root: Element, sel: string) => {
   const el = root.querySelector<El>(sel);
@@ -173,7 +182,7 @@ export class PullPaint {
       if (r.kind === "ruled" && r.to) origin(breakWords[r.to.brk], r.to.origin);
     }
     for (const d of dots) boxOrigin(d, "center");
-    for (const l of [...rails, ...hot]) boxOrigin(l, "50% 100%");
+    for (const l of [...rails, ...hot]) if (!jogs(l)) boxOrigin(l, "50% 100%");
 
     const onScroll = () => {
       const top = linesRoot.scrollTop;
@@ -237,7 +246,12 @@ export class PullPaint {
     // A line is drawn up from its foot, in the lines' ink (none at the peek).
     const ink = opacity(F.ink);
     const grow = (p: Part, g: number) => write(p, g >= 0.9999 ? "" : `scaleY(${Math.max(0, g).toFixed(4)})`, ink);
-    F.rails.forEach((g, i) => grow(b.rails[i], g));
+    // A rail that jogs is uncovered from its foot to the same height instead: it stays where it is drawn.
+    const uncover = (p: Part, g: number) => {
+      write(p, "", ink);
+      clipTo(p, g >= 0.9999 ? "" : `inset(${((1 - Math.max(0, g)) * 100).toFixed(2)}% 0 0 0)`);
+    };
+    F.rails.forEach((g, i) => (jogs(b.rails[i]) ? uncover : grow)(b.rails[i], g));
     F.hot.forEach((g, i) => grow(b.hot[i], g));
     F.bends.forEach((op, i) => fade(b.bends[i], op));
     F.shares.forEach((op, i) => fade(b.shares[i], op));
@@ -260,6 +274,7 @@ export class PullPaint {
     still(b.rail);
     still(b.finish);
     for (const list of [b.stops, b.dots, b.breakRules, b.breakWords, b.rails, b.hot, b.bends, b.shares, b.heads, b.done]) list.forEach(still);
+    for (const r of b.rails) clipTo(r, "");
   }
 
   /** Away from the pull: lets the parts go, as their components drew them, and stops listening. */

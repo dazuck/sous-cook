@@ -258,7 +258,13 @@ function List({ drawing: d, c, onRead, readMark, tab }: MealLinesProps & { drawi
   return (
     <div data-meal-lines="list" data-scroll={d.scroll ? "true" : "false"} className="relative" style={{ width: d.width, height: d.height }}>
       <svg aria-hidden className="absolute top-0 left-0 overflow-visible" width={d.width} height={d.height}>
-        {d.rail && <line data-line-rail="list" x1={d.rail.x} x2={d.rail.x} y1={d.rail.y0} y2={d.rail.y1} stroke={PALE} strokeWidth={LINES_TYPE.pale * c} />}
+        {/* One dish whose rows step right (DS v1.68): the one line jogs with them. */}
+        {d.rail &&
+          (d.rail.path ? (
+            <path data-line-rail="list" d={d.rail.path} fill="none" stroke={PALE} strokeWidth={LINES_TYPE.pale * c} />
+          ) : (
+            <line data-line-rail="list" x1={d.rail.x} x2={d.rail.x} y1={d.rail.y0} y2={d.rail.y1} stroke={PALE} strokeWidth={LINES_TYPE.pale * c} />
+          ))}
         {d.rows.map((r) =>
           r.kind === "break" ? (
             <g key={`b${r.y}`} data-line-break={r.stretch}>
@@ -267,11 +273,11 @@ function List({ drawing: d, c, onRead, readMark, tab }: MealLinesProps & { drawi
             </g>
           ) : r.kind === "step" ? (
             r.state === "now" ? (
-              <circle key={r.key} data-line-dot={r.key} cx={d.cols.dot} cy={r.dotY} r={d.dotR * 1.25} fill="var(--ember)" />
+              <circle key={r.key} data-line-dot={r.key} cx={d.cols.dot + (r.indent ?? 0)} cy={r.dotY} r={d.dotR * 1.25} fill="var(--ember)" />
             ) : r.pot ? (
-              <circle key={r.key} data-line-dot={r.key} cx={d.cols.dot} cy={r.dotY} r={d.dotR - LINES_TYPE.ring * c} fill="var(--paper)" stroke="var(--ink)" strokeWidth={LINES_TYPE.ring * c} />
+              <circle key={r.key} data-line-dot={r.key} cx={d.cols.dot + (r.indent ?? 0)} cy={r.dotY} r={d.dotR - LINES_TYPE.ring * c} fill="var(--paper)" stroke="var(--ink)" strokeWidth={LINES_TYPE.ring * c} />
             ) : (
-              <circle key={r.key} data-line-dot={r.key} cx={d.cols.dot} cy={r.dotY} r={d.dotR} fill="var(--ink)" />
+              <circle key={r.key} data-line-dot={r.key} cx={d.cols.dot + (r.indent ?? 0)} cy={r.dotY} r={d.dotR} fill="var(--ink)" />
             )
           ) : null,
         )}
@@ -296,7 +302,7 @@ function List({ drawing: d, c, onRead, readMark, tab }: MealLinesProps & { drawi
               data-line-free=""
               aria-label={r.said}
               className="absolute m-0 text-ink-soft"
-              style={{ left: d.cols.label, top: r.y + (r.h - r.lines.length * lh * d.type.ruled) / 2, fontSize: d.type.ruled, lineHeight: lh }}
+              style={{ left: d.cols.label + (r.indent ?? 0), top: r.y + (r.h - r.lines.length * lh * d.type.ruled) / 2, fontSize: d.type.ruled, lineHeight: lh }}
             >
               {r.lines.map((ln, i) => (
                 <span key={i} className="block font-medium whitespace-nowrap">
@@ -325,7 +331,7 @@ function List({ drawing: d, c, onRead, readMark, tab }: MealLinesProps & { drawi
                 ))}
               </p>
             )}
-            <p aria-hidden={said || undefined} className={`absolute m-0 ${color}`} style={{ left: d.cols.label, top: pad, fontSize: d.type.label, lineHeight: lh }}>
+            <p aria-hidden={said || undefined} className={`absolute m-0 ${color}`} style={{ left: d.cols.label + (r.indent ?? 0), top: pad, fontSize: d.type.label, lineHeight: lh }}>
               {r.lines.map((ln, i) => (
                 <span key={i} className="block whitespace-nowrap">
                   {i > 0 ? ` ${ln}` : ln}

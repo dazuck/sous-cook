@@ -32,7 +32,7 @@ import { durationText } from "./time-line";
 import { COOK_COPY } from "./cook-view";
 import { cutToWidth, wrapLines, type Measure } from "./sheet-layout";
 import { PEEK_TYPE, mainAt } from "./peek-layout";
-import { breakRows, runsOf, type LineRun, type LineStop, type MealLines } from "./meal-lines";
+import { SHIFT_STEP, breakRows, runsOf, type LineRun, type LineStop, type MealLines } from "./meal-lines";
 
 /** Type and geometry of the columns form, in cpx (the drawing's px at 1280×800 ÷ 1.333). */
 export const LINES_TYPE = {
@@ -229,6 +229,11 @@ export interface ListRow {
   mainX?: number;
   /** The line of the wrapped row its main words start on. */
   mainLine?: number;
+  /**
+   * One dish (DS v1.68, the shift right): how far right of the list's columns its dot and words sit,
+   * px; set only where it is more than 0. A break's words sit as far right as the line passing them.
+   */
+  indent?: number;
 }
 
 export interface ListDrawing {
@@ -240,7 +245,11 @@ export interface ListDrawing {
   type: { label: number; meta: number; ruled: number; lh: number };
   cols: { dish: { x: number; w: number } | null; dot: number; label: number; right: number; minutes: number };
   dotR: number;
-  rail: { x: number; y0: number; y1: number } | null;
+  /**
+   * The one line, from the first step's dot to the last's. `path`: where some rows step right (one
+   * dish, DS v1.68), the line as drawn, jogging right with them and back; absent, it is straight at `x`.
+   */
+  rail: { x: number; y0: number; y1: number; path?: string } | null;
   rows: ListRow[];
 }
 
@@ -818,19 +827,24 @@ export function layoutList(L: MealLines, g: LinesGeo, measure: Measure): ListDra
   }
 
   const brks = L.breaks.slice();
+  /** The one dish's shift right, px a lane (DS v1.68): rows step right by it, and the line with them. */
+  const laneW = SHIFT_STEP * c;
+  /** The lane of the last step row laid: the line passes a break below it there. */
+  let laneAbove = 0;
   const ruled = (b: MealLines["breaks"][number]) => {
+    const indent = laneAbove * laneW;
     const going = L.stops.filter((q) => q.pot && q.start <= b.from + EPS && q.end > b.from + EPS).pop();
     const verb = going ? going.words.split(" ").pop()! : null;
     // The pot's verb as said after "while it": "roasts".
     const words = { lead: COOK_COPY.peekThen, main: COOK_COPY.peekFree(b.minutes), tail: verb ? COOK_COPY.peekWhile(verb) : null };
     const one = (t: string | null) => [words.lead, words.main, t].filter(Boolean).join(" ");
     // "while it roasts" wraps to a second line rather than go unsaid; past two lines it is left off.
-    const tail = words.tail && wrapLines(one(words.tail), px.ruled, 500, right - labelX, measure, "text", / +/).length > 2 ? null : words.tail;
-    const lines = wrapLines(one(tail), px.ruled, 500, right - labelX, measure, "text", / +/);
+    const tail = words.tail && wrapLines(one(words.tail), px.ruled, 500, right - labelX - indent, measure, "text", / +/).length > 2 ? null : words.tail;
+    const lines = wrapLines(one(tail), px.ruled, 500, right - labelX - indent, measure, "text", / +/);
     y += 8 * c;
     const h = lines.length * lh * px.ruled + 2 * (g.narrow ? 14 : 8) * c;
     const main = mainAt(lines, words.lead, px.ruled, 500, measure);
-    rows.push({ kind: "break", y, h, lines, said: one(tail), words: { ...words, tail }, stretch: b.stretch, mainX: main.x, mainLine: main.line });
+    rows.push({ kind: "break", y, h, lines, said: one(tail), words: { ...words, tail }, stretch: b.stretch, mainX: main.x, mainLine: main.line, ...(indent ? { indent } : {}) });
     y += h;
   };
 
@@ -838,8 +852,11 @@ export function layoutList(L: MealLines, g: LinesGeo, measure: Measure): ListDra
     while (brks.length && q.state === "ahead" && brks[0].from <= q.start + EPS && brks[0].from < q.start) ruled(brks.shift()!);
     const weight = 600;
     const text = q.state === "running" ? minutesLeft(q.label, q.end - L.now) : q.label;
-    const lines = wrapLines(text, px.label, weight, labelRight - labelX, measure);
-    const kept = lines.length <= 3 ? lines : [...lines.slice(0, 2), cutToWidth(lines.slice(2).join(" "), px.label, weight, labelRight - labelX, measure)];
+    // A row stepped right keeps its minutes in the one column: its words wrap in what is left.
+    const lane = q.lane ?? 0;
+    const indent = lane * laneW;
+    const lines = wrapLines(text, px.label, weight, labelRight - labelX - indent, measure);
+    const kept = lines.length <= 3 ? lines : [...lines.slice(0, 2), cutToWidth(lines.slice(2).join(" "), px.label, weight, labelRight - labelX - indent, measure)];
     const dish = showDish ? dishNames(q) : [];
     const rowLines = Math.max(kept.length, dish.length);
     const h = rowLines * lh * px.label + 2 * pad;
@@ -848,8 +865,10 @@ export function layoutList(L: MealLines, g: LinesGeo, measure: Measure): ListDra
       kind: "step", y, h, lines: kept, key: q.key, mark: q.mark, screen: q.screen, state: q.state, pot: q.pot, prep: q.prep, dish,
       minutes: minsOf(q), until: q.state === "running" ? q.end : null, dotY: y + pad + (lh * px.label) / 2,
       target: { x: 0, y: y + h / 2 - th / 2, w: right, h: th },
+      ...(indent ? { indent } : {}),
       said: [q.label, ...dish, minsOf(q)].filter(Boolean).join(" · ").replace(/ /g, " "),
     });
+    laneAbove = lane;
     y += h;
   }
   for (const b of brks) ruled(b);
@@ -860,6 +879,8 @@ export function layoutList(L: MealLines, g: LinesGeo, measure: Measure): ListDra
 
   const steps = rows.filter((r) => r.kind === "step");
   const now = steps.find((r) => r.state === "now");
+  const rail: ListDrawing["rail"] = steps.length > 1 ? { x: dot, y0: steps[0].dotY!, y1: steps[steps.length - 1].dotY! } : null;
+  if (rail && steps.some((r) => r.indent)) rail.path = joggingRail(steps, dot, laneW, LINES_TYPE.bend * c);
   return {
     form: "list",
     width: right,
@@ -869,7 +890,29 @@ export function layoutList(L: MealLines, g: LinesGeo, measure: Measure): ListDra
     type: { ...px, lh },
     cols: { dish: dishCol, dot, label: labelX, right, minutes: right },
     dotR: (g.narrow ? 8 : 9) * c,
-    rail: steps.length > 1 ? { x: dot, y0: steps[0].dotY!, y1: steps[steps.length - 1].dotY! } : null,
+    rail,
     rows,
   };
+}
+
+/**
+ * The one line through a list whose rows step right (DS v1.68), as an SVG path: down through every
+ * step's dot, and where the next row sits on another lane, a jog at the top of that row (under any
+ * break above it): two quarter bends, straight between them where it crosses more than one lane.
+ */
+function joggingRail(steps: ListRow[], dot: number, laneW: number, bend: number): string {
+  const rad = Math.min(bend, laneW / 2);
+  const xOf = (r: ListRow) => dot + (r.indent ?? 0);
+  let d = `M ${xOf(steps[0])} ${steps[0].dotY}`;
+  for (let i = 1; i < steps.length; i++) {
+    const x0 = xOf(steps[i - 1]);
+    const x1 = xOf(steps[i]);
+    if (Math.abs(x1 - x0) > EPS) {
+      const yJ = steps[i].y;
+      const sx = x1 > x0 ? 1 : -1;
+      d += ` L ${x0} ${yJ - rad} Q ${x0} ${yJ} ${x0 + sx * rad} ${yJ} L ${x1 - sx * rad} ${yJ} Q ${x1} ${yJ} ${x1} ${yJ + rad}`;
+    }
+    d += ` L ${x1} ${steps[i].dotY}`;
+  }
+  return d;
 }

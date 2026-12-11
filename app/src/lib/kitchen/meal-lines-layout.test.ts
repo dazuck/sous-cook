@@ -112,9 +112,10 @@ function checkList(d: ListDrawing, g: { W: number; c: number }) {
   expect(Math.min(d.type.label, d.type.meta, d.type.ruled)).toBeGreaterThanOrEqual(22 * g.c - 1e-6);
   for (const r of d.rows) {
     if (r.kind === "step") {
-      for (const ln of r.lines) expect(d.cols.label + measure(ln, d.type.label, 600)).toBeLessThanOrEqual(g.W + 0.5);
+      // A one-dish row stepped right (DS v1.68) has its words that much further right.
+      for (const ln of r.lines) expect(d.cols.label + (r.indent ?? 0) + measure(ln, d.type.label, 600)).toBeLessThanOrEqual(g.W + 0.5);
     } else if (r.kind === "break") {
-      for (const ln of r.lines) expect(d.cols.label + measure(ln, d.type.ruled, 500)).toBeLessThanOrEqual(g.W + 0.5);
+      for (const ln of r.lines) expect(d.cols.label + (r.indent ?? 0) + measure(ln, d.type.ruled, 500)).toBeLessThanOrEqual(g.W + 0.5);
     } else {
       for (const ln of r.lines) expect(measure(ln, d.type.meta, 500)).toBeLessThanOrEqual(g.W + 0.5);
     }

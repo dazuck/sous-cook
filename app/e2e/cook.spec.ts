@@ -582,4 +582,136 @@ test.describe("Cook mode", () => {
     await expect(folded).toBeFocused();
     await expect(page.locator("[data-opening-start]")).toBeVisible();
   });
+
+  test("COOK-10: Get out opens over the steps with columns and amounts, and Close, Escape, and Start put it away", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const fixturesDir = join(__dirname, "../src/lib/kitchen/__tests__/fixtures/cook-plan");
+    const rawFixture = JSON.parse(readFileSync(join(fixturesDir, "sunday-roast-dinner.json"), "utf8")) as {
+      recipe: { ingredients: Array<{ item: string; amount?: string; unit?: string }>; steps: string[] };
+    };
+    const derived = JSON.parse(readFileSync(join(fixturesDir, "derived/sunday-roast-dinner.json"), "utf8")) as {
+      raw: unknown;
+    };
+    const parsed = parseCookPlan(derived.raw, rawFixture.recipe);
+    if (!parsed.ok) {
+      throw new Error(`sunday-roast-dinner fixture failed to parse: ${JSON.stringify(parsed.violations)}`);
+    }
+    const kitchenId = await getHomeKitchenId();
+    const queueId = await seedQueueRow(kitchenId, {
+      recipeData: {
+        name: "Sunday Roast Dinner",
+        serves: 4,
+        ingredients: rawFixture.recipe.ingredients,
+        steps: rawFixture.recipe.steps,
+      },
+      cookPlan: parsed.plan as unknown as Record<string, unknown>,
+    });
+
+    await page.goto(`/kitchen/queue/${queueId}`);
+    await expect(page.locator("[data-opening-start]")).toBeVisible();
+
+    const toggle = page.locator("[data-get-out-toggle]");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+
+    const openList = page.locator("[data-get-out-open]");
+    await expect(openList).toBeVisible();
+    await expect(page.locator("[data-opening-body]")).toHaveAttribute("inert", "");
+    const closeBtn = page.locator("[data-get-out-close]");
+    await expect(closeBtn).toBeFocused();
+
+    // Groups side by side in columns, amounts shown, Ahead note in full.
+    const subheads = await openList.locator("[data-get-out-open-subhead]").evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().left)),
+    );
+    expect(new Set(subheads).size).toBeGreaterThanOrEqual(2);
+    await expect(openList.locator("[data-amount]").first()).toBeVisible();
+    await expect(openList.locator("[data-ahead]")).toBeVisible();
+
+    // Close returns focus to the Get out toggle.
+    await closeBtn.click();
+    await expect(openList).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+
+    // Escape closes it too.
+    await toggle.click();
+    await expect(openList).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(openList).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+
+    // Start closes it and begins the cook.
+    await toggle.click();
+    await expect(openList).toBeVisible();
+    await page.locator("[data-opening-start]").click();
+    await expect(openList).toHaveCount(0);
+    await expect(liveNowLine(page)).toBeVisible();
+  });
+
+  test("COOK-11: a one-dish recipe that starts on a separate ingredient shifts those rows right with a jogging rail", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const kitchenId = await getHomeKitchenId();
+    const queueId = await seedQueueRow(kitchenId, {
+      recipeData: {
+        name: "Weeknight Garlic Pasta",
+        serves: 2,
+        ingredients: [
+          { amount: "8", unit: "oz", item: "spaghetti" },
+          { amount: "2", unit: "tbsp", item: "olive oil" },
+          { amount: "3", unit: "cloves", item: "garlic, sliced" },
+          { amount: "14", unit: "oz", item: "crushed tomatoes" },
+        ],
+        steps: [
+          "Bring a large pot of salted water to a boil.",
+          "Cook the spaghetti until al dente, about 9 minutes, then drain.",
+          "Warm the olive oil and garlic in a wide skillet for 2 minutes.",
+          "Add the crushed tomatoes and simmer for 10 minutes until thickened.",
+          "Toss the drained spaghetti into the sauce and serve.",
+        ],
+      },
+      cookPlan: {
+        version: 4,
+        tasks: [
+          { id: "slice-garlic", kind: "mise", text: "Slice the garlic.", label: "slice garlic", ingredientIdx: [2], sourceStep: null, implied: true, needs: [], branch: "Cook", minutes: { est: 2, handsOff: false } },
+          { id: "boil-water", kind: "cook", text: "Bring a large pot of salted water to a boil.", label: "boil water", ingredientIdx: [], sourceStep: 0, implied: false, needs: [], branch: "Cook", minutes: { est: 8, handsOff: true } },
+          { id: "cook-pasta", kind: "cook", text: "Cook the spaghetti until al dente, about 9 minutes, then drain.", label: "cook spaghetti", ingredientIdx: [0], sourceStep: 1, implied: false, needs: ["boil-water"], branch: "Cook", minutes: { est: 9, handsOff: true } },
+          { id: "warm-garlic", kind: "cook", text: "Warm the olive oil and garlic in a wide skillet for 2 minutes.", label: "warm garlic oil", ingredientIdx: [1, 2], sourceStep: 2, implied: false, needs: ["slice-garlic"], branch: "Cook", minutes: { est: 2, handsOff: false } },
+          { id: "simmer-sauce", kind: "cook", text: "Add the crushed tomatoes and simmer for 10 minutes until thickened.", label: "simmer tomatoes", ingredientIdx: [3], sourceStep: 3, implied: false, needs: ["warm-garlic"], branch: "Cook", minutes: { est: 10, handsOff: true } },
+          { id: "toss-serve", kind: "cook", text: "Toss the drained spaghetti into the sauce and serve.", label: "toss and serve", ingredientIdx: [], sourceStep: 4, implied: false, needs: ["simmer-sauce", "cook-pasta"], branch: "Cook", minutes: { est: 2, handsOff: false } },
+        ],
+      },
+    });
+
+    await page.goto(`/kitchen/queue/${queueId}`);
+    await expect(page.locator("[data-opening-start]")).toBeVisible();
+
+    const readLayout = async () => {
+      const c = await page.evaluate(() => Math.min(Math.max(innerWidth, innerHeight) / 960, Math.min(innerWidth, innerHeight) / 600));
+      const data = await page.locator('[data-opening-flow] [data-meal-lines="list"]').evaluate((el) => {
+        const dots = new Map([...el.querySelectorAll("circle[data-line-dot]")].map((d) => [d.getAttribute("data-line-dot"), d.getBoundingClientRect()]));
+        const rail = el.querySelector('[data-line-rail="list"]');
+        return {
+          railTag: rail?.tagName.toLowerCase() ?? null,
+          rows: [...el.querySelectorAll("[data-line-stop]")].map((row) => {
+            const w = row.querySelector("p:not([data-line-dish]):not(.tabular-nums)")!;
+            const box = w.getBoundingClientRect();
+            const d = dots.get(row.getAttribute("data-line-stop"))!;
+            return { text: (w.textContent ?? "").trim(), left: box.left, dotX: (d.left + d.right) / 2 };
+          }),
+        };
+      });
+      return { stepPx: 17.6 * c, ...data };
+    };
+
+    const firstLayout = await readLayout();
+    expect(firstLayout.railTag).toBe("path");
+    const mainRow = firstLayout.rows.find((r) => r.text === "Simmer tomatoes")!;
+    const shiftedRow = firstLayout.rows.find((r) => r.text === "Cook spaghetti")!;
+    expect(Math.abs(shiftedRow.left - mainRow.left - firstLayout.stepPx)).toBeLessThan(0.75);
+    expect(Math.abs(shiftedRow.dotX - mainRow.dotX - firstLayout.stepPx)).toBeLessThan(0.75);
+  });
 });

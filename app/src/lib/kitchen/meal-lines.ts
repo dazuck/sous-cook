@@ -26,7 +26,7 @@
  * changes. Pure: no DOM, no measuring.
  */
 
-import type { CookPlan } from "./cook-plan";
+import type { CookPlan, CookTask } from "./cook-plan";
 import type { Strip, StripMark } from "./cook-strip";
 import { timeline } from "./cook-schedule";
 import { phrase } from "./timetable-model";
@@ -71,6 +71,11 @@ export interface LineStop {
   state: StopState;
   /** Up-front prep (a prep page's or the Prep screen's jobs). */
   prep: boolean;
+  /**
+   * One dish only: how many steps right its row sits in the list (DS v1.68, "the shift right"), set
+   * only where it is 1 or more. A separate ingredient's rows step right until the row that takes it in.
+   */
+  lane?: number;
 }
 
 export interface LineColumn {
@@ -237,10 +242,16 @@ export function mealLines(plan: CookPlan, s: Strip, opts: { opening?: boolean } 
   const colOf = new Map(dishes.map((d, i) => [d, i]));
   const columns: LineColumn[] = dishes.map((d) => ({ dish: d, name: d === CATCH_ALL ? null : d }));
 
-  const stops: LineStop[] = drafts.map((d) => ({
-    key: d.key, mark: d.mark, screen: d.screen, col: colOf.get(d.dish)!, also: [], joins: [], pot: d.pot, label: d.label,
-    words: d.words, minutes: d.minutes, span: d.span, start: d.start, end: d.end, state: d.state, prep: d.prep,
-  }));
+  // One dish: a separate ingredient's rows step right until the row that takes it in (DS v1.68).
+  const lanes = columns.length <= 1 ? listLanes(plan, s) : null;
+  const stops: LineStop[] = drafts.map((d) => {
+    const lane = d.prep ? 0 : (lanes?.get(d.key) ?? 0);
+    return {
+      key: d.key, mark: d.mark, screen: d.screen, col: colOf.get(d.dish)!, also: [], joins: [], pot: d.pot, label: d.label,
+      words: d.words, minutes: d.minutes, span: d.span, start: d.start, end: d.end, state: d.state, prep: d.prep,
+      ...(lane > 0 ? { lane } : {}),
+    };
+  });
   const afterOf = new Map(drafts.map((d) => [d.key, d.after]));
   const indexOf = new Map(stops.map((q, i) => [q.key, i]));
   const colOfKey = (k: string) => {
@@ -359,4 +370,273 @@ export function runsOf(stops: LineStop[], columns: number, breaks: LineBreak[], 
     }
   }
   return runs;
+}
+
+// ---------------------------------------------------------------------------
+// The shift right (one dish; DS v1.68)
+// ---------------------------------------------------------------------------
+
+/*
+ * A one-dish recipe keeps its one line and its list; where it starts on a separate ingredient (the
+ * pasta and its water beside the sauce), that ingredient's rows step right until the row where it
+ * goes into the dish, and the line jogs right with them and back.
+ *
+ * Read from the plan's `needs` alone, over its cook tasks (mise is done before or around the cook
+ * and never needs a cook task, so the cook tasks' needs among themselves are the dish's shape):
+ * - **The main chain** is the longest run of cook tasks, each needing the one before, that ends
+ *   at the recipe's last task. Equipment and water ("preheat oven", "boil water") count for
+ *   nothing in that length, so the dish wins over its oven, and they never break a tie: of two
+ *   chains as long, the main one is the one whose dish work starts earlier in the recipe.
+ * - **A side strand** is what a main-chain task needs that is not on the chain: the longest such
+ *   run ending at that need, found the same way. The task that needs it is where it **joins**.
+ *   A strand can have strands of its own (nesting).
+ * - **A strand needs nothing already on a line.** From the first task of a run that needs the
+ *   dish so far (the pork seared, then its pan sauce: the dish's own work, taken off and brought
+ *   back) or another strand's task (two strands sharing a first task), the run stays on the line
+ *   it joins; what it started on its own before that is a strand joining there.
+ * - **Equipment or water alone** (every task of a strand) is not an ingredient: it takes the place
+ *   of the chain it feeds. So a bare "preheat oven" stays on the main line, and "boil water"
+ *   shifts with the pasta it is for, since it is the head of that strand's own chain.
+ * - A chain that never joins (the plan ends twice) is left on the main line.
+ * - **How far right** comes from the structure too: a strand is one step right of the line it
+ *   joins, a strand of a strand two. Two strands that could be under way at once (their spans,
+ *   from a strand's first task to its join, overlap in the Prep first or the As I go schedule as
+ *   the plan sets them, nothing done) stand a step apart: the one whose join comes first in the
+ *   recipe (then whose first task does) keeps the nearer step. So depths never change with the
+ *   prep mode, with prep ticked off, or as the cook goes on.
+ *
+ * Only rows holding a cook task shift; prep (mise) rows stay left in both prep modes, so which
+ * rows shift is the same in Prep first and As I go. What differs is the order they fall in.
+ */
+
+/**
+ * One step right, cpx: the Design System's `--space-4` (17.6 cpx, 23 px on the wide tablet). It is
+ * the largest spacing step that still fits between a row's dot and its words (25 cpx apart), so a
+ * strand's line can pass a main-line row without running through its words.
+ */
+export const SHIFT_STEP = 17.6;
+
+export interface Strand {
+  id: number;
+  /** 1 for a strand off the main chain, 2 for a strand off that, and so on. */
+  depth: number;
+  /** The strand it hangs off; null for the main chain. */
+  parent: number | null;
+  /** Its own chain's cook tasks, first to last. */
+  tasks: string[];
+  /** The task on its parent's line that takes it in. */
+  join: string;
+  /** Every task is equipment or water: not shifted. */
+  equipment: boolean;
+}
+
+export interface Shape {
+  /** The main chain's cook tasks, first to last. */
+  main: string[];
+  strands: Strand[];
+  /** Cook tasks that never reach the last task (the plan ends twice). */
+  loose: string[];
+  /** The cook tasks are one straight chain: nothing to shift. */
+  straight: boolean;
+}
+
+/** What readying is said with: "preheat", "bring … to a boil", "grease", "turn on", "position". */
+const READY = new Set(["preheat", "heat", "boil", "bring", "warm", "prep", "prepare", "grease", "oil", "line", "light", "set", "setup", "position"]);
+/** Equipment and water: what a readying task readies, whatever is said of it ("cast iron skillet", "400°F oven"). */
+const THING = new Set([
+  "oven", "ovens", "broiler", "grill", "grills", "grate", "grates", "water", "pan", "pans", "saucepan", "skillet", "wok", "pot", "pots",
+  "griddle", "iron", "fryer", "steamer", "coals", "bath", "sheet", "sheets", "tray", "trays", "tin", "tins", "dish", "rack", "racks",
+]);
+/** The cooking fats, readied as a pan is ("heat oil", "heat duck fat")… */
+const FAT = new Set(["oil", "butter", "fat", "fats", "ghee", "lard", "shortening"]);
+/** …when what is said of them is only what kind of fat they are: "harissa oil" or "garlic oil" is a flavoured oil, an ingredient. */
+const FAT_KIND = new Set(["olive", "vegetable", "canola", "neutral", "frying", "cooking", "duck", "bacon", "pan", "peanut", "sunflower", "unsalted", "salted"]);
+/** A clause's head is a thing to ready: equipment or water, or a cooking fat said only by its kind. */
+function readies(words: string[]): boolean {
+  const head = words.at(-1);
+  if (!head) return false;
+  if (THING.has(head)) return true;
+  return FAT.has(head) && words.slice(0, -1).every((w) => FAT_KIND.has(w) || FAT.has(w));
+}
+/** Where a clause's purpose or place starts: "heat oil for beans", "heat oil in pan", "heat oven to 400". */
+const TAIL = new Set(["for", "in", "into", "on", "over", "to", "until", "at", "with"]);
+
+/**
+ * A task that only readies equipment, water or a cooking fat, by its label: "preheat oven", "boil
+ * water", "heat cast iron skillet", "heat oil for beans". By rule over the whole label: it opens with
+ * a readying verb, and every clause ("heat butter and oil") names a thing to ready at its head, so a
+ * second job ("heat oil and fry shallots"), food added ("heat butter with sage") or food heated
+ * ("heat broth") is not equipment.
+ */
+export function isEquipment(t: CookTask): boolean {
+  const words = t.label
+    .toLowerCase()
+    .replace(/turn on\b/g, "heat")
+    .replace(/[^a-z0-9°\s,&]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w && !/^(the|a|an)$/.test(w));
+  if (!READY.has(words[0] ?? "")) return false;
+  const clauses: string[][] = [[]];
+  for (const w of words.slice(1)) {
+    if (w === "and" || w === "then" || w === "&" || w === ",") clauses.push([]);
+    else clauses[clauses.length - 1].push(...w.split(",").filter(Boolean));
+  }
+  return clauses.every((c) => {
+    const cut = c.findIndex((w) => TAIL.has(w));
+    if (!readies(cut < 0 ? c : c.slice(0, cut))) return false;
+    // "with" adds something: only another thing to ready ("heat pan with oil") keeps it equipment.
+    return !(cut >= 0 && c[cut] === "with" && !readies(c.slice(cut + 1)));
+  });
+}
+
+const shapes = new WeakMap<CookPlan, Shape>();
+
+/** The dish's shape: its main chain and the strands that join it. */
+export function shapeOf(plan: CookPlan): Shape {
+  const got = shapes.get(plan);
+  if (got) return got;
+  const cook = plan.tasks.filter((t) => t.kind === "cook");
+  const at = new Map(plan.tasks.map((t, i) => [t.id, i]));
+  const byId = new Map(cook.map((t) => [t.id, t]));
+  const preds = (id: string) => (byId.get(id)?.needs ?? []).filter((n) => byId.has(n));
+  const needed = new Set(cook.flatMap((t) => preds(t.id)));
+  const sinks = cook.filter((t) => !needed.has(t.id));
+  const straight = cook.every((t) => preds(t.id).length <= 1) && sinks.length <= 1 && needed.size === Math.max(0, cook.length - 1);
+  const owner = new Map<string, number>(); // task → line: 0 is the main chain, else a strand's id
+  const dish = (id: string) => !isEquipment(byId.get(id)!);
+  const never = plan.tasks.length;
+
+  // A chain's worth: its dish tasks, then how early its first dish task is in the recipe.
+  type Best = { dish: number; first: number; prev: string | null };
+  const better = (a: Best, b: Best) => a.dish - b.dish || b.first - a.first;
+  /** The best chain of unowned tasks ending at `end`, first to last. */
+  const chainTo = (end: string): string[] => {
+    const memo = new Map<string, Best>();
+    const visit = (id: string): Best => {
+      const got = memo.get(id);
+      if (got) return got;
+      const w = dish(id) ? 1 : 0;
+      const self = w ? (at.get(id) ?? never) : never;
+      let best: Best = { dish: w, first: self, prev: null };
+      for (const p of preds(id)) {
+        if (owner.has(p)) continue;
+        const up = visit(p);
+        const sc: Best = { dish: up.dish + w, first: up.dish ? up.first : self, prev: p };
+        if (best.prev === null || better(sc, best) > 0) best = sc;
+      }
+      memo.set(id, best);
+      return best;
+    };
+    visit(end);
+    const out: string[] = [];
+    for (let id: string | null = end; id; id = memo.get(id)!.prev) out.unshift(id);
+    return out;
+  };
+
+  const strands: Strand[] = [];
+  let main: string[] = [];
+  const loose: string[] = [];
+  if (sinks.length) {
+    // The recipe's last task: the sink latest in the recipe.
+    const last = sinks.reduce((a, b) => ((at.get(b.id) ?? 0) > (at.get(a.id) ?? 0) ? b : a));
+    main = chainTo(last.id);
+    for (const id of main) owner.set(id, 0);
+    const queue: { chain: string[]; id: number; depth: number }[] = [{ chain: main, id: 0, depth: 0 }];
+    while (queue.length) {
+      const cur = queue.shift()!;
+      for (const taker of cur.chain) {
+        for (const need of preds(taker)) {
+          if (owner.has(need)) continue;
+          const chain = chainTo(need);
+          // From its first task that needs something already on a line, the run is that line's own work.
+          const k = chain.findIndex((x) => preds(x).some((p) => owner.has(p)));
+          const own = k < 0 ? chain : chain.slice(0, k);
+          const back = k < 0 ? [] : chain.slice(k);
+          for (const x of back) owner.set(x, cur.id);
+          if (back.length) queue.push({ chain: back, id: cur.id, depth: cur.depth });
+          if (!own.length) continue;
+          const id = strands.length + 1;
+          for (const x of own) owner.set(x, id);
+          strands.push({ id, depth: cur.depth + 1, parent: cur.id === 0 ? null : cur.id, tasks: own, join: k < 0 ? taker : chain[k], equipment: own.every((x) => !dish(x)) });
+          queue.push({ chain: own, id, depth: cur.depth + 1 });
+        }
+      }
+    }
+    for (const t of cook) if (!owner.has(t.id)) loose.push(t.id);
+  }
+  const shape = { main, strands, loose, straight };
+  shapes.set(plan, shape);
+  return shape;
+}
+
+const lanesByPlan = new WeakMap<CookPlan, Map<string, number>>();
+
+/**
+ * How many steps right each cook task sits (tasks on the main line are not named), from the plan
+ * alone: the same in both prep modes and through the whole cook.
+ */
+export function taskLanes(plan: CookPlan): Map<string, number> {
+  const got = lanesByPlan.get(plan);
+  if (got) return got;
+  const lane = new Map<string, number>();
+  lanesByPlan.set(plan, lane);
+  const shape = shapeOf(plan);
+  if (shape.strands.length === 0) return lane;
+  const at = new Map(plan.tasks.map((t, i) => [t.id, i]));
+  const byId = new Map(shape.strands.map((x) => [x.id, x]));
+  // An equipment strand takes the place of the chain it feeds: its tasks belong to its nearest non-equipment ancestor.
+  const home = (x: Strand): Strand | null => {
+    let cur: Strand | null = x;
+    while (cur && cur.equipment) cur = cur.parent === null ? null : byId.get(cur.parent)!;
+    return cur;
+  };
+  const tasksOf = new Map<number, string[]>();
+  for (const x of shape.strands) {
+    const h = home(x);
+    if (h) tasksOf.set(h.id, [...(tasksOf.get(h.id) ?? []), ...x.tasks]);
+  }
+  // Each strand's span, first task to join, in the two schedules the plan sets with nothing done.
+  const schedules = (["first", "go"] as const).map((m) => new Map(timeline(plan, m, new Set()).slots.map((sl) => [sl.task.id, sl])));
+  const spanIn = (x: Strand, sch: Map<string, { start: number; end: number }>): [number, number] | null => {
+    const slots = (tasksOf.get(x.id) ?? []).map((id) => sch.get(id)).filter((sl) => sl !== undefined);
+    if (!slots.length) return null;
+    const a = Math.min(...slots.map((sl) => sl.start));
+    const j = sch.get(x.join)?.start;
+    return [a, j !== undefined && j > a ? j : Math.max(...slots.map((sl) => sl.end))];
+  };
+  const together = (x: Strand, y: Strand) =>
+    schedules.some((sch) => {
+      const p = spanIn(x, sch);
+      const q = spanIn(y, sch);
+      return !!p && !!q && p[0] < q[1] && q[0] < p[1];
+    });
+  const first = (x: Strand) => Math.min(...(tasksOf.get(x.id) ?? []).map((id) => at.get(id) ?? Infinity));
+  const order = shape.strands
+    .filter((x) => !x.equipment && home(x) === x)
+    .sort((p, q) => p.depth - q.depth || (at.get(p.join) ?? 0) - (at.get(q.join) ?? 0) || first(p) - first(q));
+  const laneOf = new Map<number, number>();
+  for (const x of order) {
+    const parent = x.parent === null ? null : home(byId.get(x.parent)!);
+    let l = (parent ? (laneOf.get(parent.id) ?? 0) : 0) + 1;
+    while (order.some((y) => laneOf.get(y.id) === l && together(x, y))) l++;
+    laneOf.set(x.id, l);
+    for (const id of tasksOf.get(x.id) ?? []) lane.set(id, l);
+  }
+  return lane;
+}
+
+/**
+ * How many steps right each row of a one-dish list sits, by its step mark's key (rows not named sit
+ * on the main line): its cook tasks' step (`taskLanes`), the furthest if it holds tasks of two.
+ */
+export function listLanes(plan: CookPlan, s: Strip): Map<string, number> {
+  const lanes = taskLanes(plan);
+  const out = new Map<string, number>();
+  if (lanes.size === 0) return out;
+  for (const m of s.marks) {
+    if (m.key === "prep") continue;
+    const l = Math.max(0, ...m.tasks.map((id) => lanes.get(id) ?? 0));
+    if (l > 0) out.set(m.key, l);
+  }
+  return out;
 }

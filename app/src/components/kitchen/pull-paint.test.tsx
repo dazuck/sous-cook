@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { COOK_PLAN_VERSION, type CookPlan } from "@/lib/kitchen/cook-plan";
 import { MealLines } from "./MealLines";
 import { PeekRows } from "./PeekRows";
 import { MEALS, SCREENS, at, laid, roast, screens, type Laid } from "./pull-harness";
@@ -201,5 +202,48 @@ describe("the pull set down on the page", () => {
     expect(Number(rowDot.style.opacity) + Number(stopDot.style.opacity)).toBeCloseTo(1, 2);
     for (const r of rails) expect(r.style.opacity).toBe("");
     paint.release();
+  });
+
+  it("a one-dish list's rail that jogs right and back is uncovered from its foot, never scaled: its jogs stay on their rows (DS v1.68)", () => {
+    const pastaPlan: CookPlan = {
+      version: COOK_PLAN_VERSION,
+      tasks: [
+        { id: "boil", kind: "cook", text: "Boil salted water.", label: "boil water", ingredientIdx: [], sourceStep: 0, implied: false, needs: [], branch: "Cook", minutes: { est: 8, handsOff: true } },
+        { id: "pasta", kind: "cook", text: "Cook the noodles until tender.", label: "cook noodles", ingredientIdx: [], sourceStep: 1, implied: false, needs: ["boil"], branch: "Cook", minutes: { est: 9, handsOff: true } },
+        { id: "sauce", kind: "cook", text: "Warm garlic and oil in a skillet.", label: "warm garlic oil", ingredientIdx: [], sourceStep: 2, implied: false, needs: [], branch: "Cook", minutes: { est: 4, handsOff: false } },
+        { id: "simmer", kind: "cook", text: "Simmer tomatoes until thick.", label: "simmer tomatoes", ingredientIdx: [], sourceStep: 3, implied: false, needs: ["sauce"], branch: "Cook", minutes: { est: 10, handsOff: true } },
+        { id: "toss", kind: "cook", text: "Toss noodles with the sauce.", label: "toss noodles", ingredientIdx: [], sourceStep: 4, implied: false, needs: ["simmer", "pasta"], branch: "Cook", minutes: { est: 2, handsOff: false } },
+      ],
+    };
+    for (const sc of [
+      { W: 1280, H: 800 },
+      { W: 800, H: 1280 },
+    ]) {
+      const v = laid(pastaPlan, at(pastaPlan, 1), sc.W, sc.H);
+      if (v.lines.form !== "list") throw new Error("the plan draws as a list");
+      expect(v.lines.rail?.path, `${sc.W}: the rail jogs`).toBeTruthy();
+      const p = page(v);
+      const paint = new PullPaint();
+      expect(paint.bind(v.plan, p.peek, p.lines)).toBe(true);
+      const rail = p.lines.querySelector<SVGElement>("path[data-line-rail]")!;
+      expect(rail).not.toBeNull();
+      let uncovering = 0;
+      for (let t = 0; t <= 1.0001; t += 0.05) {
+        const F = pullAt(v.plan, t, 0);
+        paint.paint(F);
+        expect(rail.style.transform, `${sc.W} at ${t.toFixed(2)}`).toBe("");
+        const g = F.rails[0];
+        if (g < 0.9999) {
+          uncovering++;
+          // As much of it shown, from its foot, as a straight rail would grow to.
+          const top = /^inset\(([\d.]+)%/.exec(rail.style.clipPath)?.[1];
+          expect(Number(top), `${sc.W} at ${t.toFixed(2)}: ${rail.style.clipPath}`).toBeCloseTo((1 - Math.max(0, g)) * 100, 1);
+        } else expect(rail.style.clipPath).toBe("");
+      }
+      expect(uncovering, `${sc.W}: the rail comes in over the pull`).toBeGreaterThan(2);
+      paint.release();
+      expect(rail.getAttribute("style") || null).toBeNull();
+      cleanup();
+    }
   });
 });

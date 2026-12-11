@@ -236,24 +236,25 @@ export function planPull(input: PullInput): PullPlan {
     const d: ListDrawing = lines;
     const steps = d.rows.filter((r) => r.kind === "step");
     stopRefs = steps.map((r) => ({ marks: [r.mark!], now: r.state === "now", prep: r.prep === true }));
+    // A row stepped right (one dish, DS v1.68) has its dot and words that far right: the row lands there.
     stopAt = steps.map((r) => ({
       lines: r.lines,
-      dotX: d.cols.dot,
+      dotX: d.cols.dot + (r.indent ?? 0),
       dotY: r.dotY!,
-      x: d.cols.label,
+      x: d.cols.label + (r.indent ?? 0),
       y: r.dotY!,
       size: d.type.label,
       r: r.state === "now" ? d.dotR * 1.25 : d.dotR,
       top: r.y,
       // The list's row moves whole (its dish and minutes with it).
-      origin: { x: d.cols.label, y: r.dotY! - r.y },
+      origin: { x: d.cols.label + (r.indent ?? 0), y: r.dotY! - r.y },
     }));
     breakAt = d.rows
       .filter((r) => r.kind === "break")
       .map((r) => {
         const half = (d.type.lh * d.type.ruled) / 2;
         const main = r.y + (r.h - r.lines.length * 2 * half) / 2 + half + (r.mainLine ?? 0) * 2 * half;
-        return { stretch: r.stretch ?? null, x: d.cols.label + (r.mainX ?? 0), y: main, size: d.type.ruled, top: r.y, origin: { x: r.mainX ?? 0, y: half + (r.mainLine ?? 0) * 2 * half } };
+        return { stretch: r.stretch ?? null, x: d.cols.label + (r.indent ?? 0) + (r.mainX ?? 0), y: main, size: d.type.ruled, top: r.y, origin: { x: r.mainX ?? 0, y: half + (r.mainLine ?? 0) * 2 * half } };
       });
   }
 
