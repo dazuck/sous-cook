@@ -278,6 +278,260 @@ function SendingTokensSection() {
   );
 }
 
+function GoogleDocErrorBannerMessage(code: string): string {
+  switch (code) {
+    case "oauth_not_configured":
+      return "Google OAuth is not configured on this server.";
+    case "invalid_doc":
+      return "Enter a valid Google Docs URL or document ID first.";
+    case "denied":
+      return "Google sign-in was cancelled before granting read access.";
+    case "missing_refresh_token":
+      return "Google did not return offline access. Try connecting again.";
+    default:
+      return "Could not connect that Google account just now.";
+  }
+}
+
+function readInitialGoogleDocFeedback(): {
+  text: string;
+  isError: boolean;
+} | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("gdoc") === "connected") {
+    return { text: "Google account connected.", isError: false };
+  }
+  const errorCode = params.get("gdoc_error");
+  if (errorCode) {
+    return { text: GoogleDocErrorBannerMessage(errorCode), isError: true };
+  }
+  return null;
+}
+
+function LinkedGoogleDocSection() {
+  const docFieldId = useId();
+  const utils = trpc.useUtils();
+  const query = trpc.getGoogleDocLink.useQuery();
+  const [docInput, setDocInput] = useState<string | null>(null);
+  const [modeChoice, setModeChoice] = useState<"service-account" | "oauth" | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; isError: boolean } | null>(
+    () => readInitialGoogleDocFeedback(),
+  );
+
+  const saveLink = trpc.saveGoogleDocLink.useMutation({
+    onSuccess: (res) => {
+      if (res.connectUrl) {
+        window.location.assign(res.connectUrl);
+        return;
+      }
+      setFeedback({
+        text: res.docTitle ? `Linked "${res.docTitle}".` : "Linked Google Doc.",
+        isError: false,
+      });
+      void utils.getGoogleDocLink.invalidate();
+      void utils.getShelf.invalidate();
+    },
+    onError: (err) => {
+      setFeedback({
+        text: err.message || "Could not link that Google Doc.",
+        isError: true,
+      });
+    },
+  });
+
+  const unlink = trpc.unlinkGoogleDoc.useMutation({
+    onSuccess: () => {
+      setDocInput("");
+      setFeedback({
+        text: "Unlinked Google Doc. Saved recipes remain on the shelf.",
+        isError: false,
+      });
+      void utils.getGoogleDocLink.invalidate();
+    },
+    onError: (err) => {
+      setFeedback({
+        text: err.message || "Could not unlink Google Doc.",
+        isError: true,
+      });
+    },
+  });
+
+  const data = query.data;
+  const link = data?.link ?? null;
+  const serviceAccountEmail = data?.modes.serviceAccountEmail ?? null;
+  const oauthAvailable = data?.modes.oauthAvailable ?? false;
+  const hasAnyMode = Boolean(serviceAccountEmail) || oauthAvailable;
+
+  const effectiveMode: "service-account" | "oauth" =
+    modeChoice ??
+    link?.authMode ??
+    (serviceAccountEmail ? "service-account" : "oauth");
+  const docValue = docInput ?? link?.docId ?? "";
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!docValue.trim() || saveLink.isPending) return;
+    setFeedback(null);
+    saveLink.mutate({ doc: docValue.trim(), authMode: effectiveMode });
+  };
+
+  return (
+    <section
+      data-google-doc-settings
+      aria-labelledby="google-doc-settings-heading"
+      className="mt-[var(--space-7)] border-t border-ink/[.11] pt-[var(--space-6)]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
+        <h2
+          id="google-doc-settings-heading"
+          className="font-[family-name:var(--font-display)] text-[length:var(--type-chip)] leading-tight font-normal text-ink [font-synthesis:none]"
+        >
+          Linked Google Doc
+        </h2>
+        {link && (
+          <Link
+            href="/kitchen/cookpacks/household-book"
+            className={`${ACTION} ${ACTION_AT_REST}`}
+          >
+            Open Household Book
+          </Link>
+        )}
+      </div>
+      <p className={`mt-[var(--space-2)] ${LABEL} leading-[1.35]`}>
+        Optional one-way read from a tabbed Google Doc into this kitchen&apos;s Household Book when you tap Refresh.
+      </p>
+
+      {link && (
+        <div className="mt-[var(--space-4)] border-t border-ink/[.11] pt-[var(--space-4)]">
+          <p className="text-[length:var(--type-meta)] font-semibold text-ink">
+            {link.docTitle ? `${link.docTitle} (${link.docId})` : link.docId}
+          </p>
+          <p className={`mt-[var(--space-1)] ${LABEL} leading-[1.35]`}>
+            {link.authMode === "oauth"
+              ? link.connectedEmail
+                ? `Connected via Google (${link.connectedEmail})`
+                : "Connected via personal Google account"
+              : "Shared with service account"}
+            {link.lastSyncedAt ? ` · Last synced ${formatTokenDate(link.lastSyncedAt)}` : ""}
+          </p>
+          {link.lastSyncError && (
+            <p role="status" className="mt-[var(--space-2)] text-[length:var(--type-meta)] font-medium text-ink">
+              Last sync trouble: {link.lastSyncError}
+            </p>
+          )}
+          <div className="mt-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-3)]">
+            {link.authMode === "oauth" && oauthAvailable && (
+              <a
+                href={`/api/kitchen/google-docs/connect?returnTo=${encodeURIComponent("/kitchen/settings")}`}
+                className={`${ACTION} ${ACTION_AT_REST}`}
+              >
+                {link.needsReconnect ? "Reconnect Google" : "Reauthorize Google"}
+              </a>
+            )}
+            <button
+              type="button"
+              data-unlink-google-doc
+              disabled={unlink.isPending}
+              onClick={() => unlink.mutate()}
+              className={`${ACTION} ${ACTION_AT_REST}`}
+            >
+              {unlink.isPending ? "Unlinking…" : "Unlink"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!hasAnyMode ? (
+        <p className={`mt-[var(--space-4)] ${LABEL} leading-[1.35]`}>
+          No Google Doc credentials are configured on this server. Set `GOOGLE_SERVICE_ACCOUNT_EMAIL` + `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` or Google OAuth environment variables to enable linking.
+        </p>
+      ) : (
+        <form onSubmit={onSubmit} className="mt-[var(--space-4)] flex flex-col gap-[var(--space-3)]">
+          <div>
+            <label htmlFor={docFieldId} className={`block ${LABEL}`}>
+              Google Doc URL or document ID
+            </label>
+            <input
+              id={docFieldId}
+              type="text"
+              data-holds-keys
+              value={docValue}
+              onChange={(e) => {
+                setDocInput(e.target.value);
+                setFeedback(null);
+              }}
+              placeholder="https://docs.google.com/document/d/..."
+              className={`mt-[var(--space-2)] min-h-[var(--tap-min)] w-full rounded-[var(--radius-2)] border border-ink/[.2] bg-transparent px-[var(--space-4)] font-[family-name:var(--font-text)] text-[length:var(--type-meta)] font-medium text-ink placeholder:text-ink-soft ${FOCUS}`}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-[var(--space-4)]">
+            {serviceAccountEmail && (
+              <label className="flex items-center gap-[var(--space-2)] text-[length:var(--type-meta)] font-medium text-ink">
+                <input
+                  type="radio"
+                  name="gdoc-auth-mode"
+                  checked={effectiveMode === "service-account"}
+                  onChange={() => setModeChoice("service-account")}
+                />
+                <span>Service account share</span>
+              </label>
+            )}
+            {oauthAvailable && (
+              <label className="flex items-center gap-[var(--space-2)] text-[length:var(--type-meta)] font-medium text-ink">
+                <input
+                  type="radio"
+                  name="gdoc-auth-mode"
+                  checked={effectiveMode === "oauth"}
+                  onChange={() => setModeChoice("oauth")}
+                />
+                <span>Personal Google account (read-only)</span>
+              </label>
+            )}
+          </div>
+
+          {effectiveMode === "service-account" && serviceAccountEmail && (
+            <p className={`${LABEL} leading-[1.35]`}>
+              Share your Google Doc (Viewer access) with{" "}
+              <code className="font-[family-name:var(--font-mono)] text-ink">
+                {serviceAccountEmail}
+              </code>
+              .
+            </p>
+          )}
+
+          <div>
+            <button
+              type="submit"
+              data-save-google-doc
+              disabled={saveLink.isPending || docValue.trim() === ""}
+              className={`${ACTION} ${ACTION_AT_REST} disabled:opacity-50`}
+            >
+              {saveLink.isPending
+                ? "Checking…"
+                : effectiveMode === "oauth"
+                  ? "Connect Google account"
+                  : "Save & verify doc"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {feedback && (
+        <p
+          role="status"
+          className={`mt-[var(--space-3)] text-[length:var(--type-meta)] font-medium ${
+            feedback.isError ? "text-ink" : "text-ink-soft"
+          }`}
+        >
+          {feedback.text}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function CollectionsSection() {
   const authoring = trpc.getCollectionAuthoringInfo.useQuery();
   const owned = authoring.data?.ownedCollections ?? [];
@@ -580,6 +834,7 @@ export default function KitchenSettingsPage() {
                   />
                 )}
                 {canManageCollections && <CollectionsSection />}
+                {canManageCollections && <LinkedGoogleDocSection />}
                 {canManageTokens && <SendingTokensSection />}
                 <section
                   data-settings-feedback

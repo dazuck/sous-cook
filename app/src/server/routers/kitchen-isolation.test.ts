@@ -1683,8 +1683,11 @@ describe("STRUCT-1: router procedure inventory", () => {
       "getOwnedCollectionRaw",
       "saveOwnedCollection",
       "removeOwnedCollection",
+      "getGoogleDocLink",
+      "saveGoogleDocLink",
+      "unlinkGoogleDoc",
     ];
-    expect(expected).toHaveLength(61);
+    expect(expected).toHaveLength(64);
     expect(Object.keys(appRouter._def.procedures).sort()).toEqual(
       [...expected].sort(),
     );
@@ -1871,6 +1874,10 @@ describe("AUTH-1: every procedure except health requires a session and kitchen m
         anon.saveOwnedCollection({ packJsonText: "{}" }),
       removeOwnedCollection: () =>
         anon.removeOwnedCollection({ packId: "my-pack" }),
+      getGoogleDocLink: () => anon.getGoogleDocLink(),
+      saveGoogleDocLink: () =>
+        anon.saveGoogleDocLink({ doc: "1AbCdEfGhIjKlMnOpQrStUvWxYz", authMode: "oauth" }),
+      unlinkGoogleDoc: () => anon.unlinkGoogleDoc(),
     };
 
     const nonHealthProcedures = Object.keys(appRouter._def.procedures)

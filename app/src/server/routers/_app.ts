@@ -12,7 +12,21 @@ import {
 } from "../../lib/kitchens/webhook-tokens";
 import { requireOwnedQueueItem } from "../kitchen-access";
 import { z } from "zod";
-import { docRecipes, kitchenCookLog, kitchenQueue, kitchens } from "../../lib/db";
+import {
+  docRecipes,
+  kitchenCookLog,
+  kitchenGoogleDocLinks,
+  kitchenQueue,
+  kitchens,
+} from "../../lib/db";
+import {
+  extractGoogleDocId,
+  fetchGoogleDoc,
+  getAvailableGoogleDocModes,
+  getServiceAccountAccessToken,
+  getServiceAccountConfig,
+  isGoogleDocsOAuthConfigured,
+} from "../../lib/google-docs";
 import {
   syncRecipesFromDoc,
   getDocRecipeBySlug,
@@ -409,6 +423,23 @@ function assertCanManageCollections(ctx: {
       message: "Only a kitchen owner can manage collections.",
     });
   }
+}
+
+function assertCanManageGoogleDoc(ctx: {
+  mode: DeploymentMode;
+  member: MemberContext | null;
+}) {
+  if (ctx.mode === "sign-in" && ctx.member?.role !== "owner") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Only a kitchen owner can manage the linked Google Doc.",
+    });
+  }
+}
+
+function isGoogleDocReconnectError(message: string | null | undefined): boolean {
+  if (!message) return false;
+  return /reconnect|revoked|expired/i.test(message);
 }
 
 export const appRouter = router({
@@ -1797,6 +1828,190 @@ export const appRouter = router({
       }
       return removed;
     }),
+
+  // ==========================================================================
+  // Linked Google Doc recipe book (per-kitchen optional source)
+  // ==========================================================================
+
+  getGoogleDocLink: kitchenProcedure.query(async ({ ctx }) => {
+    const [row] = await ctx.db
+      .select({
+        docId: kitchenGoogleDocLinks.docId,
+        docTitle: kitchenGoogleDocLinks.docTitle,
+        authMode: kitchenGoogleDocLinks.authMode,
+        connectedEmail: kitchenGoogleDocLinks.connectedEmail,
+        encryptedRefreshToken: kitchenGoogleDocLinks.encryptedRefreshToken,
+        lastSyncedAt: kitchenGoogleDocLinks.lastSyncedAt,
+        lastSyncError: kitchenGoogleDocLinks.lastSyncError,
+      })
+      .from(kitchenGoogleDocLinks)
+      .where(eq(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id))
+      .limit(1);
+
+    return {
+      link: row
+        ? {
+            docId: row.docId,
+            docTitle: row.docTitle,
+            authMode: row.authMode as "service-account" | "oauth",
+            connectedEmail: row.connectedEmail,
+            lastSyncedAt: row.lastSyncedAt ? row.lastSyncedAt.toISOString() : null,
+            lastSyncError: row.lastSyncError,
+            needsReconnect:
+              row.authMode === "oauth" &&
+              (!row.encryptedRefreshToken ||
+                isGoogleDocReconnectError(row.lastSyncError)),
+          }
+        : null,
+      modes: getAvailableGoogleDocModes(),
+    };
+  }),
+
+  saveGoogleDocLink: kitchenProcedure
+    .input(
+      z.object({
+        doc: z.string().min(1).max(500),
+        authMode: z.enum(["service-account", "oauth"]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      assertCanManageGoogleDoc(ctx);
+      const docId = extractGoogleDocId(input.doc);
+      if (!docId) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "Enter a valid Google Docs URL or document ID (10-128 letters, numbers, hyphens, or underscores).",
+        });
+      }
+
+      if (input.authMode === "service-account") {
+        const config = getServiceAccountConfig();
+        if (!config) {
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message:
+              "Service-account Google Docs access is not configured on this server.",
+          });
+        }
+        let docTitle: string | null = null;
+        try {
+          const token = await getServiceAccountAccessToken(config);
+          const doc = await fetchGoogleDoc(docId, token, {
+            authMode: "service-account",
+            serviceAccountEmail: config.email,
+          });
+          docTitle = doc.docTitle;
+        } catch (err) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message:
+              err instanceof Error
+                ? err.message
+                : "Could not read that Google Doc with the service account.",
+          });
+        }
+
+        const now = new Date();
+        await ctx.db
+          .insert(kitchenGoogleDocLinks)
+          .values({
+            kitchenId: ctx.kitchen.id,
+            docId,
+            docTitle,
+            authMode: "service-account",
+            encryptedAccessToken: null,
+            encryptedRefreshToken: null,
+            tokenExpiresAt: null,
+            connectedEmail: null,
+            lastSyncError: null,
+            updatedAt: now,
+          })
+          .onConflictDoUpdate({
+            target: kitchenGoogleDocLinks.kitchenId,
+            set: {
+              docId,
+              docTitle,
+              authMode: "service-account",
+              encryptedAccessToken: null,
+              encryptedRefreshToken: null,
+              tokenExpiresAt: null,
+              connectedEmail: null,
+              lastSyncError: null,
+              updatedAt: now,
+            },
+          });
+
+        return {
+          docId,
+          docTitle,
+          authMode: "service-account" as const,
+          connectUrl: null,
+        };
+      }
+
+      if (!isGoogleDocsOAuthConfigured()) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message:
+            "Google OAuth is not configured on this server (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).",
+        });
+      }
+
+      const [existing] = await ctx.db
+        .select({
+          authMode: kitchenGoogleDocLinks.authMode,
+          docTitle: kitchenGoogleDocLinks.docTitle,
+          encryptedRefreshToken: kitchenGoogleDocLinks.encryptedRefreshToken,
+        })
+        .from(kitchenGoogleDocLinks)
+        .where(eq(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id))
+        .limit(1);
+
+      const now = new Date();
+      await ctx.db
+        .insert(kitchenGoogleDocLinks)
+        .values({
+          kitchenId: ctx.kitchen.id,
+          docId,
+          authMode: "oauth",
+          lastSyncError: null,
+          updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: kitchenGoogleDocLinks.kitchenId,
+          set: {
+            docId,
+            authMode: "oauth",
+            lastSyncError: null,
+            updatedAt: now,
+            ...(existing?.authMode !== "oauth"
+              ? {
+                  encryptedAccessToken: null,
+                  encryptedRefreshToken: null,
+                  tokenExpiresAt: null,
+                  connectedEmail: null,
+                }
+              : {}),
+          },
+        });
+
+      return {
+        docId,
+        docTitle: existing?.docTitle ?? null,
+        authMode: "oauth" as const,
+        connectUrl: `/api/kitchen/google-docs/connect?doc=${encodeURIComponent(docId)}&returnTo=${encodeURIComponent("/kitchen/settings")}`,
+      };
+    }),
+
+  unlinkGoogleDoc: kitchenProcedure.mutation(async ({ ctx }) => {
+    assertCanManageGoogleDoc(ctx);
+    const deleted = await ctx.db
+      .delete(kitchenGoogleDocLinks)
+      .where(eq(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id))
+      .returning({ id: kitchenGoogleDocLinks.id });
+    return { unlinked: deleted.length > 0 };
+  }),
 });
 
 export type AppRouter = typeof appRouter;

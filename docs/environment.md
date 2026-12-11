@@ -122,6 +122,16 @@ The defaults are a placeholder (Greenwich). Set the latitude, longitude and time
 | --- | --- |
 | `SOUS_TEST_POSTGRES_URL` | Optional PostgreSQL connection string for the real-database concurrency test suite (`app/src/lib/kitchens/races.pg.test.ts`), skipped when unset. Must point at a disposable, migrated database whose name contains `"test"` (for example `postgres://localhost:5432/sous_test`); the test deletes rows before every case. |
 
+## Linked Google Doc recipe book (optional)
+
+Any kitchen owner can optionally link a tabbed Google Doc under Settings (`kitchen_google_doc_links`) so tapping **Refresh** in Household Book syncs recipes one-way from that Doc instead of the built-in recipe list.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | none | Service-account email for shared Docs (`service-account` mode). Owners share their recipe Google Doc (Viewer) with this email. |
+| `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | none | PEM private key for the service account (literal `\n` sequences are accepted). |
+| `GOOGLE_DOCS_TOKEN_SECRET` | `BETTER_AUTH_SECRET` | Optional dedicated secret used with HKDF-SHA256 + AES-256-GCM to encrypt per-kitchen read-only Google OAuth tokens (`oauth` mode, reusing `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`). |
+
 ## Not in this copy
 
 The author's private copy also read credentials and document ids for a hosted document and spreadsheet service, a voice-assistant skill id, and deploy and browser-test settings. All of that code is removed here. The data it reached now sits behind the six hooks in `docs/hooks/`, which read no environment variables of their own until you write an implementation that does.

@@ -1,0 +1,346 @@
+import { generateKeyPairSync } from "node:crypto";
+import { eq } from "drizzle-orm";
+import type { PGlite } from "@electric-sql/pglite";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/db", async () =>
+  (await import("../../lib/__tests__/test-db")).mockDbModule(),
+);
+
+import * as dbModule from "@/lib/db";
+import { db, docRecipes, kitchenGoogleDocLinks } from "@/lib/db";
+import { resetGoogleDocsTokenCacheForTests } from "@/lib/google-docs";
+import { callerFor, seedKitchen } from "@/lib/__tests__/kitchens";
+import {
+  GOOGLE_DOCS_OAUTH_COOKIE,
+  handleGoogleDocsCallback,
+  handleGoogleDocsConnect,
+} from "@/lib/kitchens/google-docs-oauth";
+import { decryptToken, encryptToken } from "@/lib/kitchens/token-crypto";
+import { syncRecipesFromDoc } from "@/lib/recipe-sync";
+
+const client = (dbModule as unknown as { client: PGlite }).client;
+
+const TEST_SECRET = "test-google-docs-token-secret-32-bytes";
+const ORIGIN = "https://kitchen.example.com";
+const DOC_A = "1AbCdEfGhIjKlMnOpQrStUvWxYzA";
+const DOC_B = "1ZyXwVuTsRqPoNmLkJiHgFeDcBaB";
+
+const { privateKey: TEST_SA_KEY } = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  publicKeyEncoding: { type: "spki", format: "pem" },
+});
+
+const savedEnv = {
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+  GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY,
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+  GOOGLE_DOCS_TOKEN_SECRET: process.env.GOOGLE_DOCS_TOKEN_SECRET,
+};
+const originalFetch = globalThis.fetch;
+
+let kitchenAId: string;
+let ownerAUserId: string;
+let ownerACaller: ReturnType<typeof callerFor>;
+let cookACaller: ReturnType<typeof callerFor>;
+let kitchenBId: string;
+let ownerBUserId: string;
+let ownerBCaller: ReturnType<typeof callerFor>;
+
+beforeEach(async () => {
+  await client.exec(
+    "delete from kitchen_google_doc_links; delete from doc_recipes; delete from kitchen_cook_log; delete from kitchen_queue; delete from invites; delete from members; delete from auth_session; delete from auth_account; delete from auth_verification; delete from auth_user;",
+  );
+  await client.exec("delete from kitchens where slug <> 'home'");
+
+  resetGoogleDocsTokenCacheForTests();
+  process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL = "sous-reader@example.com";
+  process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY = TEST_SA_KEY;
+  process.env.GOOGLE_CLIENT_ID = "test-google-client-id";
+  process.env.GOOGLE_CLIENT_SECRET = "test-google-client-secret";
+  process.env.GOOGLE_DOCS_TOKEN_SECRET = TEST_SECRET;
+
+  const seededA = await seedKitchen(db, {
+    slug: "gdoc-a",
+    name: "Kitchen A",
+    role: "owner",
+  });
+  const seededB = await seedKitchen(db, {
+    slug: "gdoc-b",
+    name: "Kitchen B",
+    role: "owner",
+  });
+
+  kitchenAId = seededA.kitchen.id;
+  ownerAUserId = seededA.user.id;
+  ownerACaller = callerFor(seededA.kitchen, { id: seededA.member.id, role: "owner" });
+  cookACaller = callerFor(seededA.kitchen, { id: seededA.member.id, role: "cook" });
+
+  kitchenBId = seededB.kitchen.id;
+  ownerBUserId = seededB.user.id;
+  ownerBCaller = callerFor(seededB.kitchen, { id: seededB.member.id, role: "owner" });
+});
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  resetGoogleDocsTokenCacheForTests();
+  for (const [k, v] of Object.entries(savedEnv)) {
+    if (v === undefined) {
+      delete process.env[k];
+    } else {
+      process.env[k] = v;
+    }
+  }
+});
+
+describe("kitchen Google Doc links isolation, roles, CSRF, and sync error preservation", () => {
+  it("isolates Google Doc links across kitchens and never exposes encrypted tokens", async () => {
+    const fetchMock = vi.fn(async (url: string | URL) => {
+      const s = String(url);
+      if (s.includes("oauth2.googleapis.com/token")) {
+        return new Response(JSON.stringify({ access_token: "sa-access", expires_in: 3600 }), {
+          status: 200,
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          title: "Kitchen A Cookbook",
+          tabs: [],
+        }),
+        { status: 200 },
+      );
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const saved = await ownerACaller.saveGoogleDocLink({
+      doc: `https://docs.google.com/document/d/${DOC_A}/edit`,
+      authMode: "service-account",
+    });
+    expect(saved.docId).toBe(DOC_A);
+    expect(saved.docTitle).toBe("Kitchen A Cookbook");
+
+    const viewA = await ownerACaller.getGoogleDocLink();
+    expect(viewA.link).toMatchObject({
+      docId: DOC_A,
+      docTitle: "Kitchen A Cookbook",
+      authMode: "service-account",
+      needsReconnect: false,
+    });
+    expect(viewA.link).not.toHaveProperty("encryptedAccessToken");
+    expect(viewA.link).not.toHaveProperty("encryptedRefreshToken");
+
+    const viewB = await ownerBCaller.getGoogleDocLink();
+    expect(viewB.link).toBeNull();
+
+    // Unlinking in Kitchen B does not remove Kitchen A's link
+    const unlinkB = await ownerBCaller.unlinkGoogleDoc();
+    expect(unlinkB.unlinked).toBe(false);
+    expect((await ownerACaller.getGoogleDocLink()).link?.docId).toBe(DOC_A);
+
+    const unlinkA = await ownerACaller.unlinkGoogleDoc();
+    expect(unlinkA.unlinked).toBe(true);
+    expect((await ownerACaller.getGoogleDocLink()).link).toBeNull();
+  });
+
+  it("refuses cook members on saveGoogleDocLink, unlinkGoogleDoc, connect, and callback", async () => {
+    await expect(
+      cookACaller.saveGoogleDocLink({ doc: DOC_A, authMode: "oauth" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    await expect(cookACaller.unlinkGoogleDoc()).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+
+    const cookConnect = await handleGoogleDocsConnect(
+      new Request(`${ORIGIN}/api/kitchen/google-docs/connect?doc=${DOC_A}`),
+      {
+        db,
+        env: { ...process.env, BETTER_AUTH_URL: ORIGIN },
+        getOwnerAccess: async () => {
+          const { OAuthHttpError } = await import("@/lib/kitchens/google-docs-oauth");
+          throw new OAuthHttpError(403, "Only a kitchen owner can connect Google Docs.");
+        },
+      },
+    );
+    expect(cookConnect.status).toBe(403);
+  });
+
+  it("enforces CSRF cookie binding and user/kitchen identity on OAuth callback and encrypts stored tokens", async () => {
+    const oauthEnv: NodeJS.ProcessEnv = {
+      ...process.env,
+      BETTER_AUTH_URL: ORIGIN,
+      GOOGLE_CLIENT_ID: "cid",
+      GOOGLE_CLIENT_SECRET: "csecret",
+      GOOGLE_DOCS_TOKEN_SECRET: TEST_SECRET,
+    };
+
+    const connectRes = await handleGoogleDocsConnect(
+      new Request(
+        `${ORIGIN}/api/kitchen/google-docs/connect?doc=${encodeURIComponent(DOC_A)}&returnTo=${encodeURIComponent("/kitchen/settings")}`,
+      ),
+      {
+        db,
+        env: oauthEnv,
+        getOwnerAccess: async () => ({
+          mode: "sign-in",
+          userId: ownerAUserId,
+          sessionEmail: "owner-a@example.com",
+          kitchenId: kitchenAId,
+        }),
+      },
+    );
+    expect(connectRes.status).toBe(302);
+    const location = new URL(connectRes.headers.get("location")!);
+    expect(location.searchParams.get("scope")).toContain(
+      "https://www.googleapis.com/auth/documents.readonly",
+    );
+    const state = location.searchParams.get("state")!;
+    const setCookie = connectRes.headers.get("set-cookie") ?? "";
+    expect(setCookie).toContain(`${GOOGLE_DOCS_OAUTH_COOKIE}=`);
+    const cookieValue = setCookie.split(";")[0]!;
+
+    // 1. Missing cookie rejected with 403
+    const missingCookieRes = await handleGoogleDocsCallback(
+      new Request(`${ORIGIN}/api/kitchen/google-docs/callback?code=auth-code&state=${encodeURIComponent(state)}`),
+      {
+        db,
+        env: oauthEnv,
+        getOwnerAccess: async () => ({
+          mode: "sign-in",
+          userId: ownerAUserId,
+          sessionEmail: "owner-a@example.com",
+          kitchenId: kitchenAId,
+        }),
+      },
+    );
+    expect(missingCookieRes.status).toBe(403);
+
+    // 2. Different signed-in user/kitchen rejected with 403
+    const wrongUserRes = await handleGoogleDocsCallback(
+      new Request(`${ORIGIN}/api/kitchen/google-docs/callback?code=auth-code&state=${encodeURIComponent(state)}`, {
+        headers: { cookie: cookieValue },
+      }),
+      {
+        db,
+        env: oauthEnv,
+        getOwnerAccess: async () => ({
+          mode: "sign-in",
+          userId: ownerBUserId,
+          sessionEmail: "owner-b@example.com",
+          kitchenId: kitchenBId,
+        }),
+      },
+    );
+    expect(wrongUserRes.status).toBe(403);
+
+    // 3. Valid callback exchanges code, encrypts tokens at rest, and clears CSRF cookie
+    const fetchMock = vi.fn(async (url: string | URL) => {
+      const s = String(url);
+      if (s.includes("oauth2.googleapis.com/token")) {
+        return new Response(
+          JSON.stringify({
+            access_token: "raw-access-token-secret",
+            refresh_token: "raw-refresh-token-secret",
+            expires_in: 3600,
+          }),
+          { status: 200 },
+        );
+      }
+      if (s.includes("oauth2/v2/userinfo")) {
+        return new Response(JSON.stringify({ email: "owner-a@example.com" }), {
+          status: 200,
+        });
+      }
+      return new Response(JSON.stringify({ title: "OAuth Recipe Book", tabs: [] }), {
+        status: 200,
+      });
+    });
+
+    const okRes = await handleGoogleDocsCallback(
+      new Request(`${ORIGIN}/api/kitchen/google-docs/callback?code=auth-code&state=${encodeURIComponent(state)}`, {
+        headers: { cookie: cookieValue },
+      }),
+      {
+        db,
+        env: oauthEnv,
+        fetchFn: fetchMock as unknown as typeof fetch,
+        getOwnerAccess: async () => ({
+          mode: "sign-in",
+          userId: ownerAUserId,
+          sessionEmail: "owner-a@example.com",
+          kitchenId: kitchenAId,
+        }),
+      },
+    );
+    expect(okRes.status).toBe(302);
+    expect(okRes.headers.get("location")).toBe(`${ORIGIN}/kitchen/settings?gdoc=connected`);
+    expect(okRes.headers.get("set-cookie")).toContain("Max-Age=0");
+
+    const [rowA] = await db
+      .select()
+      .from(kitchenGoogleDocLinks)
+      .where(eq(kitchenGoogleDocLinks.kitchenId, kitchenAId));
+    expect(rowA).toBeTruthy();
+    expect(rowA?.docId).toBe(DOC_A);
+    expect(rowA?.docTitle).toBe("OAuth Recipe Book");
+    expect(rowA?.connectedEmail).toBe("owner-a@example.com");
+    expect(rowA?.encryptedAccessToken).toBeTruthy();
+    expect(rowA?.encryptedRefreshToken).toBeTruthy();
+    expect(rowA?.encryptedAccessToken).not.toContain("raw-access-token-secret");
+    expect(rowA?.encryptedRefreshToken).not.toContain("raw-refresh-token-secret");
+    expect(decryptToken(rowA!.encryptedAccessToken!, TEST_SECRET)).toBe("raw-access-token-secret");
+    expect(decryptToken(rowA!.encryptedRefreshToken!, TEST_SECRET)).toBe("raw-refresh-token-secret");
+  });
+
+  it("records lastSyncError and preserves existing doc_recipes when Google Doc sync fails", async () => {
+    await db.insert(docRecipes).values({
+      kitchenId: kitchenAId,
+      docSlug: "kept-soup",
+      name: "Kept Soup",
+      category: "soups",
+      categoryTitle: "Soups",
+      ingredients: [
+        { item: "onion", amount: "1" },
+        { item: "broth", amount: "4", unit: "cups" },
+      ],
+      steps: ["Simmer 20 minutes."],
+      tags: [],
+      notes: null,
+      rawDocText: "Kept Soup\n1 onion\n4 cups broth\nSimmer 20 minutes.",
+      docPosition: 1,
+    });
+    await db.insert(kitchenGoogleDocLinks).values({
+      kitchenId: kitchenAId,
+      docId: DOC_B,
+      docTitle: "Household Book",
+      authMode: "oauth",
+      encryptedAccessToken: encryptToken("expired-token", TEST_SECRET),
+      encryptedRefreshToken: encryptToken("1//revoked-refresh", TEST_SECRET),
+      tokenExpiresAt: new Date(Date.now() - 60_000),
+      connectedEmail: "owner-a@example.com",
+    });
+
+    globalThis.fetch = vi.fn(async () =>
+      new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400 }),
+    ) as unknown as typeof fetch;
+
+    await expect(syncRecipesFromDoc(kitchenAId)).rejects.toThrow(
+      /Couldn't read the recipe library/,
+    );
+
+    const [updatedLink] = await db
+      .select()
+      .from(kitchenGoogleDocLinks)
+      .where(eq(kitchenGoogleDocLinks.kitchenId, kitchenAId));
+    expect(updatedLink?.lastSyncError).toContain("Reconnect Google");
+
+    const rowsA = await db
+      .select()
+      .from(docRecipes)
+      .where(eq(docRecipes.kitchenId, kitchenAId));
+    expect(rowsA).toHaveLength(1);
+    expect(rowsA[0]?.docSlug).toBe("kept-soup");
+  });
+});

@@ -918,3 +918,49 @@ export const circleMembers = pgTable(
   },
   (t) => [index("circle_members_circle_idx").on(t.circleId)],
 ).enableRLS();
+
+// =============================================================================
+// Linked Google Doc recipe books
+// =============================================================================
+
+/**
+ * Per-kitchen link to a household Google Doc recipe book (optional).
+ * One doc per kitchen; syncs read-only into `doc_recipes` using either the
+ * shared service account (`service-account`) or owner-authorized read-only
+ * Google OAuth tokens encrypted at rest (`oauth`).
+ */
+export const kitchenGoogleDocLinks = pgTable(
+  "kitchen_google_doc_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kitchenId: uuid("kitchen_id")
+      .notNull()
+      .unique()
+      .references(() => kitchens.id, { onDelete: "cascade" }),
+    docId: text("doc_id").notNull(),
+    docTitle: text("doc_title"),
+    authMode: text("auth_mode").notNull(),
+    encryptedAccessToken: text("encrypted_access_token"),
+    encryptedRefreshToken: text("encrypted_refresh_token"),
+    tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }),
+    connectedEmail: text("connected_email"),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    lastSyncError: text("last_sync_error"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    check(
+      "kitchen_google_doc_links_doc_id_check",
+      sql`${t.docId} ~ '^[A-Za-z0-9_-]{10,128}$'`,
+    ),
+    check(
+      "kitchen_google_doc_links_auth_mode_check",
+      sql`${t.authMode} IN ('service-account', 'oauth')`,
+    ),
+  ],
+).enableRLS();

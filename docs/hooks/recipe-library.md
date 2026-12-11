@@ -2,7 +2,7 @@
 
 The household's own recipes, wherever they are kept, read into the app as the first book on the shelf. The cook opens the book, picks a recipe from its chapters and cooks it like any other; a Refresh on the book re-reads the collection.
 
-As shipped this hook is unconnected: the shelf shows only the bundled pack and there is no household book.
+As shipped this hook connects to the built-in per-kitchen recipe store (`app/src/lib/hooks/db-recipe-library.ts`), and an owner can also link a read-only Google Doc in Settings (`kitchen_google_doc_links`) so Refresh syncs directly from that Google Doc into `doc_recipes`.
 
 ## Interface
 

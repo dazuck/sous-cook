@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useRef, useState } from "react";
 import { COOKPACKS_COPY } from "@/components/cookpacks/copy";
@@ -48,6 +49,9 @@ export default function PackPage({ params }: PageProps) {
   const utils = trpc.useUtils();
   const signInMode = useSignInMode();
   const { data: view, error } = trpc.getPack.useQuery({ packId });
+  const googleDocLink = trpc.getGoogleDocLink.useQuery(undefined, {
+    enabled: view?.kind === "household",
+  });
   const settings = trpc.getKitchenSettings.useQuery(undefined, {
     enabled: signInMode,
   });
@@ -109,6 +113,7 @@ export default function PackPage({ params }: PageProps) {
       void utils.getPack.invalidate();
       void utils.getShelf.invalidate();
       void utils.libraryPlanReport.invalidate();
+      void utils.getGoogleDocLink.invalidate();
     },
     onError: (err) => {
       console.error("Refresh failed:", err.message);
@@ -116,6 +121,7 @@ export default function PackPage({ params }: PageProps) {
       void utils.getPack.invalidate();
       void utils.getShelf.invalidate();
       void utils.libraryPlanReport.invalidate();
+      void utils.getGoogleDocLink.invalidate();
       const synced = view?.syncedAt ? kitchenDate(view.syncedAt) : null;
       setRefreshStatus({
         text: allowanceSentence(err) ?? refreshFailedLine(refreshFailureCause(err.message), synced),
@@ -166,7 +172,37 @@ export default function PackPage({ params }: PageProps) {
         returnKey={packReturnKey(packId)}
       >
         {view ? (
-          <PackView
+          <>
+            {view.kind === "household" &&
+              googleDocLink.data?.link &&
+              (googleDocLink.data.link.needsReconnect ||
+                googleDocLink.data.link.lastSyncError) &&
+              (!signInMode || settings.data?.memberRole === "owner") && (
+                <p
+                  role="status"
+                  data-google-doc-status
+                  className={`${EDGE_X} pb-[var(--space-3)] ${LABEL}`}
+                >
+                  {googleDocLink.data.link.lastSyncError ??
+                    "Google Docs access needs to be reconnected."}{" "}
+                  {googleDocLink.data.link.authMode === "oauth" ? (
+                    <a
+                      href={`/api/kitchen/google-docs/connect?returnTo=${encodeURIComponent("/kitchen/cookpacks/household-book")}`}
+                      className="underline underline-offset-4 text-ink"
+                    >
+                      Reconnect Google
+                    </a>
+                  ) : (
+                    <Link
+                      href="/kitchen/settings"
+                      className="underline underline-offset-4 text-ink"
+                    >
+                      Check settings
+                    </Link>
+                  )}
+                </p>
+              )}
+            <PackView
             view={view}
             refresh={
               view.kind === "household"
@@ -234,6 +270,7 @@ export default function PackPage({ params }: PageProps) {
             initialAnchor={initialAnchor}
             onAnchor={(anchor) => window.history.replaceState(null, "", `#${anchor}`)}
           />
+          </>
         ) : (
           <p role="status" data-pack-absent={view === null || undefined} className={`pt-[calc(16*var(--cpx))] ${EDGE_X} ${LABEL}`}>
             {view === null ? COOKPACKS_COPY.notOnShelf : error ? COOKPACKS_COPY.shelfFailed : COOKPACKS_COPY.loading}

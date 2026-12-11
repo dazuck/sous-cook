@@ -86,6 +86,10 @@ import {
   type SavedPlan,
 } from "./library-cook-plans";
 import { isSettledPlanError } from "./kitchen/cook-plan-stamp";
+import {
+  getLinkedGoogleDocSource,
+  recordGoogleDocSyncResult,
+} from "./google-docs";
 import { isDbRecipeLibrarySource, type DbRecipeLibrarySource } from "./hooks/db-recipe-library";
 import { hook } from "./hooks/registry";
 import type { LibraryTab } from "./hooks/types";
@@ -914,26 +918,49 @@ export async function syncRecipesFromDoc(
 ): Promise<SyncRecipesResult> {
   const budget = options.planBudget ?? planBudget();
   const source = hook("recipe-library", kitchenId);
-  if (isDbRecipeLibrarySource(source)) {
-    return syncDatabaseBackedLibrary(kitchenId, source, budget, options);
-  }
+  let linkedDocTitle: string | null = null;
+  let isLinkedGoogleDoc = false;
   // Named, so the screen can tell a library out of reach (nothing written
   // yet) from a Refresh that stopped partway (`refreshFailureCause`).
   let tabs: LibraryTab[];
-  try {
-    tabs = await source.readTabs();
-  } catch (error) {
-    throw new Error(
-      `Couldn't read the recipe library: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
-    );
+
+  if (isDbRecipeLibrarySource(source)) {
+    const linkedDoc = await getLinkedGoogleDocSource(kitchenId);
+    if (!linkedDoc) {
+      return syncDatabaseBackedLibrary(kitchenId, source, budget, options);
+    }
+    isLinkedGoogleDoc = true;
+    try {
+      const read = await linkedDoc.readTabsWithMeta();
+      tabs = read.tabs;
+      linkedDocTitle = read.docTitle;
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      await recordGoogleDocSyncResult(kitchenId, { ok: false, error: msg });
+      throw new Error(`Couldn't read the recipe library: ${msg}`, {
+        cause: error,
+      });
+    }
+  } else {
+    try {
+      tabs = await source.readTabs();
+    } catch (error) {
+      throw new Error(
+        `Couldn't read the recipe library: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error },
+      );
+    }
   }
+
   const { chunks, skipped } = chunkRecipeTabs(tabs);
   if (chunks.length === 0) {
-    throw new Error(
+    const emptyMsg =
       "No recipes found in the recipe library. Each recipe should be its own " +
-        "tab, inside a category tab.",
-    );
+      "tab, inside a category tab.";
+    if (isLinkedGoogleDoc) {
+      await recordGoogleDocSyncResult(kitchenId, { ok: false, error: emptyMsg });
+    }
+    throw new Error(emptyMsg);
   }
 
   // The Doc's order first: free, and kept even if the run is cut short.
@@ -996,7 +1023,7 @@ export async function syncRecipesFromDoc(
   }
 
   const total = chunks.length + skipped.length;
-  return {
+  const result: SyncRecipesResult = {
     total,
     succeeded: total - failures.length,
     failed: failures.length,
@@ -1005,6 +1032,13 @@ export async function syncRecipesFromDoc(
     stale: await findStaleRecipes(kitchenId, slugsInDoc(chunks, skipped)),
     plans: tallyPlans(outcomes),
   };
+  if (isLinkedGoogleDoc) {
+    await recordGoogleDocSyncResult(kitchenId, {
+      ok: true,
+      docTitle: linkedDocTitle,
+    });
+  }
+  return result;
 }
 
 /** The sync's plans, counted over the recipes saved with one. */

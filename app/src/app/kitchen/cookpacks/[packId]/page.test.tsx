@@ -53,9 +53,19 @@ vi.mock("@/lib/trpc", () => ({
       getPackCircleShares: { invalidate: mockInvalidatePackCircleShares },
       getCircleDishes: { invalidate: mockInvalidateCircleDishes },
       getCollectionAuthoringInfo: { invalidate: vi.fn(() => Promise.resolve()) },
+      getGoogleDocLink: { invalidate: vi.fn(() => Promise.resolve()) },
     }),
     getPack: {
       useQuery: () => ({ data: currentView, error: null }),
+    },
+    getGoogleDocLink: {
+      useQuery: () => ({
+        data: {
+          link: null,
+          modes: { serviceAccountEmail: null, oauthAvailable: false },
+        },
+        error: null,
+      }),
     },
     getKitchenSettings: {
       useQuery: (_input?: unknown, opts?: { enabled?: boolean }) => ({

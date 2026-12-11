@@ -42,6 +42,8 @@ vi.mock("@/lib/trpc", () => ({
     useUtils: () => ({
       getKitchenSettings: { invalidate: vi.fn() },
       getCollectionAuthoringInfo: { invalidate: vi.fn() },
+      getGoogleDocLink: { invalidate: vi.fn() },
+      getShelf: { invalidate: vi.fn() },
       getCircleOverview: { invalidate: vi.fn() },
       getCircleDishes: { invalidate: vi.fn() },
       listKitchenWebhookTokens: {
@@ -62,6 +64,24 @@ vi.mock("@/lib/trpc", () => ({
         },
         error: null,
       }),
+    },
+    getGoogleDocLink: {
+      useQuery: () => ({
+        data: {
+          link: null,
+          modes: {
+            serviceAccountEmail: "reader@example.com",
+            oauthAvailable: true,
+          },
+        },
+        error: null,
+      }),
+    },
+    saveGoogleDocLink: {
+      useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+    },
+    unlinkGoogleDoc: {
+      useMutation: () => ({ mutate: vi.fn(), isPending: false }),
     },
     getKitchenSettings: {
       useQuery: () => ({
@@ -364,5 +384,17 @@ describe("KitchenSettingsPage Circle, About, and Feedback sections", () => {
     renderSettings();
     expect(document.getElementById("about")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Send feedback" })).toBeTruthy();
+  });
+
+  it("shows Linked Google Doc settings for owners and hides them for non-owner cooks", () => {
+    setSignInCookie(true);
+    state.memberRole = "owner";
+    renderSettings();
+    expect(document.querySelector("[data-google-doc-settings]")).toBeTruthy();
+    cleanup();
+
+    state.memberRole = "cook";
+    renderSettings();
+    expect(document.querySelector("[data-google-doc-settings]")).toBeNull();
   });
 });
