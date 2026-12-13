@@ -13,6 +13,10 @@ import {
   upsertKitchenPackByKitchenId,
 } from "@/lib/kitchens/packs";
 import { formatAuthoringRulesText } from "@/lib/cookpacks/authoring";
+import {
+  AGENT_MCP_TOOLS,
+  handleAgentToolCall,
+} from "@/lib/kitchens/agent-tools";
 import { PACKS_DIR, loadAppPackFiles } from "@/lib/shelf/load";
 import { loadLibraries } from "@/lib/shelf/registry";
 
@@ -156,6 +160,7 @@ const MCP_TOOLS: readonly McpToolDefinition[] = [
       required: ["pack"],
     },
   },
+  ...AGENT_MCP_TOOLS,
 ];
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -484,7 +489,14 @@ async function handleToolCall(
       }
     }
 
-    default:
+    default: {
+      const agentResult = await handleAgentToolCall(kitchenId, toolName, args);
+      if (agentResult !== null) {
+        return agentResult.ok
+          ? mcpToolSuccess(id, agentResult.payload)
+          : mcpToolError(id, agentResult.payload);
+      }
       return jsonRpcError(id, -32602, `Unknown tool: ${toolName}`);
+    }
   }
 }
