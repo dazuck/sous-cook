@@ -442,9 +442,17 @@ function LinkedGoogleDocSection() {
         </div>
       )}
 
-      {!hasAnyMode ? (
+      {!data ? (
+        // Until the link and the server's modes arrive, say so: "nothing is
+        // configured" would be wrong while loading or after a failed load.
+        <p role={query.error ? "status" : undefined} className={`mt-[var(--space-4)] ${LABEL} leading-[1.35]`}>
+          {query.error
+            ? `Couldn't load the linked Google Doc: ${query.error.message}`
+            : "Loading…"}
+        </p>
+      ) : !hasAnyMode ? (
         <p className={`mt-[var(--space-4)] ${LABEL} leading-[1.35]`}>
-          No Google Doc credentials are configured on this server. Set `GOOGLE_SERVICE_ACCOUNT_EMAIL` + `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` or Google OAuth environment variables to enable linking.
+          No Google Doc credentials are configured on this server. Set GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY, or the Google OAuth variables, to enable linking.
         </p>
       ) : (
         <form onSubmit={onSubmit} className="mt-[var(--space-4)] flex flex-col gap-[var(--space-3)]">

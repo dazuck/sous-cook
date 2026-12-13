@@ -22,12 +22,25 @@ const state: {
     circleName: string | null;
     members: Array<{ kitchenId: string; name: string; isSelf: boolean }>;
   };
+  googleDocQuery: {
+    data:
+      | {
+          link: null;
+          modes: { serviceAccountEmail: string | null; oauthAvailable: boolean };
+        }
+      | undefined;
+    error: { message: string } | null;
+  };
 } = {
   memberRole: "owner",
   tokens: [],
   listCalls: 0,
   nextTokenNum: 1,
   circleOverview: { inCircle: false, circleName: null, members: [] },
+  googleDocQuery: {
+    data: { link: null, modes: { serviceAccountEmail: "reader@example.com", oauthAvailable: true } },
+    error: null,
+  },
 };
 
 const leaveCircleMock = vi.fn();
@@ -66,16 +79,7 @@ vi.mock("@/lib/trpc", () => ({
       }),
     },
     getGoogleDocLink: {
-      useQuery: () => ({
-        data: {
-          link: null,
-          modes: {
-            serviceAccountEmail: "reader@example.com",
-            oauthAvailable: true,
-          },
-        },
-        error: null,
-      }),
+      useQuery: () => state.googleDocQuery,
     },
     saveGoogleDocLink: {
       useMutation: () => ({ mutate: vi.fn(), isPending: false }),
@@ -194,6 +198,10 @@ beforeEach(() => {
   state.listCalls = 0;
   state.nextTokenNum = 1;
   state.circleOverview = { inCircle: false, circleName: null, members: [] };
+  state.googleDocQuery = {
+    data: { link: null, modes: { serviceAccountEmail: "reader@example.com", oauthAvailable: true } },
+    error: null,
+  };
   leaveCircleMock.mockReset();
   rerenderTrigger = null;
   setSignInCookie(false);
@@ -396,5 +404,31 @@ describe("KitchenSettingsPage Circle, About, and Feedback sections", () => {
     state.memberRole = "cook";
     renderSettings();
     expect(document.querySelector("[data-google-doc-settings]")).toBeNull();
+  });
+
+  it("says the Doc link is loading, or couldn't load, rather than that nothing is configured", () => {
+    setSignInCookie(true);
+    state.memberRole = "owner";
+    const section = () => document.querySelector("[data-google-doc-settings]")!;
+
+    state.googleDocQuery = { data: undefined, error: null };
+    renderSettings();
+    expect(section().textContent).not.toContain("No Google Doc credentials");
+    expect(section().textContent).toContain("Loading");
+    cleanup();
+
+    state.googleDocQuery = { data: undefined, error: { message: "Network down" } };
+    renderSettings();
+    expect(section().textContent).not.toContain("No Google Doc credentials");
+    expect(section().textContent).toContain("Couldn't load the linked Google Doc: Network down");
+    cleanup();
+
+    state.googleDocQuery = {
+      data: { link: null, modes: { serviceAccountEmail: null, oauthAvailable: false } },
+      error: null,
+    };
+    renderSettings();
+    expect(section().textContent).toContain("No Google Doc credentials are configured on this server.");
+    expect(section().textContent).not.toContain("`");
   });
 });
