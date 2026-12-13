@@ -296,7 +296,8 @@ describe("MCP protocol and auth", () => {
     const listBody = (await listRes.json()) as {
       result: { tools: Array<{ name: string; description: string; inputSchema: unknown }> };
     };
-    expect(listBody.result.tools.map((t) => t.name)).toEqual([
+    // The kitchen agent's tools follow these six (agent-tools.test.ts).
+    expect(listBody.result.tools.map((t) => t.name).slice(0, 6)).toEqual([
       "queue_recipe",
       "read_cook_log",
       "get_kitchen_context",
