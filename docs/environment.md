@@ -132,6 +132,9 @@ Any kitchen owner can optionally link a tabbed Google Doc under Settings (`kitch
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | none | PEM private key for the service account (literal `\n` sequences are accepted). |
 | `GOOGLE_DOCS_TOKEN_SECRET` | `BETTER_AUTH_SECRET` | Optional dedicated secret used with HKDF-SHA256 + AES-256-GCM to encrypt per-kitchen read-only Google OAuth tokens (`oauth` mode, reusing `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`). |
 
+- **One service account serves every kitchen.** It can read every Doc shared with it, so in `service-account` mode any kitchen owner on the deployment who knows a Doc's id can link that Doc and sync its recipes into their own kitchen. Share a Doc with the service account only if every kitchen on the deployment may read it; otherwise use `oauth` mode, which reads with the owner's own Google account.
+- **Changing the token secret disconnects `oauth` links.** Tokens stored under the old `GOOGLE_DOCS_TOKEN_SECRET` (or `BETTER_AUTH_SECRET`, when no dedicated secret is set) no longer decrypt, and each such kitchen's Refresh fails until its owner connects Google again in Settings. Set a dedicated `GOOGLE_DOCS_TOKEN_SECRET` before linking if you expect to rotate `BETTER_AUTH_SECRET`.
+
 ## Not in this copy
 
 The author's private copy also read credentials and document ids for a hosted document and spreadsheet service, a voice-assistant skill id, and deploy and browser-test settings. All of that code is removed here. The data it reached now sits behind the six hooks in `docs/hooks/`, which read no environment variables of their own until you write an implementation that does.
