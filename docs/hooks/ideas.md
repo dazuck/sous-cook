@@ -73,9 +73,9 @@ So with `ideas` connected alone, "Save as inspiration" works and the list fills,
 
 ## A minimal implementation
 
-A text file. `readText()` reads it (a missing file is `""`); `append()` appends the line and a newline. Use an append-mode write so two saves at once can't lose one.
+A text file. `readText()` reads it (a missing file is `""`); `append()` appends the line and a newline (use an append-mode write so two saves at once can't lose one); `remove()` reads the lines, drops the first matching line, and writes the rest back.
 
-A Postgres table `ideas(id serial primary key, line text not null)` with `readText()` joining the lines in `id` order works as well and needs no file system. A shared document, which is how the author's deployment kept it, lets the household add ideas from anywhere.
+A Postgres table `ideas(id serial primary key, line text not null)` with `readText()` joining the lines in `id` order and `remove()` deleting the first matching row by `id` works as well and needs no file system. A shared document, which is how the author's deployment kept it, lets the household add ideas from anywhere.
 
 ## Connecting it
 
