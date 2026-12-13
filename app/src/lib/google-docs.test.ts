@@ -4,9 +4,11 @@ import {
   docsDocumentToLibraryTabs,
   extractGoogleDocId,
   fetchGoogleDoc,
+  getAvailableGoogleDocModes,
   getServiceAccountAccessToken,
   GoogleDocReconnectRequiredError,
   GoogleDocUnauthorizedError,
+  isGoogleDocsOAuthConfigured,
   refreshGoogleDocsOAuthToken,
   resetGoogleDocsTokenCacheForTests,
 } from "./google-docs";
@@ -168,6 +170,20 @@ describe("google-docs", () => {
     expect(chunks[0]!.rawText).toBe(
       "Tomato soup\n2 lb tomatoes\n1 onion\nSimmer 20 minutes.\nBlend and season.\n1 cup (heaped) | stock",
     );
+  });
+
+  it("offers oauth mode only when tokens could be encrypted", () => {
+    const client = { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret" };
+    // Single-kitchen mode needs no BETTER_AUTH_SECRET; without a token secret
+    // the connect would answer 500, so the mode isn't offered.
+    expect(isGoogleDocsOAuthConfigured(client)).toBe(false);
+    expect(getAvailableGoogleDocModes(client).oauthAvailable).toBe(false);
+    expect(isGoogleDocsOAuthConfigured({ ...client, GOOGLE_DOCS_TOKEN_SECRET: "  " })).toBe(false);
+    expect(isGoogleDocsOAuthConfigured({ ...client, BETTER_AUTH_SECRET: "b".repeat(32) })).toBe(true);
+    expect(
+      isGoogleDocsOAuthConfigured({ ...client, GOOGLE_DOCS_TOKEN_SECRET: "", BETTER_AUTH_SECRET: "b".repeat(32) }),
+    ).toBe(true);
+    expect(isGoogleDocsOAuthConfigured({ GOOGLE_CLIENT_ID: "id", GOOGLE_DOCS_TOKEN_SECRET: "s" })).toBe(false);
   });
 
   it("asks the Docs API for the document without suggestions, in both modes", async () => {

@@ -17,7 +17,11 @@ import {
   getBetterAuthOrigin,
   type DeploymentMode,
 } from "./deployment";
-import { encryptToken, resolveTokenEncryptionSecret } from "./token-crypto";
+import {
+  encryptToken,
+  resolveTokenEncryptionSecret,
+  tokenSecretFromEnv,
+} from "./token-crypto";
 
 export const GOOGLE_DOCS_OAUTH_COOKIE = "sous-gdoc-oauth";
 const STATE_TTL_MS = 10 * 60 * 1000;
@@ -314,9 +318,7 @@ export async function handleGoogleDocsConnect(
 
   let secret: string;
   try {
-    secret = resolveTokenEncryptionSecret(
-      env.GOOGLE_DOCS_TOKEN_SECRET ?? env.BETTER_AUTH_SECRET,
-    );
+    secret = resolveTokenEncryptionSecret(tokenSecretFromEnv(env));
   } catch (err) {
     return NextResponse.json(
       {
@@ -410,9 +412,7 @@ export async function handleGoogleDocsCallback(
 
   let secret: string;
   try {
-    secret = resolveTokenEncryptionSecret(
-      env.GOOGLE_DOCS_TOKEN_SECRET ?? env.BETTER_AUTH_SECRET,
-    );
+    secret = resolveTokenEncryptionSecret(tokenSecretFromEnv(env));
   } catch (err) {
     return attachClearCookie(
       NextResponse.json(

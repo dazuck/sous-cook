@@ -3,6 +3,7 @@ import {
   decryptToken,
   encryptToken,
   resolveTokenEncryptionSecret,
+  tokenSecretFromEnv,
 } from "./token-crypto";
 
 describe("token-crypto", () => {
@@ -59,5 +60,21 @@ describe("token-crypto", () => {
 
     process.env.GOOGLE_DOCS_TOKEN_SECRET = "dedicated-docs-secret";
     expect(resolveTokenEncryptionSecret()).toBe("dedicated-docs-secret");
+  });
+
+  it("treats a blank GOOGLE_DOCS_TOKEN_SECRET as unset and falls back to BETTER_AUTH_SECRET", () => {
+    // A variable added with no value (an empty line in an env file, or an
+    // empty value on the host) must not hide the fallback.
+    process.env.BETTER_AUTH_SECRET = "auth-fallback-secret";
+    for (const blank of ["", "   "]) {
+      process.env.GOOGLE_DOCS_TOKEN_SECRET = blank;
+      expect(resolveTokenEncryptionSecret()).toBe("auth-fallback-secret");
+      expect(resolveTokenEncryptionSecret(blank)).toBe("auth-fallback-secret");
+      expect(
+        tokenSecretFromEnv({ GOOGLE_DOCS_TOKEN_SECRET: blank, BETTER_AUTH_SECRET: "from-env" }),
+      ).toBe("from-env");
+    }
+    expect(tokenSecretFromEnv({ GOOGLE_DOCS_TOKEN_SECRET: " ", BETTER_AUTH_SECRET: "" })).toBeNull();
+    expect(tokenSecretFromEnv({})).toBeNull();
   });
 });

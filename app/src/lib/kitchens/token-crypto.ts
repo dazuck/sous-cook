@@ -12,16 +12,27 @@ const HKDF_SALT = "sous-google-docs-tokens-v1";
 const HKDF_INFO = "aes-256-gcm-key";
 
 /**
+ * The token secret an environment gives: `GOOGLE_DOCS_TOKEN_SECRET`, else
+ * `BETTER_AUTH_SECRET`. A blank value counts as unset, so a variable added
+ * with no value never hides the fallback. `null` when neither is set.
+ */
+export function tokenSecretFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): string | null {
+  for (const value of [env.GOOGLE_DOCS_TOKEN_SECRET, env.BETTER_AUTH_SECRET]) {
+    const trimmed = value?.trim();
+    if (trimmed) return trimmed;
+  }
+  return null;
+}
+
+/**
  * Resolves the secret used to derive per-application encryption keys for
  * kitchen-linked Google OAuth tokens. Prefers `GOOGLE_DOCS_TOKEN_SECRET`,
  * falling back to `BETTER_AUTH_SECRET` when deployed with sign-in.
  */
-export function resolveTokenEncryptionSecret(explicit?: string): string {
-  const secret = (
-    explicit ??
-    process.env.GOOGLE_DOCS_TOKEN_SECRET ??
-    process.env.BETTER_AUTH_SECRET
-  )?.trim();
+export function resolveTokenEncryptionSecret(explicit?: string | null): string {
+  const secret = explicit?.trim() || tokenSecretFromEnv();
   if (!secret) {
     throw new Error(
       "GOOGLE_DOCS_TOKEN_SECRET or BETTER_AUTH_SECRET must be set to encrypt linked Google Docs tokens.",

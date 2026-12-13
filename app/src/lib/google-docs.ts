@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "./db";
 import { kitchenGoogleDocLinks } from "../../drizzle/schema";
 import type { LibraryTab } from "./hooks/types";
-import { decryptToken, encryptToken } from "./kitchens/token-crypto";
+import { decryptToken, encryptToken, tokenSecretFromEnv } from "./kitchens/token-crypto";
 
 export const GOOGLE_DOC_ID_RE = /^[A-Za-z0-9_-]{10,128}$/;
 export const GOOGLE_DOCS_READONLY_SCOPE =
@@ -143,8 +143,13 @@ export function getServiceAccountConfig(
 export function isGoogleDocsOAuthConfigured(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
+  // Without a token secret the tokens could not be stored (connect would
+  // answer 500), so oauth mode is not offered. Sign-in mode always has
+  // BETTER_AUTH_SECRET; single-kitchen mode may not.
   return Boolean(
-    env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim(),
+    env.GOOGLE_CLIENT_ID?.trim() &&
+      env.GOOGLE_CLIENT_SECRET?.trim() &&
+      tokenSecretFromEnv(env),
   );
 }
 
