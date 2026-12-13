@@ -1,6 +1,10 @@
 import { and, desc, eq, gte, isNull } from "drizzle-orm";
 import { authUser, db, kitchenCookLog, kitchens, members } from "@/lib/db";
+import { connected } from "@/lib/hooks/connected";
 import { cookLogTimestamp, normalizeRecipeName } from "@/lib/hooks/cook-log";
+import { isFoodInventoryHeading } from "@/lib/hooks/pantry";
+import { hook } from "@/lib/hooks/registry";
+import type { PantryAddition, PantryUpdateAction } from "@/lib/hooks/types";
 import {
   CookLogEntryNotFound,
   updateCookLogEntry,
@@ -23,6 +27,9 @@ export type AgentToolResult =
 
 const NOTE_LIMIT = 500;
 const TITLE_LIMIT = 200;
+const LINE_LIMIT = 200;
+const SECTION_LIMIT = 100;
+const MAX_LIST_ITEMS = 50;
 const MAX_UNRATED_COOKS_LIMIT = 100;
 const MAX_UNRATED_DAYS = 14;
 const DEFAULT_UNRATED_DAYS = 1;
@@ -127,6 +134,85 @@ export const AGENT_MCP_TOOLS: readonly AgentMcpToolDefinition[] = [
       required: ["recipeTitle"],
     },
   },
+  {
+    name: "read_pantry",
+    description:
+      "Read this kitchen's pantry sections and lines in order, marking which sections hold food.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
+    name: "add_pantry_items",
+    description:
+      "Add lines to this kitchen's food pantry sections, skipping lines already present in a food section or repeated in the same call.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        items: {
+          type: "array",
+          minItems: 1,
+          maxItems: MAX_LIST_ITEMS,
+          description: "1 to 50 pantry items to add.",
+          items: {
+            type: "object",
+            properties: {
+              text: {
+                type: "string",
+                description: "Pantry line to add (1 to 200 characters).",
+              },
+              section: {
+                type: "string",
+                description:
+                  "Optional suggested food section name (1 to 100 characters).",
+              },
+            },
+            required: ["text"],
+          },
+        },
+      },
+      required: ["items"],
+    },
+  },
+  {
+    name: "change_pantry_items",
+    description:
+      "Replace or remove existing lines in this kitchen's food pantry sections.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        changes: {
+          type: "array",
+          minItems: 1,
+          maxItems: MAX_LIST_ITEMS,
+          description: "1 to 50 line replacements or removals.",
+          items: {
+            type: "object",
+            properties: {
+              line: {
+                type: "string",
+                description:
+                  "Existing food-section line to match, ignoring case and surrounding space (1 to 200 characters).",
+              },
+              newText: {
+                type: "string",
+                description:
+                  "Replacement line text (1 to 200 characters). Omit to remove the line.",
+              },
+              section: {
+                type: "string",
+                description:
+                  "Optional food section hint when the same line appears in multiple sections (1 to 100 characters).",
+              },
+            },
+            required: ["line"],
+          },
+        },
+      },
+      required: ["changes"],
+    },
+  },
 ];
 
 interface CookEntryShape {
@@ -204,6 +290,34 @@ function parseNonBlankStringArg(
     );
   }
   return trimmed;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function parseObjectListArg(
+  value: unknown,
+  name: string,
+): Record<string, unknown>[] | AgentToolError {
+  if (!Array.isArray(value)) {
+    return toolError("invalid_arguments", `${name} must be an array.`);
+  }
+  if (value.length < 1 || value.length > MAX_LIST_ITEMS) {
+    return toolError(
+      "invalid_arguments",
+      `${name} must contain between 1 and ${MAX_LIST_ITEMS} items.`,
+    );
+  }
+  for (let i = 0; i < value.length; i += 1) {
+    if (!isPlainObject(value[i])) {
+      return toolError(
+        "invalid_arguments",
+        `${name}[${i}] must be an object.`,
+      );
+    }
+  }
+  return value as Record<string, unknown>[];
 }
 
 function isErrorResult(value: unknown): value is AgentToolError {
@@ -552,6 +666,226 @@ export async function logCookFromAgent(
   });
 }
 
+export async function readPantryForKitchen(
+  kitchenId: string,
+): Promise<AgentToolResult> {
+  if (!connected.pantry) {
+    return toolError("not_connected", "The pantry hook is not connected.");
+  }
+  const sections = await hook("pantry", kitchenId).readSections();
+  return toolSuccess({
+    sections: sections.map((section) => ({
+      heading: section.rawHeading,
+      food: isFoodInventoryHeading(section.rawHeading),
+      items: section.items,
+    })),
+  });
+}
+
+export async function addPantryItemsForKitchen(
+  kitchenId: string,
+  args: Record<string, unknown>,
+): Promise<AgentToolResult> {
+  const rawItems = parseObjectListArg(args.items, "items");
+  if (isErrorResult(rawItems)) return rawItems;
+
+  const parsedItems: PantryAddition[] = [];
+  for (let i = 0; i < rawItems.length; i += 1) {
+    const entry = rawItems[i]!;
+    const text = parseNonBlankStringArg(
+      entry.text,
+      `items[${i}].text`,
+      LINE_LIMIT,
+    );
+    if (isErrorResult(text)) return text;
+
+    let section: string | undefined;
+    if (entry.section !== undefined) {
+      const parsedSection = parseNonBlankStringArg(
+        entry.section,
+        `items[${i}].section`,
+        SECTION_LIMIT,
+      );
+      if (isErrorResult(parsedSection)) return parsedSection;
+      section = parsedSection;
+    }
+
+    parsedItems.push(section !== undefined ? { text, section } : { text });
+  }
+
+  if (!connected.pantry) {
+    return toolError("not_connected", "The pantry hook is not connected.");
+  }
+
+  const pantry = hook("pantry", kitchenId);
+  const sections = await pantry.readSections();
+  const seen = new Set<string>();
+  for (const section of sections) {
+    if (!isFoodInventoryHeading(section.rawHeading)) continue;
+    for (const line of section.items) {
+      const norm = line.trim().toLowerCase();
+      if (norm.length > 0) seen.add(norm);
+    }
+  }
+
+  const toAdd: PantryAddition[] = [];
+  const skipped: string[] = [];
+  for (const item of parsedItems) {
+    const key = item.text.toLowerCase();
+    if (seen.has(key)) {
+      skipped.push(item.text);
+      continue;
+    }
+    seen.add(key);
+    toAdd.push(item);
+  }
+
+  if (toAdd.length === 0) {
+    return toolSuccess({ added: 0, skipped });
+  }
+
+  const { added } = await pantry.addItems(toAdd);
+  return toolSuccess({ added, skipped });
+}
+
+interface ParsedPantryChange {
+  line: string;
+  newText?: string;
+  section?: string;
+}
+
+export async function changePantryItemsForKitchen(
+  kitchenId: string,
+  args: Record<string, unknown>,
+): Promise<AgentToolResult> {
+  const rawChanges = parseObjectListArg(args.changes, "changes");
+  if (isErrorResult(rawChanges)) return rawChanges;
+
+  const parsedChanges: ParsedPantryChange[] = [];
+  for (let i = 0; i < rawChanges.length; i += 1) {
+    const entry = rawChanges[i]!;
+    const line = parseNonBlankStringArg(
+      entry.line,
+      `changes[${i}].line`,
+      LINE_LIMIT,
+    );
+    if (isErrorResult(line)) return line;
+
+    let newText: string | undefined;
+    if (entry.newText !== undefined) {
+      const parsedNewText = parseNonBlankStringArg(
+        entry.newText,
+        `changes[${i}].newText`,
+        LINE_LIMIT,
+      );
+      if (isErrorResult(parsedNewText)) return parsedNewText;
+      newText = parsedNewText;
+    }
+
+    let section: string | undefined;
+    if (entry.section !== undefined) {
+      const parsedSection = parseNonBlankStringArg(
+        entry.section,
+        `changes[${i}].section`,
+        SECTION_LIMIT,
+      );
+      if (isErrorResult(parsedSection)) return parsedSection;
+      section = parsedSection;
+    }
+
+    parsedChanges.push({
+      line,
+      ...(newText !== undefined ? { newText } : {}),
+      ...(section !== undefined ? { section } : {}),
+    });
+  }
+
+  if (!connected.pantry) {
+    return toolError("not_connected", "The pantry hook is not connected.");
+  }
+
+  const pantry = hook("pantry", kitchenId);
+  const sections = await pantry.readSections();
+  const candidates: Array<{
+    index: number;
+    sectionHeading: string;
+    normalized: string;
+  }> = [];
+
+  let candidateIndex = 0;
+  for (const section of sections) {
+    if (!isFoodInventoryHeading(section.rawHeading)) continue;
+    const sectionHeading = section.rawHeading.trim().toLowerCase();
+    for (const item of section.items) {
+      const normalized = item.trim().toLowerCase();
+      if (normalized.length === 0) continue;
+      candidates.push({
+        index: candidateIndex,
+        sectionHeading,
+        normalized,
+      });
+      candidateIndex += 1;
+    }
+  }
+
+  const taken = new Set<number>();
+  const actions: PantryUpdateAction[] = [];
+  const notFound: string[] = [];
+
+  for (const change of parsedChanges) {
+    const target = change.line.toLowerCase();
+    const sectionHint = change.section?.toLowerCase() ?? "";
+
+    let matched =
+      sectionHint !== ""
+        ? candidates.find(
+            (c) =>
+              !taken.has(c.index) &&
+              c.sectionHeading === sectionHint &&
+              c.normalized === target,
+          )
+        : undefined;
+
+    if (!matched) {
+      matched = candidates.find(
+        (c) => !taken.has(c.index) && c.normalized === target,
+      );
+    }
+
+    if (!matched) {
+      notFound.push(change.line);
+      continue;
+    }
+
+    taken.add(matched.index);
+    actions.push(
+      change.newText !== undefined
+        ? {
+            action: "decrement",
+            oldText: change.line,
+            newText: change.newText,
+            ...(change.section !== undefined
+              ? { section: change.section }
+              : {}),
+          }
+        : {
+            action: "delete",
+            oldText: change.line,
+            ...(change.section !== undefined
+              ? { section: change.section }
+              : {}),
+          },
+    );
+  }
+
+  if (actions.length === 0) {
+    return toolSuccess({ updated: 0, notFound });
+  }
+
+  const { updated } = await pantry.applyUpdates(actions);
+  return toolSuccess({ updated, notFound });
+}
+
 export async function handleAgentToolCall(
   kitchenId: string,
   toolName: string,
@@ -566,6 +900,12 @@ export async function handleAgentToolCall(
       return addCookNoteByEntryId(kitchenId, args);
     case "log_cook":
       return logCookFromAgent(kitchenId, args);
+    case "read_pantry":
+      return readPantryForKitchen(kitchenId);
+    case "add_pantry_items":
+      return addPantryItemsForKitchen(kitchenId, args);
+    case "change_pantry_items":
+      return changePantryItemsForKitchen(kitchenId, args);
     default:
       return null;
   }

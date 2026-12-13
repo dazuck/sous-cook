@@ -6,7 +6,7 @@
 
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { PGlite } from "@electric-sql/pglite";
 import { FakeProviderController } from "@/lib/__tests__/fake-provider";
 
@@ -21,7 +21,12 @@ vi.mock("@/lib/db", async () =>
 );
 
 import * as dbModule from "@/lib/db";
-import { db, kitchenCookLog } from "@/lib/db";
+import {
+  db,
+  kitchenCookLog,
+  kitchenPantryItems,
+  kitchenPantrySections,
+} from "@/lib/db";
 import {
   homeKitchen,
   mintToken,
@@ -31,6 +36,7 @@ import {
 import { stubSignInEnv } from "@/lib/__tests__/test-auth";
 import { resetDeploymentCheckForTests } from "@/lib/kitchens/deployment";
 import { resetWebhookRateLimitsForTests } from "@/lib/kitchens/webhook-rate-limit";
+import { connected } from "@/lib/hooks/connected";
 import { cookLogTimestamp } from "@/lib/hooks/cook-log";
 import { POST as mcpPost } from "./route";
 
@@ -131,6 +137,43 @@ async function cookRow(id: string) {
     .where(eq(kitchenCookLog.id, id))
     .limit(1);
   return row;
+}
+
+async function seedPantry(
+  kitchenId: string,
+  sections: Array<{ heading: string; items: string[] }>,
+) {
+  for (const section of sections) {
+    const [s] = await db
+      .insert(kitchenPantrySections)
+      .values({ kitchenId, rawHeading: section.heading })
+      .returning();
+    if (!s) throw new Error("seedPantry failed");
+    for (const text of section.items) {
+      await db
+        .insert(kitchenPantryItems)
+        .values({ kitchenId, sectionId: s.id, text });
+    }
+  }
+}
+
+async function pantryLines(kitchenId: string): Promise<string[]> {
+  const rows = await db
+    .select({
+      heading: kitchenPantrySections.rawHeading,
+      text: kitchenPantryItems.text,
+    })
+    .from(kitchenPantryItems)
+    .innerJoin(
+      kitchenPantrySections,
+      eq(kitchenPantryItems.sectionId, kitchenPantrySections.id),
+    )
+    .where(eq(kitchenPantryItems.kitchenId, kitchenId))
+    .orderBy(
+      asc(kitchenPantrySections.position),
+      asc(kitchenPantryItems.position),
+    );
+  return rows.map((r) => `${r.heading}: ${r.text}`);
 }
 
 beforeEach(async () => {
@@ -518,5 +561,358 @@ describe("Package 1 cook log rules", () => {
     expect(rated.isError).toBe(false);
     expect(rated.payload.previousRating).toBeNull();
     expect(rated.payload.entry.rating).toBe(5);
+  });
+});
+
+describe("Package 2 pantry rules", () => {
+  it("lists the three pantry agent tools directly after the four cook-log tools", async () => {
+    const res = await mcpPost(
+      new Request("http://localhost:3000/api/mcp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tokenA}`,
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      result: {
+        tools: Array<{
+          name: string;
+          description: string;
+          inputSchema: { type: string };
+        }>;
+      };
+    };
+    expect(body.result.tools.slice(10, 13).map((t) => t.name)).toEqual([
+      "read_pantry",
+      "add_pantry_items",
+      "change_pantry_items",
+    ]);
+    for (const tool of body.result.tools.slice(10, 13)) {
+      expect(tool.description.length).toBeGreaterThan(10);
+      expect(tool.inputSchema.type).toBe("object");
+    }
+  });
+
+  it("answers not_connected when the pantry hook is switched off, while still validating arguments first", async () => {
+    await seedPantry(kitchenA.id, [{ heading: "Fridge", items: ["Milk"] }]);
+    const previous = connected.pantry;
+    connected.pantry = false;
+    try {
+      const read = await callTool<{ error: string; message: string }>(
+        "read_pantry",
+        {},
+        tokenA,
+      );
+      expect(read.isError).toBe(true);
+      expect(read.payload.error).toBe("not_connected");
+
+      const add = await callTool<{ error: string }>(
+        "add_pantry_items",
+        { items: [{ text: "Eggs" }] },
+        tokenA,
+      );
+      expect(add.isError).toBe(true);
+      expect(add.payload.error).toBe("not_connected");
+
+      const change = await callTool<{ error: string }>(
+        "change_pantry_items",
+        { changes: [{ line: "Milk" }] },
+        tokenA,
+      );
+      expect(change.isError).toBe(true);
+      expect(change.payload.error).toBe("not_connected");
+
+      // Invalid arguments must still be rejected as invalid_arguments before checking hook state.
+      const badAdd = await callTool<{ error: string }>(
+        "add_pantry_items",
+        { items: [] },
+        tokenA,
+      );
+      expect(badAdd.isError).toBe(true);
+      expect(badAdd.payload.error).toBe("invalid_arguments");
+
+      const badChange = await callTool<{ error: string }>(
+        "change_pantry_items",
+        { changes: [{ line: "Milk", newText: "   " }] },
+        tokenA,
+      );
+      expect(badChange.isError).toBe(true);
+      expect(badChange.payload.error).toBe("invalid_arguments");
+    } finally {
+      connected.pantry = previous;
+    }
+
+    expect(await pantryLines(kitchenA.id)).toEqual(["Fridge: Milk"]);
+  });
+
+  it("read_pantry returns empty sections for a fresh kitchen and marks both Our setup and Our family as non-food", async () => {
+    const empty = await callTool<{
+      sections: Array<{ heading: string; food: boolean; items: string[] }>;
+    }>("read_pantry", {}, tokenA);
+    expect(empty.isError).toBe(false);
+    expect(empty.payload.sections).toEqual([]);
+
+    await seedPantry(kitchenA.id, [
+      { heading: "Fridge", items: ["Milk"] },
+      { heading: "Our setup", items: ["Cast iron"] },
+      { heading: "Our family notes", items: ["No peanuts"] },
+    ]);
+
+    const filled = await callTool<{
+      sections: Array<{ heading: string; food: boolean; items: string[] }>;
+    }>("read_pantry", {}, tokenA);
+    expect(filled.isError).toBe(false);
+    expect(filled.payload.sections).toEqual([
+      { heading: "Fridge", food: true, items: ["Milk"] },
+      { heading: "Our setup", food: false, items: ["Cast iron"] },
+      { heading: "Our family notes", food: false, items: ["No peanuts"] },
+    ]);
+  });
+
+  it("add_pantry_items trims, ignores non-food lines for dedup, handles all-skipped calls, enforces code-point limits and 50-item max", async () => {
+    await seedPantry(kitchenA.id, [
+      { heading: "Fridge", items: ["Milk"] },
+      { heading: "Our setup", items: ["Salt cellar"] },
+      { heading: "Our family", items: ["Peanuts"] },
+    ]);
+    await seedPantry(kitchenB.id, [{ heading: "Fridge", items: ["Butter"] }]);
+
+    // Trimming, case-insensitive dedup, and non-food lines NOT blocking food adds.
+    const added = await callTool<{ added: number; skipped: string[] }>(
+      "add_pantry_items",
+      {
+        kitchenId: kitchenB.id,
+        items: [
+          { text: "  MILK  ", section: "  Fridge  " },
+          { text: "  Peanuts  ", section: "Our family" },
+          { text: "  Salt cellar  ", section: "Our setup" },
+          { text: "  peanuts  " },
+        ],
+      },
+      tokenA,
+    );
+    expect(added.isError).toBe(false);
+    expect(added.payload).toEqual({
+      added: 2,
+      skipped: ["MILK", "peanuts"],
+    });
+    expect(await pantryLines(kitchenA.id)).toEqual([
+      "Fridge: Milk",
+      "Fridge: Peanuts",
+      "Fridge: Salt cellar",
+      "Our setup: Salt cellar",
+      "Our family: Peanuts",
+    ]);
+    expect(await pantryLines(kitchenB.id)).toEqual(["Fridge: Butter"]);
+
+    // All items already present -> added 0, all in skipped in call order.
+    const allSkipped = await callTool<{ added: number; skipped: string[] }>(
+      "add_pantry_items",
+      {
+        items: [{ text: "  milk " }, { text: "PEANUTS" }],
+      },
+      tokenA,
+    );
+    expect(allSkipped.isError).toBe(false);
+    expect(allSkipped.payload).toEqual({
+      added: 0,
+      skipped: ["milk", "PEANUTS"],
+    });
+
+    // Code-point boundaries: 200-emoji text and 100-emoji section allowed; 201 and 101 rejected.
+    const emojiOk = await callTool<{ added: number; skipped: string[] }>(
+      "add_pantry_items",
+      {
+        items: [{ text: "🥑".repeat(200), section: "🧊".repeat(100) }],
+      },
+      tokenA,
+    );
+    expect(emojiOk.isError).toBe(false);
+    expect(emojiOk.payload).toEqual({ added: 1, skipped: [] });
+
+    for (const badArgs of [
+      { items: [{ text: "🥑".repeat(201) }] },
+      { items: [{ text: "Valid", section: "🧊".repeat(101) }] },
+      { items: [{ text: "Valid", section: "   " }] },
+      { items: [{ text: "Valid", section: null }] },
+      { items: [{ text: "Valid", section: 42 }] },
+      { items: [null] },
+      { items: [[]] },
+      { items: "not-an-array" },
+    ]) {
+      const bad = await callTool<{ error: string }>(
+        "add_pantry_items",
+        badArgs,
+        tokenA,
+      );
+      expect(bad.isError, JSON.stringify(badArgs)).toBe(true);
+      expect(bad.payload.error).toBe("invalid_arguments");
+    }
+
+    // Exactly 50 items is accepted (on a fresh kitchen B pantry -> creates default sections too).
+    const fifty = await callTool<{ added: number; skipped: string[] }>(
+      "add_pantry_items",
+      {
+        items: Array.from({ length: 50 }, (_, i) => ({
+          text: `Batch item ${i}`,
+        })),
+      },
+      tokenA,
+    );
+    expect(fifty.isError).toBe(false);
+    expect(fifty.payload).toEqual({ added: 50, skipped: [] });
+  });
+
+  it("change_pantry_items consumes each line at most once, uses section hints, protects non-food sections, and enforces limits", async () => {
+    await seedPantry(kitchenA.id, [
+      { heading: "Fridge", items: ["2 avocados", "2 avocados", "Milk"] },
+      { heading: "Pantry", items: ["Milk", "Rice"] },
+      { heading: "Our family", items: ["Rice"] },
+    ]);
+    await seedPantry(kitchenB.id, [{ heading: "Fridge", items: ["Rice"] }]);
+
+    const res = await callTool<{ updated: number; notFound: string[] }>(
+      "change_pantry_items",
+      {
+        kitchenId: kitchenB.id,
+        changes: [
+          { line: "  2 AVOCADOS  ", newText: "  1 avocado  " },
+          { line: "2 avocados" },
+          { line: "2 avocados" },
+          { line: "milk", section: "  Pantry  " },
+          { line: "Rice", section: "Our family" },
+          { line: "  RICE  " },
+        ],
+      },
+      tokenA,
+    );
+    expect(res.isError).toBe(false);
+    // First two "2 avocados" match the two Fridge lines; third is notFound.
+    // "milk" with section "Pantry" removes Pantry's Milk, leaving Fridge's Milk.
+    // First "Rice" (even with non-food section hint) matches Pantry's Rice; second "RICE" cannot match Our family's Rice -> notFound.
+    expect(res.payload).toEqual({
+      updated: 4,
+      notFound: ["2 avocados", "RICE"],
+    });
+    expect(await pantryLines(kitchenA.id)).toEqual([
+      "Fridge: 1 avocado",
+      "Fridge: Milk",
+      "Our family: Rice",
+    ]);
+    expect(await pantryLines(kitchenB.id)).toEqual(["Fridge: Rice"]);
+
+    // When nothing matches, returns updated: 0 and all trimmed lines in call order.
+    const none = await callTool<{ updated: number; notFound: string[] }>(
+      "change_pantry_items",
+      {
+        changes: [{ line: "  Rice  " }, { line: "  Saffron " }],
+      },
+      tokenA,
+    );
+    expect(none.isError).toBe(false);
+    expect(none.payload).toEqual({
+      updated: 0,
+      notFound: ["Rice", "Saffron"],
+    });
+
+    // Code-point boundaries: 200-emoji line/newText and 100-emoji section allowed; 201/101 rejected.
+    const emojiLine = "🥑".repeat(200);
+    const emojiNew = "🍅".repeat(200);
+    await seedPantry(kitchenA.id, [{ heading: "Extra", items: [emojiLine] }]);
+    const emojiChange = await callTool<{ updated: number; notFound: string[] }>(
+      "change_pantry_items",
+      {
+        changes: [
+          { line: emojiLine, newText: emojiNew, section: "🧊".repeat(100) },
+        ],
+      },
+      tokenA,
+    );
+    expect(emojiChange.isError).toBe(false);
+    expect(emojiChange.payload).toEqual({ updated: 1, notFound: [] });
+
+    for (const badArgs of [
+      { changes: [{ line: "🥑".repeat(201) }] },
+      { changes: [{ line: "Milk", newText: "🍅".repeat(201) }] },
+      { changes: [{ line: "Milk", newText: null }] },
+      { changes: [{ line: "Milk", newText: 123 }] },
+      { changes: [{ line: "Milk", section: "🧊".repeat(101) }] },
+      { changes: [{ line: "Milk", section: "   " }] },
+      { changes: [{ line: "Milk", section: null }] },
+      { changes: [{ line: "Milk", section: 99 }] },
+      { changes: [null] },
+      { changes: ["Milk"] },
+      { changes: "Milk" },
+      {},
+    ]) {
+      const bad = await callTool<{ error: string }>(
+        "change_pantry_items",
+        badArgs,
+        tokenA,
+      );
+      expect(bad.isError, JSON.stringify(badArgs)).toBe(true);
+      expect(bad.payload.error).toBe("invalid_arguments");
+    }
+
+    // Exactly 50 changes is accepted.
+    const fiftyChanges = await callTool<{ updated: number; notFound: string[] }>(
+      "change_pantry_items",
+      {
+        changes: Array.from({ length: 50 }, (_, i) => ({
+          line: `Missing ${i}`,
+        })),
+      },
+      tokenA,
+    );
+    expect(fiftyChanges.isError).toBe(false);
+    expect(fiftyChanges.payload.updated).toBe(0);
+    expect(fiftyChanges.payload.notFound).toHaveLength(50);
+  });
+
+  it("serves all three Package 2 pantry tools in single-kitchen mode (SOUS_SIGN_IN=off)", async () => {
+    await client.exec(
+      "delete from kitchen_pantry_items; delete from kitchen_pantry_sections; delete from kitchen_cook_log; delete from kitchen_queue; delete from kitchen_webhook_tokens; delete from invites; delete from members; delete from auth_session; delete from auth_account; delete from auth_user;",
+    );
+    await client.exec("delete from kitchens where slug <> 'home'");
+    vi.stubEnv("SOUS_SIGN_IN", "off");
+    resetDeploymentCheckForTests(db);
+
+    const home = await homeKitchen(db);
+    const homeToken = await mintToken(db, home.id, "home-agent-p2");
+
+    const add = await callTool<{ added: number; skipped: string[] }>(
+      "add_pantry_items",
+      { items: [{ text: "2 carrots", section: "Fridge" }] },
+      homeToken,
+    );
+    expect(add.isError).toBe(false);
+    expect(add.payload).toEqual({ added: 1, skipped: [] });
+
+    const read = await callTool<{
+      sections: Array<{ heading: string; food: boolean; items: string[] }>;
+    }>("read_pantry", {}, homeToken);
+    expect(read.isError).toBe(false);
+    expect(
+      read.payload.sections.find((s) => s.heading === "Fridge")?.items,
+    ).toEqual(["2 carrots"]);
+
+    const change = await callTool<{ updated: number; notFound: string[] }>(
+      "change_pantry_items",
+      { changes: [{ line: "2 carrots", newText: "1 carrot" }] },
+      homeToken,
+    );
+    expect(change.isError).toBe(false);
+    expect(change.payload).toEqual({ updated: 1, notFound: [] });
+
+    const readAfter = await callTool<{
+      sections: Array<{ heading: string; food: boolean; items: string[] }>;
+    }>("read_pantry", {}, homeToken);
+    expect(
+      readAfter.payload.sections.find((s) => s.heading === "Fridge")?.items,
+    ).toEqual(["1 carrot"]);
   });
 });
