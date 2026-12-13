@@ -506,15 +506,30 @@ export async function handleGoogleDocsCallback(
       docId: kitchenGoogleDocLinks.docId,
       docTitle: kitchenGoogleDocLinks.docTitle,
       encryptedRefreshToken: kitchenGoogleDocLinks.encryptedRefreshToken,
+      connectedEmail: kitchenGoogleDocLinks.connectedEmail,
     })
     .from(kitchenGoogleDocLinks)
     .where(eq(kitchenGoogleDocLinks.kitchenId, access.kitchenId))
     .limit(1);
 
+  // The account that just consented, read before anything is kept from the
+  // stored row.
+  const consentedEmail = await fetchGoogleUserEmail(tokenPayload.access_token, fetchFn);
+
+  // Google usually returns a refresh token with prompt=consent. When it
+  // doesn't, the stored one is kept only if it belongs to the same Google
+  // account: another account's refresh token would quietly switch the link
+  // back to that account an hour later.
+  const sameAccount =
+    consentedEmail !== null &&
+    existing?.connectedEmail != null &&
+    existing.connectedEmail.toLowerCase() === consentedEmail.toLowerCase();
   const encryptedAccessToken = encryptToken(tokenPayload.access_token, secret);
   const encryptedRefreshToken = tokenPayload.refresh_token
     ? encryptToken(tokenPayload.refresh_token, secret)
-    : existing?.encryptedRefreshToken ?? null;
+    : sameAccount
+      ? existing?.encryptedRefreshToken ?? null
+      : null;
 
   if (!encryptedRefreshToken) {
     return attachClearCookie(
@@ -526,9 +541,7 @@ export async function handleGoogleDocsCallback(
     Math.max(60, Number(tokenPayload.expires_in ?? 3600)) * 1000;
   const tokenExpiresAt = new Date(nowMs() + expiresInMs);
 
-  const connectedEmail =
-    (await fetchGoogleUserEmail(tokenPayload.access_token, fetchFn)) ??
-    access.sessionEmail;
+  const connectedEmail = consentedEmail ?? access.sessionEmail;
 
   let docTitle: string | null = null;
   let lastSyncError: string | null = null;

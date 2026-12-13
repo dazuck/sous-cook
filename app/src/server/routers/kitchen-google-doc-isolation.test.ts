@@ -593,6 +593,64 @@ describe("saving a Google Doc link", () => {
     });
   });
 
+  it("keeps a stored refresh token on a reconnect only when the same Google account consented", async () => {
+    await db.insert(kitchenGoogleDocLinks).values({
+      kitchenId: kitchenAId,
+      docId: DOC_A,
+      docTitle: "Book",
+      authMode: "oauth",
+      encryptedAccessToken: encryptToken("access-a", TEST_SECRET),
+      encryptedRefreshToken: encryptToken("refresh-a", TEST_SECRET),
+      tokenExpiresAt: new Date(Date.now() + 3_600_000),
+      connectedEmail: "a@example.com",
+    });
+    const env: NodeJS.ProcessEnv = { ...process.env, BETTER_AUTH_URL: ORIGIN, GOOGLE_DOCS_TOKEN_SECRET: TEST_SECRET };
+    const ownerA = async () => ({
+      mode: "sign-in" as const,
+      userId: ownerAUserId,
+      sessionEmail: "owner-a@example.com",
+      kitchenId: kitchenAId,
+    });
+    // Google answers the code exchange with an access token only.
+    const reconnectAs = async (email: string) => {
+      const connect = await handleGoogleDocsConnect(
+        new Request(`${ORIGIN}/api/kitchen/google-docs/connect?doc=${DOC_A}`),
+        { db, env, getOwnerAccess: ownerA },
+      );
+      const state = new URL(connect.headers.get("location")!).searchParams.get("state")!;
+      const cookie = (connect.headers.get("set-cookie") ?? "").split(";")[0]!;
+      const fetchFn = vi.fn(async (url: string | URL) => {
+        const s = String(url);
+        if (s.includes("oauth2.googleapis.com/token")) {
+          return new Response(JSON.stringify({ access_token: `access-${email}`, expires_in: 3600 }), { status: 200 });
+        }
+        if (s.includes("oauth2/v2/userinfo")) {
+          return new Response(JSON.stringify({ email }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ title: "Book", tabs: [] }), { status: 200 });
+      });
+      return handleGoogleDocsCallback(
+        new Request(`${ORIGIN}/api/kitchen/google-docs/callback?code=c&state=${encodeURIComponent(state)}`, {
+          headers: { cookie },
+        }),
+        { db, env, fetchFn: fetchFn as unknown as typeof fetch, getOwnerAccess: ownerA },
+      );
+    };
+
+    const other = await reconnectAs("b@example.com");
+    expect(other.headers.get("location")).toBe(`${ORIGIN}/kitchen/settings?gdoc_error=missing_refresh_token`);
+    const afterOther = await linkFor(kitchenAId);
+    expect(afterOther?.connectedEmail).toBe("a@example.com");
+    expect(decryptToken(afterOther!.encryptedAccessToken!, TEST_SECRET)).toBe("access-a");
+    expect(decryptToken(afterOther!.encryptedRefreshToken!, TEST_SECRET)).toBe("refresh-a");
+
+    const same = await reconnectAs("A@example.com");
+    expect(same.headers.get("location")).toBe(`${ORIGIN}/kitchen/settings?gdoc=connected`);
+    const afterSame = await linkFor(kitchenAId);
+    expect(decryptToken(afterSame!.encryptedAccessToken!, TEST_SECRET)).toBe("access-A@example.com");
+    expect(decryptToken(afterSame!.encryptedRefreshToken!, TEST_SECRET)).toBe("refresh-a");
+  });
+
   it("refuses a service-account link to a Doc another kitchen already linked", async () => {
     globalThis.fetch = docsFetch("Kitchen A Cookbook") as unknown as typeof fetch;
     await ownerACaller.saveGoogleDocLink({ doc: DOC_A, authMode: "service-account" });
