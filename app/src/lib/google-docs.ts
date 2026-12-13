@@ -426,7 +426,10 @@ export async function fetchGoogleDoc(
   } = {},
 ): Promise<{ docTitle: string | null; tabs: LibraryTab[] }> {
   const fetchFn = options.fetchFn ?? fetch;
-  const url = `${GOOGLE_DOCS_API_BASE}/${encodeURIComponent(docId)}?includeTabsContent=true`;
+  // Without suggestionsViewMode an editor's read inlines unaccepted
+  // suggestions, deleted and inserted text side by side; the sync reads the
+  // document as it stands, without them.
+  const url = `${GOOGLE_DOCS_API_BASE}/${encodeURIComponent(docId)}?includeTabsContent=true&suggestionsViewMode=PREVIEW_WITHOUT_SUGGESTIONS`;
   const response = await fetchFn(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
     signal: AbortSignal.timeout(DOC_FETCH_TIMEOUT_MS),

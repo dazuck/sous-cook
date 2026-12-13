@@ -170,6 +170,23 @@ describe("google-docs", () => {
     );
   });
 
+  it("asks the Docs API for the document without suggestions, in both modes", async () => {
+    // An editor's default view inlines unaccepted suggestions: the deleted
+    // and inserted text both arrive as text runs ("1 cup2 cups").
+    for (const authMode of ["oauth", "service-account"] as const) {
+      const fetchFn = vi.fn(async () =>
+        new Response(JSON.stringify({ title: "Book", tabs: [] }), { status: 200 }),
+      );
+      await fetchGoogleDoc("1AbCdEfGhIjKlMnOpQrStUvWxYz", "token", {
+        authMode,
+        fetchFn: fetchFn as unknown as typeof fetch,
+      });
+      const requested = new URL(String((fetchFn.mock.calls[0] as unknown[])[0]));
+      expect(requested.searchParams.get("includeTabsContent")).toBe("true");
+      expect(requested.searchParams.get("suggestionsViewMode")).toBe("PREVIEW_WITHOUT_SUGGESTIONS");
+    }
+  });
+
   it("signs a JWT and caches service-account access tokens until near expiry", async () => {
     const { privateKey } = generateKeyPairSync("rsa", {
       modulusLength: 2048,
