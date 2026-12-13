@@ -267,6 +267,17 @@ export async function handleGoogleDocsConnect(
   const nowMs = deps.nowMs ?? Date.now;
   const getOwnerAccess = deps.getOwnerAccess ?? defaultGetOwnerAccess;
 
+  // A connect starts only from the app's own pages (or a typed address): a
+  // page on another site could otherwise send a signed-in owner here with its
+  // own `doc`, and one click on Google's screen would link the kitchen to it.
+  const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    return NextResponse.json(
+      { error: "Start connecting Google from the kitchen's Settings." },
+      { status: 403 },
+    );
+  }
+
   let access: RouteOwnerAccess;
   try {
     access = await getOwnerAccess(request.headers, database);

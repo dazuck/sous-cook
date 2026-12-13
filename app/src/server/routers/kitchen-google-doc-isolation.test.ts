@@ -417,6 +417,31 @@ describe("Google Doc OAuth callback state: refused before any token exchange or 
     return db.select().from(kitchenGoogleDocLinks).where(eq(kitchenGoogleDocLinks.kitchenId, kitchenAId));
   }
 
+  it("refuses to start a connect from another site, so a page elsewhere can't put its own Doc in the state", async () => {
+    for (const site of ["cross-site", "same-site"]) {
+      const res = await handleGoogleDocsConnect(
+        new Request(`${ORIGIN}/api/kitchen/google-docs/connect?doc=${encodeURIComponent(DOC_B)}`, {
+          headers: { "sec-fetch-site": site },
+        }),
+        { db, env: oauthEnv(), nowMs: () => T0, getOwnerAccess: ownerA },
+      );
+      expect(res.status).toBe(403);
+      expect(res.headers.get("set-cookie")).toBeNull();
+      expect(res.headers.get("location")).toBeNull();
+    }
+    // From the app's own pages, and a typed or bookmarked address, it starts.
+    for (const site of ["same-origin", "none"]) {
+      const res = await handleGoogleDocsConnect(
+        new Request(`${ORIGIN}/api/kitchen/google-docs/connect?doc=${encodeURIComponent(DOC_B)}`, {
+          headers: { "sec-fetch-site": site },
+        }),
+        { db, env: oauthEnv(), nowMs: () => T0, getOwnerAccess: ownerA },
+      );
+      expect(res.status).toBe(302);
+      expect(new URL(res.headers.get("location")!).host).toBe("accounts.google.com");
+    }
+  });
+
   it("refuses a state that differs from the cookie, even when both are validly signed for this owner", async () => {
     const first = await connectAt(T0, DOC_A);
     const second = await connectAt(T0 + 1_000, DOC_B);
