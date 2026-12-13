@@ -18,6 +18,7 @@ import {
   type DeploymentMode,
 } from "./deployment";
 import {
+  decryptToken,
   encryptToken,
   resolveTokenEncryptionSecret,
   tokenSecretFromEnv,
@@ -202,6 +203,28 @@ function resolveRequestOrigin(
   return new URL(request.url).origin;
 }
 
+function opensUnder(encrypted: string | null, secret: string): boolean {
+  if (!encrypted) return false;
+  try {
+    decryptToken(encrypted, secret);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function startedFromApp(request: Request, appOrigin: string): boolean {
+  const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
+  if (fetchSite) return fetchSite === "same-origin";
+  const referer = request.headers.get("referer");
+  if (!referer) return false;
+  try {
+    return new URL(referer).origin === appOrigin;
+  } catch {
+    return false;
+  }
+}
+
 export async function defaultGetOwnerAccess(
   headers: Headers,
   database: typeof db,
@@ -282,11 +305,12 @@ export async function handleGoogleDocsConnect(
   const nowMs = deps.nowMs ?? Date.now;
   const getOwnerAccess = deps.getOwnerAccess ?? defaultGetOwnerAccess;
 
-  // A connect starts only from the app's own pages (or a typed address): a
-  // page on another site could otherwise send a signed-in owner here with its
-  // own `doc`, and one click on Google's screen would link the kitchen to it.
-  const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
-  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+  // A connect starts only from the app's own pages: a page on another site,
+  // or a link in an email or chat (Sec-Fetch-Site: none), could otherwise
+  // send a signed-in owner here with its own `doc`, and one click on Google's
+  // screen would link the kitchen to it. A browser that sends no
+  // Sec-Fetch-Site must show a Referer from the app instead.
+  if (!startedFromApp(request, resolveRequestOrigin(request, env))) {
     return NextResponse.json(
       { error: "Start connecting Google from the kitchen's Settings." },
       { status: 403 },
@@ -520,6 +544,9 @@ export async function handleGoogleDocsCallback(
   // doesn't, the stored one is kept only if it belongs to the same Google
   // account: another account's refresh token would quietly switch the link
   // back to that account an hour later.
+  // The stored one must also open under the current secret: after a secret
+  // change it can't, and keeping it would report "connected" for a link the
+  // next Refresh can't use.
   const sameAccount =
     consentedEmail !== null &&
     existing?.connectedEmail != null &&
@@ -527,7 +554,7 @@ export async function handleGoogleDocsCallback(
   const encryptedAccessToken = encryptToken(tokenPayload.access_token, secret);
   const encryptedRefreshToken = tokenPayload.refresh_token
     ? encryptToken(tokenPayload.refresh_token, secret)
-    : sameAccount
+    : sameAccount && opensUnder(existing?.encryptedRefreshToken ?? null, secret)
       ? existing?.encryptedRefreshToken ?? null
       : null;
 
@@ -541,7 +568,9 @@ export async function handleGoogleDocsCallback(
     Math.max(60, Number(tokenPayload.expires_in ?? 3600)) * 1000;
   const tokenExpiresAt = new Date(nowMs() + expiresInMs);
 
-  const connectedEmail = consentedEmail ?? access.sessionEmail;
+  // Only Google's answer names the Google account. The Sous sign-in email
+  // may be a different account, and a later reconnect matches on this.
+  const connectedEmail = consentedEmail;
 
   let docTitle: string | null = null;
   let lastSyncError: string | null = null;

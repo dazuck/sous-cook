@@ -91,7 +91,7 @@ describe("defaultGetOwnerAccess: who may connect a kitchen's Google Doc", () => 
     expect(err).toMatchObject({ status: 403 });
 
     const connect = await handleGoogleDocsConnect(
-      new Request(`${ORIGIN}/api/kitchen/google-docs/connect?doc=1AbCdEfGhIjKlMnOpQrStUvWxYz`),
+      new Request(`${ORIGIN}/api/kitchen/google-docs/connect?doc=1AbCdEfGhIjKlMnOpQrStUvWxYz`, { headers: { "sec-fetch-site": "same-origin" } }),
       { db, env: ENV },
     );
     expect(connect.status).toBe(403);

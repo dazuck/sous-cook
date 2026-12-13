@@ -1886,18 +1886,29 @@ export const appRouter = router({
       }
 
       if (input.authMode === "service-account") {
+        const config = getServiceAccountConfig();
+        if (!config) {
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message:
+              "Service-account Google Docs access is not configured on this server.",
+          });
+        }
         // One service account reads every Doc shared with it, for every
-        // kitchen. A Doc another kitchen already linked is refused here, before
-        // the service account reads it for this one: a second kitchen links it
-        // with its own Google account (oauth), which proves it can read it.
-        // A deliberate cross-kitchen read (AGENTS.md, rule 2): only whether
-        // such a row exists, never its contents.
+        // kitchen. A Doc another kitchen already linked in service-account
+        // mode is refused here, before the service account reads it for this
+        // one: a second kitchen links it with its own Google account (oauth),
+        // which proves it can read it. Oauth links don't count: they read
+        // with their own account. A deliberate cross-kitchen read (AGENTS.md,
+        // rule 2): only whether such a row exists, never its contents, and
+        // only where service-account mode is configured.
         const [linkedElsewhere] = await ctx.db
           .select({ id: kitchenGoogleDocLinks.id })
           .from(kitchenGoogleDocLinks)
           .where(
             and(
               eq(kitchenGoogleDocLinks.docId, docId),
+              eq(kitchenGoogleDocLinks.authMode, "service-account"),
               ne(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id),
             ),
           )
@@ -1907,14 +1918,6 @@ export const appRouter = router({
             code: "CONFLICT",
             message:
               "Another kitchen has already linked this Google Doc. Connect it with your own Google account instead.",
-          });
-        }
-        const config = getServiceAccountConfig();
-        if (!config) {
-          throw new TRPCError({
-            code: "PRECONDITION_FAILED",
-            message:
-              "Service-account Google Docs access is not configured on this server.",
           });
         }
         let docTitle: string | null = null;
@@ -1977,7 +1980,7 @@ export const appRouter = router({
         throw new TRPCError({
           code: "PRECONDITION_FAILED",
           message:
-            "Google OAuth is not configured on this server (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).",
+            "Google OAuth is not configured on this server (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_DOCS_TOKEN_SECRET or BETTER_AUTH_SECRET).",
         });
       }
 
