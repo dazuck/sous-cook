@@ -1895,30 +1895,43 @@ export const appRouter = router({
           });
         }
         // One service account reads every Doc shared with it, for every
-        // kitchen. A Doc another kitchen already linked in service-account
-        // mode is refused here, before the service account reads it for this
-        // one: a second kitchen links it with its own Google account (oauth),
-        // which proves it can read it. Oauth links don't count: they read
-        // with their own account. A deliberate cross-kitchen read (AGENTS.md,
-        // rule 2): only whether such a row exists, never its contents, and
-        // only where service-account mode is configured.
-        const [linkedElsewhere] = await ctx.db
-          .select({ id: kitchenGoogleDocLinks.id })
+        // kitchen. A new service-account link to a Doc another kitchen has
+        // linked, in either mode, is refused here, before the service account
+        // reads it for this one: that kitchen may have switched to its own
+        // Google account and left the Doc shared. A second kitchen links it
+        // with its own Google account (oauth), which proves it can read it.
+        // A kitchen re-saving its own service-account link is not refused.
+        // A deliberate cross-kitchen read (AGENTS.md, rule 2): only whether
+        // such a row exists, never its contents, and only where
+        // service-account mode is configured.
+        const [current] = await ctx.db
+          .select({
+            docId: kitchenGoogleDocLinks.docId,
+            authMode: kitchenGoogleDocLinks.authMode,
+          })
           .from(kitchenGoogleDocLinks)
-          .where(
-            and(
-              eq(kitchenGoogleDocLinks.docId, docId),
-              eq(kitchenGoogleDocLinks.authMode, "service-account"),
-              ne(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id),
-            ),
-          )
+          .where(eq(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id))
           .limit(1);
-        if (linkedElsewhere) {
-          throw new TRPCError({
-            code: "CONFLICT",
-            message:
-              "Another kitchen has already linked this Google Doc. Connect it with your own Google account instead.",
-          });
+        const resaving =
+          current?.docId === docId && current.authMode === "service-account";
+        if (!resaving) {
+          const [linkedElsewhere] = await ctx.db
+            .select({ id: kitchenGoogleDocLinks.id })
+            .from(kitchenGoogleDocLinks)
+            .where(
+              and(
+                eq(kitchenGoogleDocLinks.docId, docId),
+                ne(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id),
+              ),
+            )
+            .limit(1);
+          if (linkedElsewhere) {
+            throw new TRPCError({
+              code: "CONFLICT",
+              message:
+                "Another kitchen has already linked this Google Doc. Connect it with your own Google account instead.",
+            });
+          }
         }
         let docTitle: string | null = null;
         try {

@@ -778,6 +778,29 @@ describe("saving a Google Doc link", () => {
     ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
   });
 
+  it("keeps a Doc another kitchen linked by its own account out of a new service-account link", async () => {
+    // Kitchen A links its Doc by service account, then switches to its own
+    // Google account; the Doc may still be shared with the service account.
+    globalThis.fetch = docsFetch("Kitchen A Cookbook") as unknown as typeof fetch;
+    await ownerACaller.saveGoogleDocLink({ doc: DOC_A, authMode: "service-account" });
+    await db
+      .update(kitchenGoogleDocLinks)
+      .set({
+        authMode: "oauth",
+        encryptedAccessToken: encryptToken("access-a", TEST_SECRET),
+        encryptedRefreshToken: encryptToken("refresh-a", TEST_SECRET),
+        connectedEmail: "a@example.com",
+      })
+      .where(eq(kitchenGoogleDocLinks.kitchenId, kitchenAId));
+    const fetchesBefore = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length;
+
+    await expect(
+      ownerBCaller.saveGoogleDocLink({ doc: DOC_A, authMode: "service-account" }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    expect((globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(fetchesBefore);
+    expect(await linkFor(kitchenBId)).toBeNull();
+  });
+
   it("names the token secret when oauth mode is refused for want of one", async () => {
     const savedAuthSecret = process.env.BETTER_AUTH_SECRET;
     delete process.env.GOOGLE_DOCS_TOKEN_SECRET;

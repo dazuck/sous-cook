@@ -95,6 +95,7 @@ describe("defaultGetOwnerAccess: who may connect a kitchen's Google Doc", () => 
       { db, env: ENV },
     );
     expect(connect.status).toBe(403);
+    expect(await connect.json()).toEqual({ error: "This account has no kitchen." });
     const callback = await handleGoogleDocsCallback(
       new Request(`${ORIGIN}/api/kitchen/google-docs/callback?code=c&state=s`),
       { db, env: ENV },
