@@ -344,3 +344,130 @@ describe("kitchen Google Doc links isolation, roles, CSRF, and sync error preser
     expect(rowsA[0]?.docSlug).toBe("kept-soup");
   });
 });
+
+describe("Google Doc OAuth callback state: refused before any token exchange or write", () => {
+  const T0 = Date.UTC(2026, 11, 13, 14, 0, 0);
+  const STATE_TTL_MS = 10 * 60 * 1000;
+
+  function oauthEnv(): NodeJS.ProcessEnv {
+    return {
+      ...process.env,
+      BETTER_AUTH_URL: ORIGIN,
+      GOOGLE_CLIENT_ID: "cid",
+      GOOGLE_CLIENT_SECRET: "csecret",
+      GOOGLE_DOCS_TOKEN_SECRET: TEST_SECRET,
+    };
+  }
+
+  const ownerA = async () => ({
+    mode: "sign-in" as const,
+    userId: ownerAUserId,
+    sessionEmail: "owner-a@example.com",
+    kitchenId: kitchenAId,
+  });
+
+  /** A real connect for owner A at `nowMs`: the state Google echoes back and the cookie value set beside it. */
+  async function connectAt(nowMs: number, doc = DOC_A): Promise<{ state: string; cookieState: string }> {
+    const res = await handleGoogleDocsConnect(
+      new Request(`${ORIGIN}/api/kitchen/google-docs/connect?doc=${encodeURIComponent(doc)}`),
+      { db, env: oauthEnv(), nowMs: () => nowMs, getOwnerAccess: ownerA },
+    );
+    expect(res.status).toBe(302);
+    const state = new URL(res.headers.get("location")!).searchParams.get("state")!;
+    const cookie = (res.headers.get("set-cookie") ?? "").split(";")[0]!;
+    const cookieState = decodeURIComponent(cookie.slice(`${GOOGLE_DOCS_OAUTH_COOKIE}=`.length));
+    expect(cookieState).toBe(state);
+    return { state, cookieState };
+  }
+
+  /** Google's answer to a code exchange, should the callback ever get that far. */
+  function googleFetch() {
+    return vi.fn(async (url: string | URL) => {
+      const s = String(url);
+      if (s.includes("oauth2.googleapis.com/token")) {
+        return new Response(
+          JSON.stringify({ access_token: "attacker-access", refresh_token: "attacker-refresh", expires_in: 3600 }),
+          { status: 200 },
+        );
+      }
+      if (s.includes("oauth2/v2/userinfo")) {
+        return new Response(JSON.stringify({ email: "owner-a@example.com" }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ title: "Recipe Book", tabs: [] }), { status: 200 });
+    });
+  }
+
+  async function callback(opts: { state: string; cookieState: string; nowMs: number; fetchFn: ReturnType<typeof googleFetch> }) {
+    return handleGoogleDocsCallback(
+      new Request(
+        `${ORIGIN}/api/kitchen/google-docs/callback?code=auth-code&state=${encodeURIComponent(opts.state)}`,
+        { headers: { cookie: `${GOOGLE_DOCS_OAUTH_COOKIE}=${encodeURIComponent(opts.cookieState)}` } },
+      ),
+      {
+        db,
+        env: oauthEnv(),
+        fetchFn: opts.fetchFn as unknown as typeof fetch,
+        nowMs: () => opts.nowMs,
+        getOwnerAccess: ownerA,
+      },
+    );
+  }
+
+  async function linkRowsForA() {
+    return db.select().from(kitchenGoogleDocLinks).where(eq(kitchenGoogleDocLinks.kitchenId, kitchenAId));
+  }
+
+  it("refuses a state that differs from the cookie, even when both are validly signed for this owner", async () => {
+    const first = await connectAt(T0, DOC_A);
+    const second = await connectAt(T0 + 1_000, DOC_B);
+    expect(second.state).not.toBe(first.state);
+    const fetchFn = googleFetch();
+
+    const res = await callback({ state: second.state, cookieState: first.cookieState, nowMs: T0 + 2_000, fetchFn });
+
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "Invalid Google OAuth CSRF state." });
+    expect(res.headers.get("set-cookie")).toContain("Max-Age=0");
+    expect(fetchFn).not.toHaveBeenCalled();
+    expect(await linkRowsForA()).toHaveLength(0);
+  });
+
+  it("refuses a state whose signature or payload was tampered with, even when the cookie carries the same tampered value", async () => {
+    const { state } = await connectAt(T0);
+    const [payload, sig] = state.split(".") as [string, string];
+
+    // Another doc id swapped into the payload, the original signature kept.
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Record<string, unknown>;
+    const swappedPayload = Buffer.from(JSON.stringify({ ...decoded, docId: DOC_B }), "utf8").toString("base64url");
+    // The signature changed in its first character, the payload kept.
+    const flipped = (sig[0] === "A" ? "B" : "A") + sig.slice(1);
+
+    for (const tampered of [`${swappedPayload}.${sig}`, `${payload}.${flipped}`, `${payload}.`]) {
+      const fetchFn = googleFetch();
+      const res = await callback({ state: tampered, cookieState: tampered, nowMs: T0 + 1_000, fetchFn });
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: "Tampered Google OAuth state." });
+      expect(fetchFn).not.toHaveBeenCalled();
+    }
+    expect(await linkRowsForA()).toHaveLength(0);
+  });
+
+  it("refuses a state at or after its ten-minute expiry, and accepts it a moment before", async () => {
+    for (const nowMs of [T0 + STATE_TTL_MS, T0 + STATE_TTL_MS + 60_000, T0 + 24 * 60 * 60 * 1000]) {
+      const { state, cookieState } = await connectAt(T0);
+      const fetchFn = googleFetch();
+      const res = await callback({ state, cookieState, nowMs, fetchFn });
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: "Expired or invalid Google OAuth state." });
+      expect(fetchFn).not.toHaveBeenCalled();
+    }
+    expect(await linkRowsForA()).toHaveLength(0);
+
+    const { state, cookieState } = await connectAt(T0);
+    const fetchFn = googleFetch();
+    const res = await callback({ state, cookieState, nowMs: T0 + STATE_TTL_MS - 1, fetchFn });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/kitchen/settings?gdoc=connected`);
+    expect(await linkRowsForA()).toHaveLength(1);
+  });
+});
