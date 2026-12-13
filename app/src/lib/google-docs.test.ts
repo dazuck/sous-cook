@@ -10,6 +10,7 @@ import {
   refreshGoogleDocsOAuthToken,
   resetGoogleDocsTokenCacheForTests,
 } from "./google-docs";
+import { chunkRecipeTabs } from "./recipe-sync";
 
 describe("google-docs", () => {
   afterEach(() => {
@@ -100,6 +101,73 @@ describe("google-docs", () => {
         ],
       },
     ]);
+  });
+
+  it("splits a paragraph on soft line breaks (Shift+Enter, \\v in the API) so a recipe typed that way still syncs", () => {
+    // A recipe tab typed with Shift+Enter between lines: the Docs API returns
+    // one paragraph whose text run holds vertical tabs (U+000B) and only one
+    // closing newline. A soft break inside a table cell joins with a space.
+    const parsed = docsDocumentToLibraryTabs({
+      title: "Household Recipes",
+      tabs: [
+        {
+          tabProperties: { title: "soups" },
+          documentTab: { body: { content: [] } },
+          childTabs: [
+            {
+              tabProperties: { title: "Tomato soup" },
+              documentTab: {
+                body: {
+                  content: [
+                    {
+                      paragraph: {
+                        elements: [
+                          {
+                            textRun: {
+                              content:
+                                "• 2 lb tomatoes\u000b- 1 onion\u000b\u000bSimmer 20 minutes.\u000bBlend and season.\n",
+                            },
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      table: {
+                        tableRows: [
+                          {
+                            tableCells: [
+                              { content: [{ paragraph: { elements: [{ textRun: { content: "1 cup\u000b(heaped)\n" } }] } }] },
+                              { content: [{ paragraph: { elements: [{ textRun: { content: "stock\n" } }] } }] },
+                            ],
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+              childTabs: [],
+            },
+          ],
+        },
+      ],
+    });
+
+    const recipeTab = parsed.tabs[0]!.children[0]!;
+    expect(recipeTab.lines).toEqual([
+      "2 lb tomatoes",
+      "1 onion",
+      "Simmer 20 minutes.",
+      "Blend and season.",
+      "1 cup (heaped) | stock",
+    ]);
+
+    const { chunks, skipped } = chunkRecipeTabs(parsed.tabs);
+    expect(skipped).toEqual([]);
+    expect(chunks).toHaveLength(1);
+    expect(chunks[0]!.rawText).toBe(
+      "Tomato soup\n2 lb tomatoes\n1 onion\nSimmer 20 minutes.\nBlend and season.\n1 cup (heaped) | stock",
+    );
   });
 
   it("signs a JWT and caches service-account access tokens until near expiry", async () => {

@@ -197,7 +197,10 @@ function extractBodyContent(
           nonText = true;
         }
       }
-      for (const rawLine of text.split(/\r?\n/)) {
+      // A soft line break (Shift+Enter) arrives as "\v" (U+000B) inside one
+      // paragraph: it ends a line too, or a recipe typed that way reads as a
+      // single line and is skipped.
+      for (const rawLine of text.split(/\r?\n|\v/)) {
         const cleaned = stripBulletGlyph(rawLine).trim();
         if (cleaned) {
           lines.push(cleaned);
