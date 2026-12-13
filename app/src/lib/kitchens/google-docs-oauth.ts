@@ -10,6 +10,7 @@ import {
   isGoogleDocsOAuthConfigured,
 } from "@/lib/google-docs";
 import { resolveAccess } from "./access";
+import { NotInvitedError } from "./invites";
 import {
   DeploymentConfigError,
   ensureDeploymentReady,
@@ -225,10 +226,20 @@ export async function defaultGetOwnerAccess(
   if (!sessionRes) {
     throw new OAuthHttpError(401, "Sign in required.");
   }
-  const access = await resolveAccess(
-    { mode: "sign-in", user: sessionRes.user },
-    database,
-  );
+  let access: Awaited<ReturnType<typeof resolveAccess>>;
+  try {
+    access = await resolveAccess(
+      { mode: "sign-in", user: sessionRes.user },
+      database,
+    );
+  } catch (err) {
+    // Signed in, but with no kitchen and no invitation: refused, as the
+    // tRPC layer refuses it, not a 500.
+    if (err instanceof NotInvitedError) {
+      throw new OAuthHttpError(403, "This account has no kitchen.");
+    }
+    throw err;
+  }
   if (access.member?.role !== "owner") {
     throw new OAuthHttpError(
       403,
