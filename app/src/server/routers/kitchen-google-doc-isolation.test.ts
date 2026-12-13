@@ -452,6 +452,26 @@ describe("Google Doc OAuth callback state: refused before any token exchange or 
     expect(await linkRowsForA()).toHaveLength(0);
   });
 
+  it("sends the owner back to Settings with an error when Google's token endpoint can't be reached", async () => {
+    const { state, cookieState } = await connectAt(T0);
+    const fetchFn = vi.fn(async (url: string | URL) => {
+      if (String(url).includes("oauth2.googleapis.com/token")) {
+        throw new TypeError("fetch failed");
+      }
+      return new Response("{}", { status: 200 });
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const res = await callback({ state, cookieState, nowMs: T0 + 1_000, fetchFn: fetchFn as unknown as ReturnType<typeof googleFetch> });
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/kitchen/settings?gdoc_error=exchange_failed`);
+    expect(res.headers.get("set-cookie")).toContain("Max-Age=0");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("fetch failed"));
+    expect(await linkRowsForA()).toHaveLength(0);
+    warn.mockRestore();
+  });
+
   it("refuses a state at or after its ten-minute expiry, and accepts it a moment before", async () => {
     for (const nowMs of [T0 + STATE_TTL_MS, T0 + STATE_TTL_MS + 60_000, T0 + 24 * 60 * 60 * 1000]) {
       const { state, cookieState } = await connectAt(T0);

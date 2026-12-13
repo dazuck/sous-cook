@@ -439,18 +439,31 @@ export async function handleGoogleDocsCallback(
     );
   }
 
-  const tokenRes = await fetchFn(GOOGLE_TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      code,
-      client_id: env.GOOGLE_CLIENT_ID!.trim(),
-      client_secret: env.GOOGLE_CLIENT_SECRET!.trim(),
-      redirect_uri: `${origin}${CALLBACK_PATH}`,
-      grant_type: "authorization_code",
-    }),
-    signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
-  });
+  let tokenRes: Response;
+  try {
+    tokenRes = await fetchFn(GOOGLE_TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: env.GOOGLE_CLIENT_ID!.trim(),
+        client_secret: env.GOOGLE_CLIENT_SECRET!.trim(),
+        redirect_uri: `${origin}${CALLBACK_PATH}`,
+        grant_type: "authorization_code",
+      }),
+      signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
+    });
+  } catch (err) {
+    // Google unreachable or the 10 s timeout: the owner lands back on
+    // Settings with the error shown, not on a bare 500 with the state cookie
+    // left behind.
+    console.warn(
+      `Google Docs OAuth code exchange failed: ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return attachClearCookie(
+      redirectWithQuery(origin, returnTo, "gdoc_error", "exchange_failed"),
+    );
+  }
 
   const tokenPayload = (await tokenRes.json().catch(() => null)) as
     | {
