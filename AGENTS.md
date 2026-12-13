@@ -59,7 +59,7 @@ A commit goes live only through `scripts/deploy.sh`, after `scripts/release-chec
 ## Things to leave alone unless asked
 
 - **The pack format.** `pack/` implements `design/pack-format-v0.md`, a versioned specification that pack files are written against. Don't change the schema to make a pack or a test pass. A change to one is a change to the other, made together and on purpose.
-- **The cook-plan prompt.** The cook-plan system prompt, its response schema and its thinking budget (`app/src/lib/kitchen/cook-plan-derive.ts`) feed a stamp (`app/src/lib/kitchen/cook-plan-stamp.ts`). Editing the prompt, even its whitespace, makes every stored cook plan in `app/pack-plans/` stale, and regenerating them is a paid model run. `cook-plan-golden.test.ts` fails when that happens.
+- **The cook-plan prompt.** The cook-plan system prompt, its response schema and its thinking budget (`app/src/lib/kitchen/cook-plan-derive.ts`) feed a stamp (`app/src/lib/kitchen/cook-plan-stamp.ts`). Editing the prompt, even its whitespace, makes every stored cook plan in `app/pack-plans/` stale, and regenerating them is a paid model run. `cook-plan-golden.test.ts` fails when that happens. One exception on record: when the prompt changed on 2026-12-10 (no-cook waits and assembly kept out of Prep), the bundled pack's file got the new stamp without its plans being derived again, by the owner's choice. Its plans are the previous prompt's output; the golden test cannot tell, so re-derive them before relying on them to show that change.
 - **Reference codes in comments.** Comments carry short codes ("B4", "S-D9", "DS §6") that point at notes outside this repository. They are harmless; don't try to resolve them.
 
 ## The database
