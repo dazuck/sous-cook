@@ -132,7 +132,7 @@ Any kitchen owner can optionally link a tabbed Google Doc under Settings (`kitch
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | none | PEM private key for the service account (literal `\n` sequences are accepted). |
 | `GOOGLE_DOCS_TOKEN_SECRET` | `BETTER_AUTH_SECRET` | Optional dedicated secret used with HKDF-SHA256 + AES-256-GCM to encrypt per-kitchen read-only Google OAuth tokens (`oauth` mode, reusing `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`). |
 
-- **One service account serves every kitchen.** It can read every Doc shared with it, so in `service-account` mode any kitchen owner on the deployment who knows a Doc's id can link that Doc and sync its recipes into their own kitchen. Share a Doc with the service account only if every kitchen on the deployment may read it; otherwise use `oauth` mode, which reads with the owner's own Google account.
+- **One service account serves every kitchen.** It can read every Doc shared with it. So a Doc can be linked in `service-account` mode by one kitchen only: once a kitchen has linked it, another kitchen's attempt is refused, and that kitchen links it in `oauth` mode instead, which reads with its owner's own Google account. Until a Doc shared with the service account is linked, any kitchen owner who knows its id could link it first, so link it as soon as you share it.
 - **Changing the token secret disconnects `oauth` links.** Tokens stored under the old `GOOGLE_DOCS_TOKEN_SECRET` (or `BETTER_AUTH_SECRET`, when no dedicated secret is set) no longer decrypt, and each such kitchen's Refresh fails until its owner connects Google again in Settings. Set a dedicated `GOOGLE_DOCS_TOKEN_SECRET` before linking if you expect to rotate `BETTER_AUTH_SECRET`.
 
 ## Not in this copy

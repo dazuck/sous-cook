@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { router, publicProcedure, kitchenProcedure, type MemberContext } from "../trpc";
 import type { DeploymentMode } from "../../lib/kitchens/deployment";
 import {
@@ -1886,6 +1886,29 @@ export const appRouter = router({
       }
 
       if (input.authMode === "service-account") {
+        // One service account reads every Doc shared with it, for every
+        // kitchen. A Doc another kitchen already linked is refused here, before
+        // the service account reads it for this one: a second kitchen links it
+        // with its own Google account (oauth), which proves it can read it.
+        // A deliberate cross-kitchen read (AGENTS.md, rule 2): only whether
+        // such a row exists, never its contents.
+        const [linkedElsewhere] = await ctx.db
+          .select({ id: kitchenGoogleDocLinks.id })
+          .from(kitchenGoogleDocLinks)
+          .where(
+            and(
+              eq(kitchenGoogleDocLinks.docId, docId),
+              ne(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id),
+            ),
+          )
+          .limit(1);
+        if (linkedElsewhere) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message:
+              "Another kitchen has already linked this Google Doc. Connect it with your own Google account instead.",
+          });
+        }
         const config = getServiceAccountConfig();
         if (!config) {
           throw new TRPCError({
@@ -1958,47 +1981,21 @@ export const appRouter = router({
         });
       }
 
+      // Nothing is written until Google consent completes: the callback
+      // stores the Doc with its tokens. Cancelling on Google's screen leaves
+      // the kitchen's current link as it was.
       const [existing] = await ctx.db
         .select({
-          authMode: kitchenGoogleDocLinks.authMode,
+          docId: kitchenGoogleDocLinks.docId,
           docTitle: kitchenGoogleDocLinks.docTitle,
-          encryptedRefreshToken: kitchenGoogleDocLinks.encryptedRefreshToken,
         })
         .from(kitchenGoogleDocLinks)
         .where(eq(kitchenGoogleDocLinks.kitchenId, ctx.kitchen.id))
         .limit(1);
 
-      const now = new Date();
-      await ctx.db
-        .insert(kitchenGoogleDocLinks)
-        .values({
-          kitchenId: ctx.kitchen.id,
-          docId,
-          authMode: "oauth",
-          lastSyncError: null,
-          updatedAt: now,
-        })
-        .onConflictDoUpdate({
-          target: kitchenGoogleDocLinks.kitchenId,
-          set: {
-            docId,
-            authMode: "oauth",
-            lastSyncError: null,
-            updatedAt: now,
-            ...(existing?.authMode !== "oauth"
-              ? {
-                  encryptedAccessToken: null,
-                  encryptedRefreshToken: null,
-                  tokenExpiresAt: null,
-                  connectedEmail: null,
-                }
-              : {}),
-          },
-        });
-
       return {
         docId,
-        docTitle: existing?.docTitle ?? null,
+        docTitle: existing?.docId === docId ? existing.docTitle : null,
         authMode: "oauth" as const,
         connectUrl: `/api/kitchen/google-docs/connect?doc=${encodeURIComponent(docId)}&returnTo=${encodeURIComponent("/kitchen/settings")}`,
       };

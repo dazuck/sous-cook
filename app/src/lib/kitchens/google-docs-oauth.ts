@@ -480,7 +480,11 @@ export async function handleGoogleDocsCallback(
   }
 
   const [existing] = await database
-    .select({ encryptedRefreshToken: kitchenGoogleDocLinks.encryptedRefreshToken })
+    .select({
+      docId: kitchenGoogleDocLinks.docId,
+      docTitle: kitchenGoogleDocLinks.docTitle,
+      encryptedRefreshToken: kitchenGoogleDocLinks.encryptedRefreshToken,
+    })
     .from(kitchenGoogleDocLinks)
     .where(eq(kitchenGoogleDocLinks.kitchenId, access.kitchenId))
     .limit(1);
@@ -520,13 +524,18 @@ export async function handleGoogleDocsCallback(
         : "Connected Google account could not read the selected doc.";
   }
 
+  // A title read now wins; failing that, the stored one only while it is
+  // the same Doc's, never the previous Doc's.
+  const titleToStore =
+    docTitle ?? (existing?.docId === verifiedState.docId ? existing.docTitle : null);
+
   const now = new Date(nowMs());
   await database
     .insert(kitchenGoogleDocLinks)
     .values({
       kitchenId: access.kitchenId,
       docId: verifiedState.docId,
-      docTitle,
+      docTitle: titleToStore,
       authMode: "oauth",
       encryptedAccessToken,
       encryptedRefreshToken,
@@ -539,7 +548,7 @@ export async function handleGoogleDocsCallback(
       target: kitchenGoogleDocLinks.kitchenId,
       set: {
         docId: verifiedState.docId,
-        ...(docTitle ? { docTitle } : {}),
+        docTitle: titleToStore,
         authMode: "oauth",
         encryptedAccessToken,
         encryptedRefreshToken,

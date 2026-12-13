@@ -491,3 +491,105 @@ describe("Google Doc OAuth callback state: refused before any token exchange or 
     expect(await linkRowsForA()).toHaveLength(1);
   });
 });
+
+describe("saving a Google Doc link", () => {
+  function docsFetch(title: string | null) {
+    return vi.fn(async (url: string | URL) => {
+      const s = String(url);
+      if (s.includes("oauth2.googleapis.com/token")) {
+        return new Response(
+          JSON.stringify({ access_token: "fresh-access", refresh_token: "fresh-refresh", expires_in: 3600 }),
+          { status: 200 },
+        );
+      }
+      if (s.includes("oauth2/v2/userinfo")) {
+        return new Response(JSON.stringify({ email: "owner-a@example.com" }), { status: 200 });
+      }
+      if (title === null) {
+        return new Response(JSON.stringify({ error: { code: 403 } }), { status: 403 });
+      }
+      return new Response(JSON.stringify({ title, tabs: [] }), { status: 200 });
+    });
+  }
+
+  async function linkFor(kitchenId: string) {
+    const [row] = await db
+      .select()
+      .from(kitchenGoogleDocLinks)
+      .where(eq(kitchenGoogleDocLinks.kitchenId, kitchenId));
+    return row ?? null;
+  }
+
+  it("leaves a working link alone until Google consent for the new Doc completes", async () => {
+    globalThis.fetch = docsFetch("Old Book") as unknown as typeof fetch;
+    await ownerACaller.saveGoogleDocLink({ doc: DOC_A, authMode: "service-account" });
+
+    const saved = await ownerACaller.saveGoogleDocLink({ doc: DOC_B, authMode: "oauth" });
+    expect(saved.connectUrl).toContain(`doc=${DOC_B}`);
+
+    // Nothing changed yet: the owner may cancel on Google's screen.
+    expect(await linkFor(kitchenAId)).toMatchObject({
+      docId: DOC_A,
+      docTitle: "Old Book",
+      authMode: "service-account",
+    });
+
+    // Consent completes, but the new Doc can't be read yet: the old Doc's
+    // title must not stay on the new Doc.
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      BETTER_AUTH_URL: ORIGIN,
+      GOOGLE_DOCS_TOKEN_SECRET: TEST_SECRET,
+    };
+    const ownerA = async () => ({
+      mode: "sign-in" as const,
+      userId: ownerAUserId,
+      sessionEmail: "owner-a@example.com",
+      kitchenId: kitchenAId,
+    });
+    const connect = await handleGoogleDocsConnect(new Request(`${ORIGIN}${saved.connectUrl}`), {
+      db,
+      env,
+      getOwnerAccess: ownerA,
+    });
+    const state = new URL(connect.headers.get("location")!).searchParams.get("state")!;
+    const cookie = (connect.headers.get("set-cookie") ?? "").split(";")[0]!;
+    const res = await handleGoogleDocsCallback(
+      new Request(`${ORIGIN}/api/kitchen/google-docs/callback?code=c&state=${encodeURIComponent(state)}`, {
+        headers: { cookie },
+      }),
+      { db, env, fetchFn: docsFetch(null) as unknown as typeof fetch, getOwnerAccess: ownerA },
+    );
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/kitchen/settings?gdoc=connected`);
+    expect(await linkFor(kitchenAId)).toMatchObject({
+      docId: DOC_B,
+      docTitle: null,
+      authMode: "oauth",
+    });
+  });
+
+  it("refuses a service-account link to a Doc another kitchen already linked", async () => {
+    globalThis.fetch = docsFetch("Kitchen A Cookbook") as unknown as typeof fetch;
+    await ownerACaller.saveGoogleDocLink({ doc: DOC_A, authMode: "service-account" });
+    const fetchesBefore = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length;
+
+    await expect(
+      ownerBCaller.saveGoogleDocLink({ doc: DOC_A, authMode: "service-account" }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    // Refused before the service account read anything for Kitchen B.
+    expect((globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(fetchesBefore);
+    expect(await linkFor(kitchenBId)).toBeNull();
+
+    // Kitchen A may save its own Doc again; Kitchen B may link another Doc,
+    // or this one with its own Google account.
+    await expect(
+      ownerACaller.saveGoogleDocLink({ doc: DOC_A, authMode: "service-account" }),
+    ).resolves.toMatchObject({ docId: DOC_A });
+    await expect(
+      ownerBCaller.saveGoogleDocLink({ doc: DOC_B, authMode: "service-account" }),
+    ).resolves.toMatchObject({ docId: DOC_B });
+    await expect(
+      ownerBCaller.saveGoogleDocLink({ doc: DOC_A, authMode: "oauth" }),
+    ).resolves.toMatchObject({ docId: DOC_A, authMode: "oauth" });
+  });
+});
