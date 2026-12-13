@@ -24,8 +24,10 @@ import * as dbModule from "@/lib/db";
 import {
   db,
   kitchenCookLog,
+  kitchenIdeas,
   kitchenPantryItems,
   kitchenPantrySections,
+  kitchenShoppingList,
 } from "@/lib/db";
 import {
   homeKitchen,
@@ -174,6 +176,24 @@ async function pantryLines(kitchenId: string): Promise<string[]> {
       asc(kitchenPantryItems.position),
     );
   return rows.map((r) => `${r.heading}: ${r.text}`);
+}
+
+async function shoppingLines(kitchenId: string): Promise<string[]> {
+  const rows = await db
+    .select({ line: kitchenShoppingList.line })
+    .from(kitchenShoppingList)
+    .where(eq(kitchenShoppingList.kitchenId, kitchenId))
+    .orderBy(asc(kitchenShoppingList.position));
+  return rows.map((r) => r.line);
+}
+
+async function ideaLines(kitchenId: string): Promise<string[]> {
+  const rows = await db
+    .select({ line: kitchenIdeas.line })
+    .from(kitchenIdeas)
+    .where(eq(kitchenIdeas.kitchenId, kitchenId))
+    .orderBy(asc(kitchenIdeas.position));
+  return rows.map((r) => r.line);
 }
 
 beforeEach(async () => {
@@ -914,5 +934,350 @@ describe("Package 2 pantry rules", () => {
     expect(
       readAfter.payload.sections.find((s) => s.heading === "Fridge")?.items,
     ).toEqual(["1 carrot"]);
+  });
+});
+
+describe("Package 3 shopping list and ideas rules", () => {
+  it("lists the seven shopping-list and ideas agent tools directly after the pantry tools", async () => {
+    const res = await mcpPost(
+      new Request("http://localhost:3000/api/mcp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tokenA}`,
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      result: {
+        tools: Array<{
+          name: string;
+          description: string;
+          inputSchema: { type: string };
+        }>;
+      };
+    };
+    expect(body.result.tools.slice(13, 20).map((t) => t.name)).toEqual([
+      "read_shopping_list",
+      "add_shopping_items",
+      "remove_shopping_item",
+      "clear_shopping_list",
+      "read_ideas",
+      "add_idea",
+      "remove_idea",
+    ]);
+    for (const tool of body.result.tools.slice(13, 20)) {
+      expect(tool.description.length).toBeGreaterThan(10);
+      expect(tool.inputSchema.type).toBe("object");
+    }
+  });
+
+  it("answers not_connected when shopping-list or ideas hooks are switched off, while validating arguments first", async () => {
+    await db
+      .insert(kitchenShoppingList)
+      .values([{ kitchenId: kitchenA.id, line: "Milk" }]);
+    await db
+      .insert(kitchenIdeas)
+      .values([{ kitchenId: kitchenA.id, line: "Ramen" }]);
+
+    const prevShopping = connected["shopping-list"];
+    const prevIdeas = connected.ideas;
+    connected["shopping-list"] = false;
+    connected.ideas = false;
+    try {
+      for (const [name, args] of [
+        ["read_shopping_list", {}],
+        ["add_shopping_items", { items: [{ item: "Eggs" }] }],
+        ["remove_shopping_item", { item: "Milk" }],
+        ["clear_shopping_list", { confirm: true }],
+        ["read_ideas", {}],
+        ["add_idea", { text: "Tacos" }],
+        ["remove_idea", { text: "Ramen" }],
+      ] as Array<[string, Record<string, unknown>]>) {
+        const res = await callTool<{ error: string }>(name, args, tokenA);
+        expect(res.isError, name).toBe(true);
+        expect(res.payload.error, name).toBe("not_connected");
+      }
+
+      // Invalid arguments must still fail with invalid_arguments before checking hook switches.
+      for (const [name, args] of [
+        ["add_shopping_items", { items: [] }],
+        ["remove_shopping_item", { item: "  " }],
+        ["clear_shopping_list", { confirm: false }],
+        ["add_idea", { text: "  " }],
+        ["remove_idea", { text: "" }],
+      ] as Array<[string, Record<string, unknown>]>) {
+        const res = await callTool<{ error: string }>(name, args, tokenA);
+        expect(res.isError, name).toBe(true);
+        expect(res.payload.error, name).toBe("invalid_arguments");
+      }
+    } finally {
+      connected["shopping-list"] = prevShopping;
+      connected.ideas = prevIdeas;
+    }
+
+    expect(await shoppingLines(kitchenA.id)).toEqual(["Milk"]);
+    expect(await ideaLines(kitchenA.id)).toEqual(["Ramen"]);
+  });
+
+  it("shopping list tools strip bullets before checks, omit key/aisle on read, enforce code-point and list limits, and ignore kitchenId", async () => {
+    // Empty list reads as [] and clears as 0.
+    const emptyRead = await callTool<{ items: unknown[] }>(
+      "read_shopping_list",
+      {},
+      tokenA,
+    );
+    expect(emptyRead.isError).toBe(false);
+    expect(emptyRead.payload).toEqual({ items: [] });
+
+    const emptyClear = await callTool<{ cleared: number }>(
+      "clear_shopping_list",
+      { confirm: true, kitchenId: kitchenB.id },
+      tokenA,
+    );
+    expect(emptyClear.isError).toBe(false);
+    expect(emptyClear.payload).toEqual({ cleared: 0 });
+
+    await db
+      .insert(kitchenShoppingList)
+      .values([{ kitchenId: kitchenB.id, line: "B's Milk" }]);
+
+    // Bullet stripping across glyphs, null/blank forRecipe, code-point 200 limits, and in-batch dedup.
+    const emoji200 = "🍋".repeat(200);
+    const for200 = "🍲".repeat(200);
+    const added = await callTool<{ added: string[] }>(
+      "add_shopping_items",
+      {
+        kitchenId: kitchenB.id,
+        items: [
+          { item: "•  Lemons (2)", forRecipe: "  " },
+          { item: "* lemons", forRecipe: null },
+          { item: `- ${emoji200}`, forRecipe: for200 },
+        ],
+      },
+      tokenA,
+    );
+    expect(added.isError).toBe(false);
+    expect(added.payload.added).toEqual([
+      "Lemons (2)",
+      `${emoji200} — ${for200}`,
+    ]);
+
+    // read_shopping_list returns only { raw, item, forRecipe } (no key or aisle).
+    const read = await callTool<{ items: Array<Record<string, unknown>> }>(
+      "read_shopping_list",
+      {},
+      tokenA,
+    );
+    expect(read.isError).toBe(false);
+    expect(read.payload.items).toHaveLength(2);
+    expect(Object.keys(read.payload.items[0]!).sort()).toEqual([
+      "forRecipe",
+      "item",
+      "raw",
+    ]);
+
+    // remove_shopping_item accepts 200-code-point item and ignores kitchenId.
+    const remEmoji = await callTool<{ removed: boolean }>(
+      "remove_shopping_item",
+      { item: emoji200, kitchenId: kitchenB.id },
+      tokenA,
+    );
+    expect(remEmoji.isError).toBe(false);
+    expect(remEmoji.payload).toEqual({ removed: true });
+
+    // Validation edge cases: bullet-only item, over-200 code points, bad forRecipe type, non-object entries, bad confirm.
+    for (const [name, args] of [
+      ["add_shopping_items", { items: [{ item: "-   " }] }],
+      ["add_shopping_items", { items: [{ item: "•" }] }],
+      ["add_shopping_items", { items: [{ item: "🍋".repeat(201) }] }],
+      [
+        "add_shopping_items",
+        { items: [{ item: "Ok", forRecipe: "🍲".repeat(201) }] },
+      ],
+      ["add_shopping_items", { items: [{ item: "Ok", forRecipe: 42 }] }],
+      ["add_shopping_items", { items: ["Milk"] }],
+      ["add_shopping_items", { items: [null] }],
+      ["add_shopping_items", {}],
+      ["remove_shopping_item", { item: "🍋".repeat(201) }],
+      ["remove_shopping_item", { item: 123 }],
+      ["clear_shopping_list", { confirm: 1 }],
+      ["clear_shopping_list", { confirm: null }],
+    ] as Array<[string, Record<string, unknown>]>) {
+      const bad = await callTool<{ error: string }>(name, args, tokenA);
+      expect(bad.isError, `${name} ${JSON.stringify(args).slice(0, 80)}`).toBe(
+        true,
+      );
+      expect(bad.payload.error).toBe("invalid_arguments");
+    }
+
+    // 50 items boundary is accepted.
+    const fifty = await callTool<{ added: string[] }>(
+      "add_shopping_items",
+      {
+        items: Array.from({ length: 50 }, (_, i) => ({ item: `Item ${i}` })),
+      },
+      tokenA,
+    );
+    expect(fifty.isError).toBe(false);
+    expect(fifty.payload.added).toHaveLength(50);
+
+    // Kitchen B stays untouched.
+    expect(await shoppingLines(kitchenB.id)).toEqual(["B's Milk"]);
+  });
+
+  it("ideas tools drop blank lines on read, remove only the first duplicate by position, enforce 500-code-point limits, and ignore kitchenId", async () => {
+    const empty = await callTool<{ ideas: string[] }>("read_ideas", {}, tokenA);
+    expect(empty.isError).toBe(false);
+    expect(empty.payload).toEqual({ ideas: [] });
+
+    await db.insert(kitchenIdeas).values([
+      { kitchenId: kitchenA.id, line: "   " },
+      { kitchenId: kitchenA.id, line: "  First Idea  \n\n  " },
+      { kitchenId: kitchenA.id, line: "Duplicate Cake" },
+      { kitchenId: kitchenA.id, line: "Middle Idea" },
+      { kitchenId: kitchenA.id, line: "duplicate cake" },
+      { kitchenId: kitchenB.id, line: "Duplicate Cake" },
+    ]);
+
+    const read = await callTool<{ ideas: string[] }>("read_ideas", {}, tokenA);
+    expect(read.isError).toBe(false);
+    expect(read.payload.ideas).toEqual([
+      "First Idea",
+      "Duplicate Cake",
+      "Middle Idea",
+      "duplicate cake",
+    ]);
+
+    // remove_idea removes only the first matching position and ignores kitchenId.
+    const rem1 = await callTool<{ removed: boolean }>(
+      "remove_idea",
+      { text: "  DUPLICATE CAKE  ", kitchenId: kitchenB.id },
+      tokenA,
+    );
+    expect(rem1.isError).toBe(false);
+    expect(rem1.payload).toEqual({ removed: true });
+    expect(await ideaLines(kitchenA.id)).toEqual([
+      "   ",
+      "  First Idea  \n\n  ",
+      "Middle Idea",
+      "duplicate cake",
+    ]);
+    expect(await ideaLines(kitchenB.id)).toEqual(["Duplicate Cake"]);
+
+    // 500-code-point emoji boundary accepted for add_idea and remove_idea; 501 rejected.
+    const emoji500 = "🍰".repeat(500);
+    const addedEmoji = await callTool<{ added: boolean }>(
+      "add_idea",
+      { text: emoji500, kitchenId: kitchenB.id },
+      tokenA,
+    );
+    expect(addedEmoji.isError).toBe(false);
+    expect(addedEmoji.payload).toEqual({ added: true });
+
+    const dupEmoji = await callTool<{ added: boolean }>(
+      "add_idea",
+      { text: ` ${emoji500} ` },
+      tokenA,
+    );
+    expect(dupEmoji.isError).toBe(false);
+    expect(dupEmoji.payload).toEqual({ added: false });
+
+    const remEmoji = await callTool<{ removed: boolean }>(
+      "remove_idea",
+      { text: emoji500 },
+      tokenA,
+    );
+    expect(remEmoji.isError).toBe(false);
+    expect(remEmoji.payload).toEqual({ removed: true });
+
+    for (const [name, args] of [
+      ["add_idea", { text: "🍰".repeat(501) }],
+      ["add_idea", { text: 42 }],
+      ["add_idea", { text: null }],
+      ["remove_idea", { text: "🍰".repeat(501) }],
+      ["remove_idea", { text: "   " }],
+      ["remove_idea", {}],
+      ["remove_idea", { text: 99 }],
+    ] as Array<[string, Record<string, unknown>]>) {
+      const bad = await callTool<{ error: string }>(name, args, tokenA);
+      expect(bad.isError, `${name} ${JSON.stringify(args).slice(0, 60)}`).toBe(
+        true,
+      );
+      expect(bad.payload.error).toBe("invalid_arguments");
+    }
+
+    expect(await ideaLines(kitchenB.id)).toEqual(["Duplicate Cake"]);
+  });
+
+  it("serves all seven Package 3 shopping-list and ideas tools in single-kitchen mode (SOUS_SIGN_IN=off)", async () => {
+    await client.exec(
+      "delete from kitchen_shopping_list; delete from kitchen_ideas; delete from kitchen_cook_log; delete from kitchen_queue; delete from kitchen_webhook_tokens; delete from invites; delete from members; delete from auth_session; delete from auth_account; delete from auth_user;",
+    );
+    await client.exec("delete from kitchens where slug <> 'home'");
+    vi.stubEnv("SOUS_SIGN_IN", "off");
+    resetDeploymentCheckForTests(db);
+
+    const home = await homeKitchen(db);
+    const homeToken = await mintToken(db, home.id, "home-agent-p3");
+
+    const addedShop = await callTool<{ added: string[] }>(
+      "add_shopping_items",
+      { items: [{ item: "Garlic", forRecipe: "Soup" }, { item: "Butter" }] },
+      homeToken,
+    );
+    expect(addedShop.isError).toBe(false);
+    expect(addedShop.payload.added).toEqual(["Garlic — Soup", "Butter"]);
+
+    const readShop = await callTool<{
+      items: Array<{ raw: string; item: string; forRecipe: string | null }>;
+    }>("read_shopping_list", {}, homeToken);
+    expect(readShop.isError).toBe(false);
+    expect(readShop.payload.items).toEqual([
+      { raw: "Garlic — Soup", item: "Garlic", forRecipe: "Soup" },
+      { raw: "Butter", item: "Butter", forRecipe: null },
+    ]);
+
+    const remShop = await callTool<{ removed: boolean }>(
+      "remove_shopping_item",
+      { item: "garlic" },
+      homeToken,
+    );
+    expect(remShop.isError).toBe(false);
+    expect(remShop.payload).toEqual({ removed: true });
+
+    const clearShop = await callTool<{ cleared: number }>(
+      "clear_shopping_list",
+      { confirm: true },
+      homeToken,
+    );
+    expect(clearShop.isError).toBe(false);
+    expect(clearShop.payload).toEqual({ cleared: 1 });
+
+    const addIdea = await callTool<{ added: boolean }>(
+      "add_idea",
+      { text: "Miso Soup" },
+      homeToken,
+    );
+    expect(addIdea.isError).toBe(false);
+    expect(addIdea.payload).toEqual({ added: true });
+
+    const readIdeas = await callTool<{ ideas: string[] }>(
+      "read_ideas",
+      {},
+      homeToken,
+    );
+    expect(readIdeas.isError).toBe(false);
+    expect(readIdeas.payload).toEqual({ ideas: ["Miso Soup"] });
+
+    const remIdea = await callTool<{ removed: boolean }>(
+      "remove_idea",
+      { text: "miso soup" },
+      homeToken,
+    );
+    expect(remIdea.isError).toBe(false);
+    expect(remIdea.payload).toEqual({ removed: true });
   });
 });

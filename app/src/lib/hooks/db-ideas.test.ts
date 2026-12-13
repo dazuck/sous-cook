@@ -51,4 +51,41 @@ describe("db-ideas", () => {
     // append() must never write recipe_ideas_cache.
     expect(await db.select().from(recipeIdeasCache)).toEqual([]);
   });
+
+  it("removes only the first matching line in this kitchen ignoring case and surrounding space, leaving other kitchens untouched", async () => {
+    const storeA = createDbIdeasStore(kitchenA.id);
+    const storeB = createDbIdeasStore(kitchenB.id);
+
+    await storeA.append("First Dish");
+    await storeA.append("Lemon Drizzle Cake");
+    await storeA.append("Middle Dish");
+    await storeA.append("lemon drizzle cake");
+
+    await storeB.append("Lemon Drizzle Cake");
+    await storeB.append("B's Stew");
+
+    // Blank or non-matching line returns removed: false without changing rows.
+    expect(await storeA.remove("   ")).toEqual({ removed: false });
+    expect(await storeA.remove("Missing Dish")).toEqual({ removed: false });
+
+    // First remove deletes only the earliest matching position in Kitchen A, not the second duplicate or Kitchen B's row.
+    expect(await storeA.remove("  LEMON DRIZZLE CAKE  ")).toEqual({ removed: true });
+    expect(await storeA.readText()).toBe(
+      "First Dish\nMiddle Dish\nlemon drizzle cake",
+    );
+    expect(await storeB.readText()).toBe("Lemon Drizzle Cake\nB's Stew");
+
+    // Second remove deletes the remaining match in Kitchen A; third returns false.
+    expect(await storeA.remove("Lemon drizzle cake")).toEqual({ removed: true });
+    expect(await storeA.readText()).toBe("First Dish\nMiddle Dish");
+    expect(await storeA.remove("Lemon drizzle cake")).toEqual({ removed: false });
+
+    // Kitchen B still holds its identical line intact and can remove it independently.
+    expect(await storeB.readText()).toBe("Lemon Drizzle Cake\nB's Stew");
+    expect(await storeB.remove("lemon drizzle cake")).toEqual({ removed: true });
+    expect(await storeB.readText()).toBe("B's Stew");
+
+    // remove() must never write recipe_ideas_cache.
+    expect(await db.select().from(recipeIdeasCache)).toEqual([]);
+  });
 });

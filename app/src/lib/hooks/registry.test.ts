@@ -75,6 +75,7 @@ describe("a hook switched on", () => {
     const ideas: IdeasStore = {
       readText: async () => lines.join("\n"),
       append: async (line) => void lines.push(line),
+      remove: async () => ({ removed: false }),
     };
     implementations.ideas = ideas;
     connected.ideas = true;
@@ -85,7 +86,11 @@ describe("a hook switched on", () => {
   });
 
   it("an implementation whose switch is off is still not connected", () => {
-    implementations.ideas = { readText: async () => "", append: async () => undefined };
+    implementations.ideas = {
+      readText: async () => "",
+      append: async () => undefined,
+      remove: async () => ({ removed: false }),
+    };
     expect(() => hook("ideas")).toThrow('The "ideas" hook is not connected');
   });
 });

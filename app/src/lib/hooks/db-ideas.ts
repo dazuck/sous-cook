@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "../../../drizzle/schema";
 import { db, kitchenIdeas } from "@/lib/db";
@@ -36,6 +36,43 @@ export function createDbIdeasStore(
       await database.insert(kitchenIdeas).values({
         kitchenId,
         line: trimmed,
+      });
+    },
+
+    async remove(line: string): Promise<{ removed: boolean }> {
+      const target = line.trim().toLowerCase();
+      if (!target) {
+        return { removed: false };
+      }
+
+      return database.transaction(async (tx) => {
+        const rows = await tx
+          .select({
+            id: kitchenIdeas.id,
+            line: kitchenIdeas.line,
+          })
+          .from(kitchenIdeas)
+          .where(eq(kitchenIdeas.kitchenId, kitchenId))
+          .orderBy(asc(kitchenIdeas.position));
+
+        const match = rows.find(
+          (row) => row.line.trim().toLowerCase() === target,
+        );
+        if (!match) {
+          return { removed: false };
+        }
+
+        const deleted = await tx
+          .delete(kitchenIdeas)
+          .where(
+            and(
+              eq(kitchenIdeas.kitchenId, kitchenId),
+              eq(kitchenIdeas.id, match.id),
+            ),
+          )
+          .returning({ id: kitchenIdeas.id });
+
+        return { removed: deleted.length > 0 };
       });
     },
   };

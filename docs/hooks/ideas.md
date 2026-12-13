@@ -17,12 +17,19 @@ export interface IdeasStore {
   readText(): Promise<string>;
   /** Adds one idea as a new last line. `line` is non-empty and trimmed. */
   append(line: string): Promise<void>;
+  /**
+   * Removes the first saved idea (by position) equal to `line` ignoring case
+   * and surrounding space.
+   *
+   * @returns whether a line was removed
+   */
+  remove(line: string): Promise<{ removed: boolean }>;
 }
 ```
 
 ## The list's shape
 
-The list is plain text, one idea per line, in the order they were added. An idea is whatever was written: the app writes `<recipe name>` or `<recipe name> — <source>` (the source is the URL the recipe was imported from), and a person editing the list by hand may write anything. The app never parses a line, edits one or removes one; it only shows them.
+The list is plain text, one idea per line, in the order they were added. An idea is whatever was written: the app writes `<recipe name>` or `<recipe name> — <source>` (the source is the URL the recipe was imported from), and a person editing the list by hand may write anything. The cook screens never parse, edit, or remove a line; the MCP connector can remove a saved line through `remove_idea`.
 
 ## Methods
 
@@ -30,7 +37,9 @@ The list is plain text, one idea per line, in the order they were added. An idea
 
 **`append(line)`** adds `line` as a new last line. The app has already trimmed it and refused an empty one. It is not idempotent and the app does not check for duplicates: saving the same recipe twice gives two lines. Reject when the store can't be written.
 
-Both bound their own time.
+**`remove(line)`** removes the first saved idea (in list order) equal to `line` ignoring case and surrounding space, returning `{ removed: true }` when a line was removed and `{ removed: false }` when none matched or `line` is blank. When duplicate lines exist, only the first one is removed. Reject when the store can't be written.
+
+All three bound their own time.
 
 ## The cache table
 
@@ -39,14 +48,15 @@ The app keeps the last text it read in the `recipe_ideas_cache` table (`app/driz
 - **A rejected read.** The app answers with the cached text, marked stale, and the screen says it is showing a cached copy. With no cached row yet, the rejection passes through and the screen says it couldn't reach the list and has no copy saved.
 - **The count on the shelf.** The number beside "Saved for later" is the count of lines in the cached text (`cachedIdeasCount`). It is read from the cache alone, so drawing the shelf never calls the hook. Before the list has been opened once, and while the cached list is empty, there is no count.
 
-Your implementation doesn't touch this table. Note that `append` does not update it, so the count on the shelf changes the next time the list is opened.
+Your implementation doesn't touch this table. Note that `append` and `remove` do not update it, so the count on the shelf changes the next time the list is opened.
 
 ## Where the app calls it
 
 | Call | Where | Triggered by |
 | --- | --- | --- |
-| `readText()` | `getRecipeIdeas` in `app/src/lib/recipe-ideas.ts`, behind the `getRecipeIdeas` procedure in `app/src/server/routers/_app.ts` | Opening "Saved for later", from the shelf (`app/src/app/kitchen/cookpacks/page.tsx`) or from the idle home screen (`app/src/app/kitchen/page.tsx`) |
-| `append()` | `saveRecipeIdea` in `recipe-ideas.ts`, behind the `saveRecipeIdea` procedure | "Save as inspiration" on an imported recipe's preview (`app/src/components/kitchen/RecipeImportModal.tsx`) |
+| `readText()` | `getRecipeIdeas` in `app/src/lib/recipe-ideas.ts`, behind the `getRecipeIdeas` procedure in `app/src/server/routers/_app.ts`; `readIdeasForKitchen` and `addIdeaForKitchen` in `app/src/lib/kitchens/agent-tools.ts` | Opening "Saved for later", from the shelf (`app/src/app/kitchen/cookpacks/page.tsx`) or from the idle home screen (`app/src/app/kitchen/page.tsx`), or calling `read_ideas` / `add_idea` on `/api/mcp` |
+| `append()` | `saveRecipeIdea` in `recipe-ideas.ts`, behind the `saveRecipeIdea` procedure; `addIdeaForKitchen` in `app/src/lib/kitchens/agent-tools.ts` | "Save as inspiration" on an imported recipe's preview (`app/src/components/kitchen/RecipeImportModal.tsx`), or calling `add_idea` on `/api/mcp` |
+| `remove()` | `removeIdeaForKitchen` in `app/src/lib/kitchens/agent-tools.ts`, behind `/api/mcp` | Calling `remove_idea` on `/api/mcp` |
 
 ## What the cook sees
 

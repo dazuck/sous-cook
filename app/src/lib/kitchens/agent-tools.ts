@@ -4,7 +4,11 @@ import { connected } from "@/lib/hooks/connected";
 import { cookLogTimestamp, normalizeRecipeName } from "@/lib/hooks/cook-log";
 import { isFoodInventoryHeading } from "@/lib/hooks/pantry";
 import { hook } from "@/lib/hooks/registry";
-import type { PantryAddition, PantryUpdateAction } from "@/lib/hooks/types";
+import type {
+  PantryAddition,
+  PantryUpdateAction,
+  ShoppingListAddition,
+} from "@/lib/hooks/types";
 import {
   CookLogEntryNotFound,
   updateCookLogEntry,
@@ -26,6 +30,7 @@ export type AgentToolResult =
   | AgentToolError;
 
 const NOTE_LIMIT = 500;
+const IDEA_LIMIT = 500;
 const TITLE_LIMIT = 200;
 const LINE_LIMIT = 200;
 const SECTION_LIMIT = 100;
@@ -39,6 +44,7 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_DATE_RE =
   /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/i;
+const LEADING_BULLET_RE = /^[•◦▪‣·*-]\s*/;
 
 export const AGENT_MCP_TOOLS: readonly AgentMcpToolDefinition[] = [
   {
@@ -211,6 +217,115 @@ export const AGENT_MCP_TOOLS: readonly AgentMcpToolDefinition[] = [
         },
       },
       required: ["changes"],
+    },
+  },
+  {
+    name: "read_shopping_list",
+    description: "Read this kitchen's shopping list items in order.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
+    name: "add_shopping_items",
+    description:
+      "Add items to this kitchen's shopping list, skipping items already on the list.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        items: {
+          type: "array",
+          minItems: 1,
+          maxItems: MAX_LIST_ITEMS,
+          description: "1 to 50 shopping list items to add.",
+          items: {
+            type: "object",
+            properties: {
+              item: {
+                type: "string",
+                description:
+                  "Item name and optional quantity (1 to 200 characters after stripping any leading bullet).",
+              },
+              forRecipe: {
+                type: ["string", "null"],
+                description:
+                  "Optional recipe or occasion the item is for (up to 200 characters, or null).",
+              },
+            },
+            required: ["item"],
+          },
+        },
+      },
+      required: ["items"],
+    },
+  },
+  {
+    name: "remove_shopping_item",
+    description: "Remove a matching item from this kitchen's shopping list.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        item: {
+          type: "string",
+          description:
+            "Item text or base name to match and remove (1 to 200 characters).",
+        },
+      },
+      required: ["item"],
+    },
+  },
+  {
+    name: "clear_shopping_list",
+    description: "Empty this kitchen's shopping list when confirm is true.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        confirm: {
+          type: "boolean",
+          description: "Must be true to clear the shopping list.",
+        },
+      },
+      required: ["confirm"],
+    },
+  },
+  {
+    name: "read_ideas",
+    description: "Read this kitchen's saved recipe ideas in order.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
+    name: "add_idea",
+    description:
+      "Add a recipe idea to this kitchen's saved ideas list if not already saved.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: {
+          type: "string",
+          description: "Recipe idea text to save (1 to 500 characters).",
+        },
+      },
+      required: ["text"],
+    },
+  },
+  {
+    name: "remove_idea",
+    description:
+      "Remove the first matching recipe idea from this kitchen's saved ideas list.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        text: {
+          type: "string",
+          description:
+            "Saved idea text to match, ignoring case and surrounding space (1 to 500 characters).",
+        },
+      },
+      required: ["text"],
     },
   },
 ];
@@ -886,6 +1001,185 @@ export async function changePantryItemsForKitchen(
   return toolSuccess({ updated, notFound });
 }
 
+function parseShoppingItemArg(
+  value: unknown,
+  name: string,
+): string | AgentToolError {
+  if (typeof value !== "string") {
+    return toolError("invalid_arguments", `${name} must be a string.`);
+  }
+  const cleaned = value.trim().replace(LEADING_BULLET_RE, "").trim();
+  const len = codePointLength(cleaned);
+  if (len === 0) {
+    return toolError("invalid_arguments", `${name} cannot be blank.`);
+  }
+  if (len > LINE_LIMIT) {
+    return toolError(
+      "invalid_arguments",
+      `${name} must be at most ${LINE_LIMIT} characters.`,
+    );
+  }
+  return cleaned;
+}
+
+function splitIdeasText(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+}
+
+export async function readShoppingListForKitchen(
+  kitchenId: string,
+): Promise<AgentToolResult> {
+  if (!connected["shopping-list"]) {
+    return toolError(
+      "not_connected",
+      "The shopping list hook is not connected.",
+    );
+  }
+  const { items } = await hook("shopping-list", kitchenId).list();
+  return toolSuccess({
+    items: items.map((entry) => ({
+      raw: entry.raw,
+      item: entry.item,
+      forRecipe: entry.forRecipe,
+    })),
+  });
+}
+
+export async function addShoppingItemsForKitchen(
+  kitchenId: string,
+  args: Record<string, unknown>,
+): Promise<AgentToolResult> {
+  const rawItems = parseObjectListArg(args.items, "items");
+  if (isErrorResult(rawItems)) return rawItems;
+
+  const parsedItems: ShoppingListAddition[] = [];
+  for (let i = 0; i < rawItems.length; i += 1) {
+    const entry = rawItems[i]!;
+    const item = parseShoppingItemArg(entry.item, `items[${i}].item`);
+    if (isErrorResult(item)) return item;
+
+    let forRecipe: string | null = null;
+    if (entry.forRecipe !== undefined && entry.forRecipe !== null) {
+      if (typeof entry.forRecipe !== "string") {
+        return toolError(
+          "invalid_arguments",
+          `items[${i}].forRecipe must be a string or null.`,
+        );
+      }
+      const trimmedFor = entry.forRecipe.trim();
+      if (codePointLength(trimmedFor) > LINE_LIMIT) {
+        return toolError(
+          "invalid_arguments",
+          `items[${i}].forRecipe must be at most ${LINE_LIMIT} characters.`,
+        );
+      }
+      forRecipe = trimmedFor.length > 0 ? trimmedFor : null;
+    }
+
+    parsedItems.push({ item, forRecipe });
+  }
+
+  if (!connected["shopping-list"]) {
+    return toolError(
+      "not_connected",
+      "The shopping list hook is not connected.",
+    );
+  }
+
+  const { added } = await hook("shopping-list", kitchenId).add(parsedItems);
+  return toolSuccess({ added });
+}
+
+export async function removeShoppingItemForKitchen(
+  kitchenId: string,
+  args: Record<string, unknown>,
+): Promise<AgentToolResult> {
+  const item = parseNonBlankStringArg(args.item, "item", LINE_LIMIT);
+  if (isErrorResult(item)) return item;
+
+  if (!connected["shopping-list"]) {
+    return toolError(
+      "not_connected",
+      "The shopping list hook is not connected.",
+    );
+  }
+
+  const { removed } = await hook("shopping-list", kitchenId).remove(item);
+  return toolSuccess({ removed });
+}
+
+export async function clearShoppingListForKitchen(
+  kitchenId: string,
+  args: Record<string, unknown>,
+): Promise<AgentToolResult> {
+  if (args.confirm !== true) {
+    return toolError(
+      "invalid_arguments",
+      "confirm must be the boolean true to clear the shopping list.",
+    );
+  }
+
+  if (!connected["shopping-list"]) {
+    return toolError(
+      "not_connected",
+      "The shopping list hook is not connected.",
+    );
+  }
+
+  const { cleared } = await hook("shopping-list", kitchenId).clear();
+  return toolSuccess({ cleared });
+}
+
+export async function readIdeasForKitchen(
+  kitchenId: string,
+): Promise<AgentToolResult> {
+  if (!connected.ideas) {
+    return toolError("not_connected", "The ideas hook is not connected.");
+  }
+  const text = await hook("ideas", kitchenId).readText();
+  return toolSuccess({ ideas: splitIdeasText(text) });
+}
+
+export async function addIdeaForKitchen(
+  kitchenId: string,
+  args: Record<string, unknown>,
+): Promise<AgentToolResult> {
+  const text = parseNonBlankStringArg(args.text, "text", IDEA_LIMIT);
+  if (isErrorResult(text)) return text;
+
+  if (!connected.ideas) {
+    return toolError("not_connected", "The ideas hook is not connected.");
+  }
+
+  const ideas = hook("ideas", kitchenId);
+  const existing = splitIdeasText(await ideas.readText());
+  const target = text.toLowerCase();
+  if (existing.some((line) => line.toLowerCase() === target)) {
+    return toolSuccess({ added: false });
+  }
+
+  await ideas.append(text);
+  return toolSuccess({ added: true });
+}
+
+export async function removeIdeaForKitchen(
+  kitchenId: string,
+  args: Record<string, unknown>,
+): Promise<AgentToolResult> {
+  const text = parseNonBlankStringArg(args.text, "text", IDEA_LIMIT);
+  if (isErrorResult(text)) return text;
+
+  if (!connected.ideas) {
+    return toolError("not_connected", "The ideas hook is not connected.");
+  }
+
+  const { removed } = await hook("ideas", kitchenId).remove(text);
+  return toolSuccess({ removed });
+}
+
 export async function handleAgentToolCall(
   kitchenId: string,
   toolName: string,
@@ -906,6 +1200,20 @@ export async function handleAgentToolCall(
       return addPantryItemsForKitchen(kitchenId, args);
     case "change_pantry_items":
       return changePantryItemsForKitchen(kitchenId, args);
+    case "read_shopping_list":
+      return readShoppingListForKitchen(kitchenId);
+    case "add_shopping_items":
+      return addShoppingItemsForKitchen(kitchenId, args);
+    case "remove_shopping_item":
+      return removeShoppingItemForKitchen(kitchenId, args);
+    case "clear_shopping_list":
+      return clearShoppingListForKitchen(kitchenId, args);
+    case "read_ideas":
+      return readIdeasForKitchen(kitchenId);
+    case "add_idea":
+      return addIdeaForKitchen(kitchenId, args);
+    case "remove_idea":
+      return removeIdeaForKitchen(kitchenId, args);
     default:
       return null;
   }

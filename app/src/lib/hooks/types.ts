@@ -260,6 +260,13 @@ export interface IdeasStore {
   readText(): Promise<string>;
   /** Adds one idea as a new last line. `line` is non-empty and trimmed. */
   append(line: string): Promise<void>;
+  /**
+   * Removes the first saved idea (by position) equal to `line` ignoring case
+   * and surrounding space.
+   *
+   * @returns whether a line was removed
+   */
+  remove(line: string): Promise<{ removed: boolean }>;
 }
 
 // =============================================================================
