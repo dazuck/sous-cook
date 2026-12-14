@@ -511,7 +511,12 @@ describe("Package 1 cook log rules", () => {
     expect(emojiTooLongNote.payload.error).toBe("invalid_arguments");
   });
 
-  it("log_cook serializes concurrent same-day calls so only one row is inserted", async () => {
+  // PGlite runs one transaction at a time, so this test cannot catch a missing
+  // lock: it passes with log_cook's lock deleted, and catches only a same-day
+  // check made outside the transaction. The lock itself (the tablet's cook-log
+  // advisory lock) is tested against real Postgres in
+  // `src/lib/kitchens/races.pg.test.ts`.
+  it("log_cook answers already_logged to the second of two simultaneous same-day calls (PGlite: cannot catch a missing lock)", async () => {
     const [a, b] = await Promise.all([
       callTool<{ entry?: { id: string }; error?: string; entryId?: string }>(
         "log_cook",

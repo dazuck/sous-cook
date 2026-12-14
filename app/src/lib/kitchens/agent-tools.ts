@@ -1,11 +1,12 @@
-import { and, desc, eq, gte, isNull } from "drizzle-orm";
-import { authUser, db, kitchenCookLog, kitchens, members } from "@/lib/db";
+import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { authUser, db, kitchenCookLog, members } from "@/lib/db";
 import { connected } from "@/lib/hooks/connected";
 import {
   COOK_LOG_TIME_ZONE,
   cookLogTimestamp,
   normalizeRecipeName,
 } from "@/lib/hooks/cook-log";
+import { cookLogLockKey } from "@/lib/hooks/db-cook-log";
 import { isFoodInventoryHeading } from "@/lib/hooks/pantry";
 import { hook } from "@/lib/hooks/registry";
 import type {
@@ -837,11 +838,11 @@ export async function logCookFromAgent(
   const heldBack = rating !== null && rating <= 3;
 
   const outcome = await db.transaction(async (tx) => {
-    await tx
-      .select({ id: kitchens.id })
-      .from(kitchens)
-      .where(eq(kitchens.id, kitchenId))
-      .for("update");
+    // The tablet's cook-log lock (`db-cook-log.ts`), so this same-day check and
+    // insert wait for a tablet Done of the same dish, and it for them.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${cookLogLockKey(kitchenId)}))`,
+    );
 
     const sameDayRows = await tx
       .select({

@@ -71,6 +71,7 @@ Notes on `log_cook`:
 
 - **`cookedAt` is read in the kitchen's day,** the zone in `NEXT_PUBLIC_KITCHEN_TZ` (`docs/environment.md`), never the server's. A date alone (`"2026-12-12"`) means that kitchen day: it is stored at the kitchen's noon, or at the current time when it is today. A date-time with `Z` or an offset (`"2026-12-12T23:30:00Z"`, `"2026-12-12T18:30-05:00"`) is that instant; one without (`"2026-12-12T18:30"`) is read on the kitchen's wall clock. Left out, it is now.
 - Refused with `invalid_arguments`: a date or time that would roll over (`2026-02-31`, `24:00`, an offset of `+24:00`), a year before 2000, a day after today in the kitchen, and a time more than 5 minutes ahead.
+- The same-day check and the insert are one transaction under the same lock as the tablet's cook-log writes (`pg_advisory_xact_lock(hashtext('cook_log:' || kitchenId))`), so a tablet Done and a `log_cook` of the same dish at the same moment leave one entry.
 
 Notes on `queue_recipe`:
 

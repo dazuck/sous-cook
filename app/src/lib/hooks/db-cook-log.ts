@@ -56,7 +56,13 @@ export function isDbCookLogGrid(grid: CookLogGrid): grid is DbCookLogGrid {
   return (grid as Partial<DbCookLogGrid>).isDbCookLog === true;
 }
 
-function cookLogLockKey(kitchenId: string): string {
+/**
+ * The key of the transaction-scoped advisory lock every cook-log writer takes
+ * (`pg_advisory_xact_lock(hashtext(key))`): the tablet's writers here and the
+ * kitchen agent's `log_cook` (`lib/kitchens/agent-tools.ts`), so a same-day
+ * check and its insert are one decision at a time per kitchen.
+ */
+export function cookLogLockKey(kitchenId: string): string {
   return `cook_log:${kitchenId}`;
 }
 

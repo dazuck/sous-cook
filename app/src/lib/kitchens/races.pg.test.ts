@@ -3,6 +3,7 @@
  * covering:
  * - invite acceptance and revocation races
  * - AI monthly spend cap reservation races and database-clock month bounds
+ * - the kitchen agent's log_cook waiting on the tablet's cook-log lock
  *
  * Every real-PostgreSQL test lives in this one file because the test runner
  * executes separate test files concurrently; split across files against the same
@@ -41,6 +42,7 @@ import {
 } from "../../../drizzle/schema";
 import { computeCostMicros, type ModelPrice } from "../ai/prices";
 import { monthBounds, reserveAiCall } from "../ai/spend";
+import { cookLogTimestamp } from "../hooks/cook-log";
 import { AllowanceUsedError, type AllowanceScope } from "../ai/types";
 import { resolveAccess } from "./access";
 import { KitchenAdminError, createInvite, uninviteEmail } from "./admin";
@@ -213,6 +215,7 @@ describe.skipIf(!pgUrl)("PostgreSQL concurrency", () => {
     vi.useRealTimers();
     await client!.unsafe(
       [
+        "delete from kitchen_cook_log;",
         "delete from ai_usage;",
         "delete from conversation_logs;",
         "delete from cook_reports;",
@@ -737,6 +740,63 @@ describe.skipIf(!pgUrl)("PostgreSQL concurrency", () => {
       expect((caught as AllowanceUsedError).resetsAt.toISOString()).toBe(
         expectedResetsAt,
       );
+    });
+  });
+
+  describe("PostgreSQL cook log lock", () => {
+    // The tablet's cook-log writers (`db-cook-log.ts`) serialize on the advisory
+    // lock `hashtext('cook_log:' || kitchenId)`. PGlite runs one transaction at
+    // a time, so only a real server with two connections can show whether the
+    // agent's log_cook waits on that same lock.
+    let agentDbUsed = false;
+
+    afterAll(async () => {
+      if (!agentDbUsed) return;
+      const { getDb } = await import("../db");
+      await getDb().$client.end();
+    });
+
+    it("log_cook waits while the tablet holds the cook-log lock, then sees the tablet's row and answers already_logged", async () => {
+      const [kitchen] = await db
+        .insert(kitchens)
+        .values({ slug: "cook-lock-kitchen", name: "Cook Lock Kitchen" })
+        .returning();
+      // The agent tools use the app's shared database handle; point it at this
+      // test database (it connects on first use).
+      vi.stubEnv("DATABASE_URL", pgUrl!);
+      agentDbUsed = true;
+      const { logCookFromAgent } = await import("./agent-tools");
+
+      const now = new Date();
+      const timestampText = cookLogTimestamp(now);
+      const cookedDay = timestampText.slice(0, 10);
+
+      let agentFinished = false;
+      let agentFinishedWhileLocked = false;
+      let agentCall: ReturnType<typeof logCookFromAgent> | undefined;
+      await capHolder!.begin(async (tx) => {
+        await tx`select pg_advisory_xact_lock(hashtext(${`cook_log:${kitchen!.id}`}))`;
+        agentCall = logCookFromAgent(kitchen!.id, { recipeTitle: "Lock Dal" });
+        void agentCall.finally(() => {
+          agentFinished = true;
+        });
+        await new Promise((resolve) => setTimeout(resolve, 750));
+        agentFinishedWhileLocked = agentFinished;
+        await tx`
+          insert into kitchen_cook_log (kitchen_id, recipe_title, timestamp_text, cooked_day, cooked_at)
+          values (${kitchen!.id}, ${"lock dal"}, ${timestampText}, ${cookedDay}, ${now})
+        `;
+      });
+      const result = await agentCall!;
+      vi.unstubAllEnvs();
+
+      expect(agentFinishedWhileLocked).toBe(false);
+      expect(result.ok).toBe(false);
+      expect(result.payload.error).toBe("already_logged");
+      const rows = await client!<Array<{ n: number }>>`
+        select count(*)::int as n from kitchen_cook_log where kitchen_id = ${kitchen!.id}
+      `;
+      expect(rows[0]?.n).toBe(1);
     });
   });
 });
