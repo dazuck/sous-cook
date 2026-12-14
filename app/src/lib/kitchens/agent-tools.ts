@@ -1,7 +1,11 @@
 import { and, desc, eq, gte, isNull } from "drizzle-orm";
 import { authUser, db, kitchenCookLog, kitchens, members } from "@/lib/db";
 import { connected } from "@/lib/hooks/connected";
-import { cookLogTimestamp, normalizeRecipeName } from "@/lib/hooks/cook-log";
+import {
+  COOK_LOG_TIME_ZONE,
+  cookLogTimestamp,
+  normalizeRecipeName,
+} from "@/lib/hooks/cook-log";
 import { isFoodInventoryHeading } from "@/lib/hooks/pantry";
 import { hook } from "@/lib/hooks/registry";
 import type {
@@ -42,9 +46,16 @@ const MAX_FUTURE_MS = 5 * 60 * 1000;
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ISO_DATE_RE =
-  /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/i;
+/** A date alone: that day in the kitchen. */
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** A date and time, with `Z` or an offset, or none (read in the kitchen's zone). */
+const DATE_TIME_RE =
+  /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})?$/i;
+/** The earliest year `log_cook` takes. */
+const MIN_COOKED_YEAR = 2000;
 const LEADING_BULLET_RE = /^[•◦▪‣·*-]\s*/;
+/** Any character that would start a new line where ideas are read line by line. */
+const LINE_BREAK_RE = /[\n\r\v\f\u0085\u2028\u2029]/;
 
 export const AGENT_MCP_TOOLS: readonly AgentMcpToolDefinition[] = [
   {
@@ -134,7 +145,7 @@ export const AGENT_MCP_TOOLS: readonly AgentMcpToolDefinition[] = [
         cookedAt: {
           type: "string",
           description:
-            "Optional ISO 8601 timestamp for when the dish was cooked (defaults to now; at most 5 minutes in the future).",
+            "Optional: when the dish was cooked (defaults to now). A date alone (YYYY-MM-DD) means that day in the kitchen; an ISO 8601 date-time with Z or an offset is that instant, and one without is read in the kitchen's time zone. Year 2000 or later; at most 5 minutes in the future.",
         },
       },
       required: ["recipeTitle"],
@@ -468,6 +479,149 @@ function joinCookNote(existingNotes: string, addedNote: string): string {
   return existing.length === 0 ? addedNote : `${existing}\n${addedNote}`;
 }
 
+/** Whether the date exists, so it would not roll over (Feb 31 is not Mar 3). */
+function isCalendarDate(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1) return false;
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysInMonth[month - 1]!;
+}
+
+/** How far `timeZone`'s wall clock is ahead of UTC at the instant `ms`. */
+function zoneOffsetMs(ms: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(new Date(ms));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  const wall = Date.UTC(
+    part("year"),
+    part("month") - 1,
+    part("day"),
+    part("hour"),
+    part("minute"),
+    part("second"),
+  );
+  return wall - (ms - (((ms % 1000) + 1000) % 1000));
+}
+
+/**
+ * The instant a wall-clock time in `timeZone` names. A time the clocks skip
+ * (spring forward) lands an hour off; a time they repeat takes one of the two.
+ */
+function zonedWallTimeToDate(
+  wallAsUtcMs: number,
+  timeZone: string,
+): Date {
+  const firstOffset = zoneOffsetMs(wallAsUtcMs, timeZone);
+  const guess = wallAsUtcMs - firstOffset;
+  const secondOffset = zoneOffsetMs(guess, timeZone);
+  return new Date(
+    secondOffset === firstOffset ? guess : wallAsUtcMs - secondOffset,
+  );
+}
+
+/**
+ * `log_cook`'s `cookedAt`, read in the kitchen's day: a date alone is that
+ * kitchen day (now if it is today, otherwise the kitchen's noon); a date-time
+ * with `Z` or an offset is that instant; one without is read on the kitchen's
+ * wall clock. A date or time that would roll over, a year before 2000 and a
+ * time more than five minutes ahead are refused.
+ */
+function parseCookedAtArg(value: unknown, now: Date): Date | AgentToolError {
+  const notADate = () =>
+    toolError(
+      "invalid_arguments",
+      "cookedAt must be a date (YYYY-MM-DD) or an ISO 8601 date-time.",
+    );
+  if (typeof value !== "string") return notADate();
+  const text = value.trim();
+
+  const dateOnly = DATE_ONLY_RE.exec(text);
+  const dateTime = dateOnly ? null : DATE_TIME_RE.exec(text);
+  const match = dateOnly ?? dateTime;
+  if (!match) return notADate();
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (!isCalendarDate(year, month, day)) {
+    return toolError(
+      "invalid_arguments",
+      "cookedAt must be a real calendar date.",
+    );
+  }
+  if (year < MIN_COOKED_YEAR) {
+    return toolError(
+      "invalid_arguments",
+      `cookedAt must be in ${MIN_COOKED_YEAR} or later.`,
+    );
+  }
+
+  if (dateOnly) {
+    const kitchenDay = text;
+    const today = cookLogTimestamp(now).slice(0, 10);
+    if (kitchenDay === today) return now;
+    if (kitchenDay > today) {
+      return toolError(
+        "invalid_arguments",
+        "cookedAt cannot be a day after today in the kitchen.",
+      );
+    }
+    return zonedWallTimeToDate(
+      Date.UTC(year, month - 1, day, 12, 0, 0),
+      COOK_LOG_TIME_ZONE,
+    );
+  }
+
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = match[6] === undefined ? 0 : Number(match[6]);
+  const millis =
+    match[7] === undefined ? 0 : Number(match[7].padEnd(3, "0").slice(0, 3));
+  if (hour > 23 || minute > 59 || second > 59) {
+    return toolError("invalid_arguments", "cookedAt must be a real time of day.");
+  }
+  const wallAsUtcMs = Date.UTC(year, month - 1, day, hour, minute, second, millis);
+
+  let cookedAt: Date;
+  const zone = match[8];
+  if (zone === undefined) {
+    cookedAt = zonedWallTimeToDate(wallAsUtcMs, COOK_LOG_TIME_ZONE);
+  } else if (zone.toUpperCase() === "Z") {
+    cookedAt = new Date(wallAsUtcMs);
+  } else {
+    const digits = zone.slice(1).replace(":", "");
+    const offsetHours = Number(digits.slice(0, 2));
+    const offsetMinutes = Number(digits.slice(2, 4));
+    if (offsetHours > 23 || offsetMinutes > 59) {
+      return toolError(
+        "invalid_arguments",
+        "cookedAt has an offset that is not a real one.",
+      );
+    }
+    const sign = zone.startsWith("-") ? -1 : 1;
+    cookedAt = new Date(
+      wallAsUtcMs - sign * (offsetHours * 60 + offsetMinutes) * 60 * 1000,
+    );
+  }
+
+  if (cookedAt.getTime() > now.getTime() + MAX_FUTURE_MS) {
+    return toolError(
+      "invalid_arguments",
+      "cookedAt cannot be more than 5 minutes in the future.",
+    );
+  }
+  return cookedAt;
+}
+
 export async function listUnratedCooks(
   kitchenId: string,
   args: Record<string, unknown>,
@@ -672,33 +826,9 @@ export async function logCookFromAgent(
   const now = new Date();
   let cookedAt = now;
   if (args.cookedAt !== undefined) {
-    if (typeof args.cookedAt !== "string") {
-      return toolError(
-        "invalid_arguments",
-        "cookedAt must be an ISO 8601 date string.",
-      );
-    }
-    const trimmedAt = args.cookedAt.trim();
-    if (!ISO_DATE_RE.test(trimmedAt)) {
-      return toolError(
-        "invalid_arguments",
-        "cookedAt must be a valid ISO 8601 date string.",
-      );
-    }
-    const parsedMs = Date.parse(trimmedAt);
-    if (!Number.isFinite(parsedMs)) {
-      return toolError(
-        "invalid_arguments",
-        "cookedAt must be a valid ISO 8601 date string.",
-      );
-    }
-    if (parsedMs > now.getTime() + MAX_FUTURE_MS) {
-      return toolError(
-        "invalid_arguments",
-        "cookedAt cannot be more than 5 minutes in the future.",
-      );
-    }
-    cookedAt = new Date(parsedMs);
+    const parsedAt = parseCookedAtArg(args.cookedAt, now);
+    if (isErrorResult(parsedAt)) return parsedAt;
+    cookedAt = parsedAt;
   }
 
   const timestampText = cookLogTimestamp(cookedAt);
@@ -1022,6 +1152,19 @@ function parseShoppingItemArg(
   return cleaned;
 }
 
+/** An idea's text: 1 to 500 characters on one line (ideas are read line by line). */
+function parseIdeaTextArg(value: unknown): string | AgentToolError {
+  const text = parseNonBlankStringArg(value, "text", IDEA_LIMIT);
+  if (isErrorResult(text)) return text;
+  if (LINE_BREAK_RE.test(text)) {
+    return toolError(
+      "invalid_arguments",
+      "text must be one line: an idea cannot contain a line break.",
+    );
+  }
+  return text;
+}
+
 function splitIdeasText(text: string): string[] {
   return text
     .split(/\r?\n/)
@@ -1097,7 +1240,8 @@ export async function removeShoppingItemForKitchen(
   kitchenId: string,
   args: Record<string, unknown>,
 ): Promise<AgentToolResult> {
-  const item = parseNonBlankStringArg(args.item, "item", LINE_LIMIT);
+  // A leading bullet is stripped first, as the tablet's remove does (`_app.ts`).
+  const item = parseShoppingItemArg(args.item, "item");
   if (isErrorResult(item)) return item;
 
   if (!connected["shopping-list"]) {
@@ -1147,7 +1291,7 @@ export async function addIdeaForKitchen(
   kitchenId: string,
   args: Record<string, unknown>,
 ): Promise<AgentToolResult> {
-  const text = parseNonBlankStringArg(args.text, "text", IDEA_LIMIT);
+  const text = parseIdeaTextArg(args.text);
   if (isErrorResult(text)) return text;
 
   if (!connected.ideas) {
@@ -1169,7 +1313,7 @@ export async function removeIdeaForKitchen(
   kitchenId: string,
   args: Record<string, unknown>,
 ): Promise<AgentToolResult> {
-  const text = parseNonBlankStringArg(args.text, "text", IDEA_LIMIT);
+  const text = parseIdeaTextArg(args.text);
   if (isErrorResult(text)) return text;
 
   if (!connected.ideas) {
@@ -1180,11 +1324,30 @@ export async function removeIdeaForKitchen(
   return toolSuccess({ removed });
 }
 
+const AGENT_TOOL_NAMES: ReadonlySet<string> = new Set(
+  AGENT_MCP_TOOLS.map((tool) => tool.name),
+);
+
+/** Whether any string in the arguments, at any depth, holds U+0000 (Postgres refuses it in text). */
+function containsNul(value: unknown): boolean {
+  if (typeof value === "string") return value.includes("\u0000");
+  if (Array.isArray(value)) return value.some(containsNul);
+  if (isPlainObject(value)) return Object.values(value).some(containsNul);
+  return false;
+}
+
 export async function handleAgentToolCall(
   kitchenId: string,
   toolName: string,
   args: Record<string, unknown>,
 ): Promise<AgentToolResult | null> {
+  if (!AGENT_TOOL_NAMES.has(toolName)) return null;
+  if (containsNul(args)) {
+    return toolError(
+      "invalid_arguments",
+      "Arguments cannot contain a NUL character (U+0000).",
+    );
+  }
   switch (toolName) {
     case "list_unrated_cooks":
       return listUnratedCooks(kitchenId, args);
